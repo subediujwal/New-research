@@ -3,7 +3,19 @@ import { readFileSync } from 'node:fs';
 
 const app = readFileSync(new URL('../src/App.tsx', import.meta.url), 'utf8');
 const readme = readFileSync(new URL('../README.md', import.meta.url), 'utf8');
+const globalSearch = readFileSync(new URL('../src/GlobalCoinSearch.tsx', import.meta.url), 'utf8');
 
+assert.match(app, /Global Coin Search/, 'Global Coin Search must be a top-level workspace');
+assert.match(app, /<GlobalCoinSearch\/>/, 'Global Coin Search workspace must render in the dashboard');
+assert.match(globalSearch, /\/api\/v1\/coins/, 'Global search must call the global asset catalogue API');
+assert.match(globalSearch, /VITE_API_BASE_URL/, 'API base URL must be configurable for the static website');
+assert.match(globalSearch, /\/asset\//, 'Search results must link to dedicated full asset profiles');
+assert.match(globalSearch, /target="_blank"/, 'Full asset profiles must open in a separate tab');
+assert.match(globalSearch, /Provider timestamp unavailable/, 'Missing provider timestamps must remain explicitly unavailable');
+assert.match(globalSearch, /aggregated provider market data/, 'Aggregated CoinLore data must not be labelled exchange-live');
+assert.match(globalSearch, /onSubmit/, 'Search requests must be user-submitted, not sent on every keystroke');
+assert.match(globalSearch, /search_result_limit|Search matches are limited to 20/, 'Provider search result limits must be disclosed');
+assert.match(globalSearch, /Retry-After/, 'Provider retry guidance must be surfaced');
 assert.match(app, /function ResearchInsights\(/, 'Research insights view must exist');
 assert.match(app, /function ResearchSources\(/, 'Data-source view must exist');
 assert.match(app, /relativeVolume/, 'Relative-volume data must be calculated and displayed');
@@ -38,4 +50,4 @@ assert.match(readme, /Research data and provenance/, 'Research data limitations 
 assert.match(readme, /Data license and attribution/, 'Data license and attribution must be documented');
 assert.match(readme, /CC BY-NC-SA 4[.]0/, 'README must disclose the data license');
 
-console.log('Research UI audit passed: visible insights, provenance, source disclosure and no placeholder panel.');
+console.log('Research UI audit passed: global coin search, separate asset profiles, visible insights, provenance, source disclosure and no placeholder panel.');
