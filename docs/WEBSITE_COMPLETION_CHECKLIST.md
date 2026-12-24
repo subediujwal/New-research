@@ -34,21 +34,21 @@ A BUY/SELL label is a conditional research scenario, not a guaranteed prediction
 ## Sequential implementation plan
 
 ### Step 1 — Stabilize production and integration foundations (P0)
-- [ ] Verify Render deploy for merge commit `ad61d5c32e1d5dba3dc638b07d58bad14673088f` reaches `live`; verify deployed commit and production homepage/report manifest.
-- [ ] Re-run exact-head CI on `feat/global-coin-search-integration`; confirm `npm test` and `npm run build`.
+- [x] Verified Render deploy `dep-dcmqe88m7kps73fhcuu0` reached `live` for merge commit `ad61d5c32e1d5dba3dc638b07d58bad14673088f`; production homepage/audit catalogue smoke test passed in workflow run 51684442250.
+- [x] Exact-head CI passed on `feat/global-coin-search-integration` commit `e8efd94c3df975e83d1b0cfeac33738e0fdbef42`, run 51685927157: `npm test` and `npm run build` both passed.
 - [ ] Audit current production and feature diffs; ensure no stale DOM references, duplicate timers, overlapping requests, or accidental removal of existing workspaces.
 - [ ] Verify the API Render service's currently deployed commit and confirm whether `GET /api/v1/coins` and `GET /api/v1/coin-research/{coin_id}` are available in the running service. The API service is Free and has `autoDeploy=no`; merging its repo does not deploy it.
-- [ ] Keep the static site's Render auto-deploy gate explicit: commits merged to `website` trigger production deployment.
+- [x] Confirmed static-site auto-deploy is enabled from `website`; feature branches/PRs do not deploy. Do not merge PR #4 until the API CORS dependency is deployed and browser smoke tests pass.
 
 ### Step 2 — Integrate Global Coin Search into the live website (P0)
-- [ ] Add a visible Global Coin Search workspace and a prominent search entry on the home/dashboard.
-- [ ] Connect to the API backend's `GET /api/v1/coins?search={term}` using a configurable `VITE_API_BASE_URL` with the verified Render API URL as the documented default.
-- [ ] Debounce keystrokes, cancel/discard stale responses, serialize requests and respect provider/API retry-after and shared request budgets.
-- [ ] Search by asset name, ticker and provider ID; show provider rank when available, price/market cap/24h volume only when supplied, source and timestamp, partial/missing fields and attribution.
+- [x] Added the Global Coin Search workspace to the dashboard navigation in PR #4; homepage prominence and mobile layout remain to be reviewed.
+- [x] Connected the component to `GET /api/v1/coins` with configurable `VITE_API_BASE_URL` and the Render API URL as default. Runtime browser access awaits the separate CORS PR and API deploy.
+- [x] Search is user-submitted (Enter/Search only, not per keystroke), prior requests are aborted/discarded, and Retry-After is surfaced. Shared API request budget remains server-enforced.
+- [x] Search UI displays provider rank, available USD price/market cap/24h volume/change, per-asset source/receipt timestamps, data status and CoinLore attribution. Backend provider-ID search coverage is being audited separately.
 - [ ] Support ambiguous ticker results, no results, pagination/limits, loading, offline, 429, 451 and API-unavailable states.
 - [ ] Never infer asset identity from ticker alone; preserve the CoinLore provider ID for profile routing.
-- [ ] Open selected asset research profile in a separate tab so search remains available.
-- [ ] Do not preload the full Top 10,000 snapshot in the browser. Global search is on demand; keep the existing Top 10 overview as a small market snapshot.
+- [x] Search results link to the existing API-served `/asset/{coin_id}` full research profile in a separate tab, preserving the React search page.
+- [x] Global search is on demand and paginated (50 per browse page, up to 20 search matches); no Top 10,000 list is preloaded. The compact Top 10 Futures overview remains.
 
 ### Step 3 — Global asset research profiles (P0)
 - [ ] Connect `GET /api/v1/coin-research/{coin_id}` and display the asset's available profile, quote, market, liquidity, social, history, intraday, technical, performance and research sections.
@@ -128,3 +128,13 @@ A BUY/SELL label is a conditional research scenario, not a guaranteed prediction
 | 2026-12-25 | API dependency audit | API repo main contains global search and coin profile endpoints; API Render service Free, `autoDeploy=no` | Static website integration and API deployment remain open |
 
 **Rule for future sessions:** Start with Step 1 and continue sequentially. Before each task inspect current branch, live Render deployment and exact source. After each task run tests, audit diff, update this checklist and handoff, then proceed.
+
+
+## Global search integration work log — 2026-12-25
+
+- Website PR #4: https://github.com/subediujwal/New-research/pull/4.
+- Feature branch: `feat/global-coin-search-integration`.
+- Exact-head commit: `e8efd94c3df975e83d1b0cfeac33738e0fdbef42`.
+- CI run [51685927157](https://github.com/subediujwal/New-research/actions/runs/51685927157) passed: UI audit passed, research-engine tests passed, TypeScript/Vite production build passed.
+- The React search UI calls the existing global catalogue API and opens the existing API-served full asset profile. The API service currently lacks CORS for the static-site origin.
+- API CORS PR #85 is open. GitHub Actions on the private API repository has repeatedly failed before runner allocation (`runner_id=0`, no steps/logs), including retries; no CORS test execution is claimed yet. Keep PR #4 unmerged until CORS is merged/deployed and browser smoke tests succeed.
