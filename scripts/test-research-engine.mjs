@@ -29,13 +29,13 @@ assert.equal(parseCompletedCandles([candle(1_000, 2_000, 12)], 3_000).length, 0,
   'invalid OHLC ranges must be excluded');
 
 const clock = 70 * 86_400_000;
-function makeCandles(intervalMs, direction = 'up', count = 60, lastVolume = 200) {
-  let close = direction === 'up' ? 100 : 200;
+function makeCandles(intervalMs, direction = 'up', count = 60, lastVolume = 200, startPrice, stepScale = 1) {
+  let close = startPrice ?? (direction === 'up' ? 100 : 200);
   const rows = [];
   for (let i = 0; i < count; i += 1) {
     const change = direction === 'up'
-      ? (i % 2 === 0 ? 1 : -0.5)
-      : (i % 2 === 0 ? -1 : 0.5);
+      ? (i % 2 === 0 ? 1 : -0.5) * stepScale
+      : (i % 2 === 0 ? -1 : 0.5) * stepScale;
     const next = close + change;
     const open = close;
     const high = Math.max(open, next) + 0.4;
@@ -50,13 +50,15 @@ function makeCandles(intervalMs, direction = 'up', count = 60, lastVolume = 200)
 }
 function build(overrides = {}) {
   const tradeServerTime = clock + 10_000;
+  const raw1h = overrides.raw1h ?? makeCandles(3_600_000, 'up');
+  const latestPrice = String(Number(raw1h.at(-1)?.[4] ?? 130));
   const defaults = {
-    ticker: { symbol: 'BTCUSDT', lastPrice: '130', priceChangePercent: '2.5', quoteVolume: '1000000000' },
-    raw1h: makeCandles(3_600_000, 'up'),
+    ticker: { symbol: 'BTCUSDT', lastPrice: latestPrice, priceChangePercent: '2.5', quoteVolume: '1000000000' },
+    raw1h,
     raw4h: makeCandles(14_400_000, 'up'),
     raw1d: makeCandles(86_400_000, 'up'),
     funding: { lastFundingRate: '0.0001' },
-    trades: [{ id: 7, price: '130', time: tradeServerTime - 1_000 }],
+    trades: [{ id: 7, price: latestPrice, time: tradeServerTime - 1_000 }],
     tradeSymbol: 'BTCUSDT',
     candleServerTime: clock,
     tradeServerTime,
@@ -81,7 +83,7 @@ const bearish = build({
   raw1h: makeCandles(3_600_000, 'down'),
   raw4h: makeCandles(14_400_000, 'down'),
   raw1d: makeCandles(86_400_000, 'down'),
-  trades: [{ id: 8, price: '170', time: clock + 9_000 }],
+  trades: [{ id: 8, price: String(Number(makeCandles(3_600_000, 'down').at(-1)[4])), time: clock + 9_000 }],
 });
 assert.equal(bearish.signal, 'SELL', 'aligned bearish evidence and a fresh trade may produce SELL');
 assert.ok(bearish.stop > bearish.price);
@@ -99,6 +101,12 @@ assert.equal(futureTrade.signal, 'HOLD', 'future-dated trade must not authorize 
 const mismatchedTrade = build({ tradeSymbol: 'ETHUSDT' });
 assert.equal(mismatchedTrade.signal, 'HOLD', 'a different requested symbol must not authorize the signal');
 
+const priceGap = build({ trades: [{ price: String(Number(makeCandles(3_600_000, 'up').at(-1)[4]) + 20), time: clock + 9_000 }] });
+assert.equal(priceGap.tradeVerified, true);
+assert.equal(priceGap.tradePriceAligned, false);
+assert.equal(priceGap.signal, 'HOLD', 'a fresh but materially displaced trade price must force HOLD');
+assert.ok(priceGap.signalReasons.some(reason => reason.includes('differs materially')));
+
 const unavailableTrade = build({ trades: [], tradeError: 'Recent Futures trades unavailable (HTTP 451).' });
 assert.equal(unavailableTrade.signal, 'HOLD');
 assert.ok(unavailableTrade.signalReasons.some(reason => reason.includes('451')));
@@ -113,12 +121,14 @@ assert.equal(conflictingDaily.signal, 'HOLD', 'conflicting 1d direction must for
 const lowVolume = build({ raw1h: makeCandles(3_600_000, 'up', 60, 50) });
 assert.equal(lowVolume.signal, 'HOLD', 'relative volume below 1x must force HOLD');
 
+const tiny1h = makeCandles(3_600_000, 'down', 60, 200, 2, 0.01);
+const tinyPrice = String(Number(tiny1h.at(-1)[4]));
 const invalidRisk = build({
-  ticker: { symbol: 'BTCUSDT', lastPrice: '1', priceChangePercent: '-2.5', quoteVolume: '1000000000' },
-  raw1h: makeCandles(3_600_000, 'down'),
-  raw4h: makeCandles(14_400_000, 'down'),
-  raw1d: makeCandles(86_400_000, 'down'),
-  trades: [{ price: '1', time: clock + 9_000 }],
+  ticker: { symbol: 'BTCUSDT', lastPrice: tinyPrice, priceChangePercent: '-2.5', quoteVolume: '1000000000' },
+  raw1h: tiny1h,
+  raw4h: makeCandles(14_400_000, 'down', 60, 200, 2, 0.01),
+  raw1d: makeCandles(86_400_000, 'down', 60, 200, 2, 0.01),
+  trades: [{ price: tinyPrice, time: clock + 9_000 }],
 });
 assert.equal(invalidRisk.signal, 'HOLD', 'non-positive target must force HOLD');
 
