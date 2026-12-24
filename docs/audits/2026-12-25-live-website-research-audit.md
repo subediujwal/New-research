@@ -156,3 +156,8 @@ This runner result does not establish whether the user's Nepal network is allowe
 
 
 Independent cross-check: a read-only web fetch from this ChatGPT session successfully retrieved Binance USDⓈ-M Futures BTCUSDT 24-hour ticker data and the /fapi/v1/time endpoint on 2026-12-25, while the GitHub Actions runner received HTTP 451. This shows provider access can vary by network egress. It still does not verify the user's own browser/network in Nepal; actual target-network verification remains required.
+
+
+## Additional capacity audit
+
+The repository now includes a separate Load Capacity and Provider Budget Audit and a capacity roadmap. The published Audit reports catalogue includes that report. Its findings distinguish per-browser public Binance calls from server-side shared load and do not recommend a paid proxy or a regional-restriction bypass.

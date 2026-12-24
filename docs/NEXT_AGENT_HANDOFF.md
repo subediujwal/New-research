@@ -56,3 +56,9 @@
 - This verifies source tests and the production build only. It does not verify live browser rendering or Binance access from the user's Nepal network.
 - No code or production settings changed in this verification step. No merge, Render deployment, paid resource or provider credential was used.
 - Current gate: explicit production-deployment approval is still required before merging to `website`.
+
+
+## 2026-12-25 — load capacity audit added to catalogue
+
+- Added the Load Capacity and Provider Budget Audit to the static reports manifest so it appears in the website's Audit reports workspace after deployment.
+- The report documents per-browser polling and concurrent request bursts, free-tier constraints and safe scaling boundaries. No paid proxy or region-restriction bypass is proposed.
