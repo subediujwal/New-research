@@ -158,7 +158,7 @@ function ResearchInsights({coins,lastSuccess,error}:{coins:Coin[];lastSuccess:nu
   </section>
   <section className="panel"><div className="panel-head"><div><h2>Automatically generated market observations</h2><p>Rule-based summaries of the retrieved snapshot; no AI-generated claims or hidden model scores.</p></div></div>
    <div className="research-observations">
-    <article><span>4H MARKET BREADTH</span><b>{bullish} bullish · {bearish} bearish</b><small>{coins.length-bullish-bearish} mixed trend classifications.</small></article>
+    <article><span>3-TIMEFRAME MARKET BREADTH</span><b>{bullish} bullish 4h · {bullishDaily} bullish 1d</b><small>{bearish} bearish 4h · {bearishDaily} bearish 1d; remaining classifications are mixed or unavailable.</small></article>
     <article><span>24H LEADER</span><b>{topMover.base} {topMover.change>=0?'+':''}{topMover.change.toFixed(2)}%</b><small>Largest 24h percentage move among the loaded top-volume contracts.</small></article>
     <article><span>24H LAGGARD</span><b>{weakest.base} {weakest.change.toFixed(2)}%</b><small>Smallest 24h percentage move among the loaded contracts.</small></article>
     <article><span>HIGHEST FUNDING</span><b>{highestFunding.base} {(highestFunding.funding*100).toFixed(4)}%</b><small>Highest current funding rate in this snapshot.</small></article>
@@ -166,7 +166,7 @@ function ResearchInsights({coins,lastSuccess,error}:{coins:Coin[];lastSuccess:nu
     <article><span>RSI EXTREMES</span><b>{highRsi} high · {lowRsi} low</b><small>1h RSI at or above 70, or at or below 30.</small></article>
    </div>
   </section>
-  <p className="fine-print">Coverage is limited to the ten highest 24h quote-volume eligible USDT perpetual contracts returned by Binance Futures and to markets with valid 1h and 4h candles. A HOLD classification is not a neutral price forecast. The research score is a heuristic strength label, not a probability.</p>
+  <p className="fine-print">Coverage is limited to the ten highest 24h quote-volume eligible USDT perpetual contracts returned by Binance Futures. BUY/SELL requires valid completed 1h/4h/1d candles, fresh same-symbol trade verification and aligned indicators. A HOLD classification is not a neutral price forecast. The evidence score is a heuristic, not a probability or win rate.</p>
  </div>;
 }
 
