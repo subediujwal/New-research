@@ -71,9 +71,9 @@ const refresh=useCallback(async()=>{
   })).filter((x):x is Coin=>!!x);
   if(!valid.length)throw Error('No eligible USDT perpetual Futures markets returned valid completed 1h/4h candles.');
   setCoins(valid);setLastSuccess(Date.now());
-  const unverified=valid.filter(c=>!c.tradeVerified).length;
+  const unverified=valid.filter(c=>!c.tradeVerified||!c.tradePriceAligned).length;
   if(valid.length<10)setErr('Partial snapshot: some 1h/4h candle requests failed; only contracts with valid completed 1h/4h candles are displayed.');
-  else if(unverified)setErr(unverified+' of '+valid.length+' markets have no fresh, verified latest trade. Their directional scenario is forced to HOLD.');
+  else if(unverified)setErr(unverified+' of '+valid.length+' markets have missing/stale trade evidence or a material trade-to-candle price gap. Their directional scenario is forced to HOLD.');
  }catch(e){setErr(e instanceof Error?e.message:'Unable to load Futures data. The last successful snapshot, if any, is retained.');}
  finally{setUpdated(Date.now());setBusy(false);refreshInFlight.current=false;}
 },[]);
