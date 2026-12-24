@@ -31,12 +31,13 @@ const refresh=useCallback(async()=>{
  if(refreshInFlight.current)return;
  refreshInFlight.current=true;setBusy(true);setErr('');
  try{
-  const [exr,tr,pr,trm]=await Promise.all([fetch(api+'/exchangeInfo'),fetch(api+'/ticker/24hr'),fetch(api+'/premiumIndex'),fetch(api+'/time')]);
-  if(!exr.ok||!tr.ok||!pr.ok||!trm.ok){
-   const code=[exr.status,tr.status,pr.status,trm.status].find(x=>x===451||x===403);
-   throw Error(code?'Binance Futures market data is restricted from this network or region (HTTP '+code+').':'Binance USDⓈ-M Futures API unavailable.');
-  }
-  const ex=await exr.json(),tickers=await tr.json(),premiums=await pr.json(),clock=await trm.json();
+  const [exr,tr,pr,trm]=await Promise.all([
+   fetchJsonResult(api+'/exchangeInfo'),fetchJsonResult(api+'/ticker/24hr'),
+   fetchJsonResult(api+'/premiumIndex'),fetchJsonResult(api+'/time')
+  ]);
+  const failed=[exr,tr,pr,trm].find(result=>!result.response?.ok);
+  if(failed)throw new Error(responseMessage('Binance Futures snapshot',failed));
+  const ex=exr.data,tickers=tr.data,premiums=pr.data,clock=trm.data;
   const candleServerTime=Number(clock.serverTime);
   if(!Number.isFinite(candleServerTime))throw Error('Binance server time unavailable; completed candles cannot be verified.');
   const eligible=ex.symbols.filter((s:any)=>s.status==='TRADING'&&s.contractType==='PERPETUAL'&&s.quoteAsset==='USDT'&&!stable.has(s.baseAsset));
