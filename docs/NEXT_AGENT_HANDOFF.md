@@ -8,6 +8,11 @@
 - Website URL: https://new-research-market-dashboard.onrender.com
 - Existing separate API repository/service: `subediujwal/crypto-live-data-network` / `crypto-live-data-network-api`
 
+## Current review
+- Pull request: https://github.com/subediujwal/New-research/pull/1 (open, not merged).
+- GitHub Actions run: https://github.com/subediujwal/New-research/actions/runs/51676041539 — `npm test` passed and `npm run build` passed.
+- No production deployment has occurred.
+
 ## Completed in current working branch
 - Research notes placeholder replaced with visible research matrix and deterministic market observations.
 - Data Sources tab now documents active endpoints, browser receipt time, quality limitations and providers not yet connected.
