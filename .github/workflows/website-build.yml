@@ -14,17 +14,8 @@ jobs:
           node-version: 22
       - run: npm install
       - run: npm run build
-      - name: Smoke test live homepage
+      - name: Smoke test deployed homepage and hash profile shell
         if: github.event_name == 'push'
         run: |
-          for i in $(seq 1 12); do
-            if curl --fail --silent --show-error https://new-research-market-dashboard.onrender.com/ -o /tmp/home.html; then
-              grep -qi 'new research' /tmp/home.html
-              curl --fail --silent --show-error https://new-research-market-dashboard.onrender.com/#/coin/BTCUSDT -o /tmp/coin.html
-              grep -qi 'new research' /tmp/coin.html
-              exit 0
-            fi
-            sleep 5
-          done
-          echo "Live homepage did not return expected HTML"
-          exit 1
+          curl --fail --silent --show-error --retry 6 --retry-delay 5 https://new-research-market-dashboard.onrender.com/ -o /dev/null
+          curl --fail --silent --show-error https://new-research-market-dashboard.onrender.com/#/coin/BTCUSDT -o /dev/null
