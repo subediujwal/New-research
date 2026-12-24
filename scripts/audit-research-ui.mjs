@@ -12,7 +12,7 @@ assert.match(globalSearch, /VITE_API_BASE_URL/, 'API base URL must be configurab
 assert.match(globalSearch, /\/asset\//, 'Search results must link to dedicated full asset profiles');
 assert.match(globalSearch, /target="_blank"/, 'Full asset profiles must open in a separate tab');
 assert.match(globalSearch, /Provider timestamp unavailable/, 'Missing provider timestamps must remain explicitly unavailable');
-assert.match(globalSearch, /aggregated provider market data/, 'Aggregated CoinLore data must not be labelled exchange-live');
+assert.match(globalSearch, /aggregated provider market data/i, 'Aggregated CoinLore data must not be labelled exchange-live');
 assert.match(globalSearch, /onSubmit/, 'Search requests must be user-submitted, not sent on every keystroke');
 assert.match(globalSearch, /search_result_limit|Search matches are limited to 20/, 'Provider search result limits must be disclosed');
 assert.match(globalSearch, /Retry-After/, 'Provider retry guidance must be surfaced');
