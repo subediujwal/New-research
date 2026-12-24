@@ -47,3 +47,12 @@ Reports are authored/reviewed in GitHub and exposed through the read-only static
 - Read-only public market data only; no exchange credentials, account access, order placement or automated trading.
 - No paid services, subscriptions, databases, proxies or new hosted resources.
 - Render auto-deploys commits to `website`; any future production change must still pass CI and be verified through Render deploy status and production smoke checks.
+
+
+## 2026-12-25 — Binance data license and attribution gate
+
+- The public website is deployed at commit a7b17e5fd82be40707ac9c63eb519a3b4dab15df and uses Binance USD-M Futures public REST data as its only active source.
+- Official Binance API Market Data Terms version 1.0, updated 4 December 2026, state that covered datasets are under CC BY-NC-SA 4.0 for non-commercial use; redistributed derivative research must attribute Binance and retain the same license. Commercial use requires a separate written enterprise data license.
+- The deployed UI identifies Binance as its data source but did not yet include a clear CC BY-NC-SA and non-commercial-use notice. A follow-up PR #3 adds a visible notice in Data sources and the footer, official terms/license links, a README update, and docs/DATA_LICENSE_AND_ATTRIBUTION.md.
+- PR #3: https://github.com/subediujwal/New-research/pull/3 — open and unmerged. Do not merge: Render static site auto-deploys from website. Wait for owner confirmation that the site is strictly non-commercial/non-monetized, or written commercial licensing permission, and explicit production-deployment approval.
+- Current website deployment remains unchanged until approval. Binance API access from the user's Nepal network is still unverified; GitHub Actions runner previously received HTTP 451. Never bypass geographic restrictions.

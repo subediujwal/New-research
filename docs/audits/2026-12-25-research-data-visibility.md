@@ -58,3 +58,12 @@
 2. Separately integrate broader spot-market, fundamental, DeFi or on-chain providers only after checking free-tier quotas, attribution, redistribution/licensing, timestamps and failure handling.
 3. Add a compliant alternate market-data source if Binance is unavailable on the target network; never silently mix venues or label fallback data as Binance.
 4. Automated report generation/scheduling is not included in this visibility task; it requires a separate design for deterministic provenance, free-tier limits and review/publish controls.
+
+
+## Data licensing and attribution review (2026-12-25)
+
+The live website uses Binance USD-M Futures public REST endpoints and displays derived research indicators. Binance API Market Data Terms version 1.0, updated 4 December 2026, state that covered datasets are licensed under CC BY-NC-SA 4.0 for non-commercial use, and that redistributed derivative work must attribute Binance and remain under the same license. Commercial use requires a separate written enterprise data license. The official terms cover public market-data records made available through Binance developer documentation and associated endpoints.
+
+The deployed UI identified Binance in its Data sources view, but lacked an explicit CC BY-NC-SA/non-commercial notice and direct license link. Follow-up PR #3 adds that notice, official links, a data-license document and regression assertions. PR #3 remains open because merging into the website branch automatically deploys the static site. The owner must confirm non-commercial status (or provide written commercial licensing) and explicitly approve production deployment before merge.
+
+Official sources: Binance API Market Data Terms (https://bin.bnbstatic.com/static/cms/cg08ou2ak0tn7mcplvfg/file/357e770240217327e18cb0709bffb5012253c00efaa7b52eb96add4d2fdb99c9.pdf); CC BY-NC-SA 4.0 (https://creativecommons.org/licenses/by-nc-sa/4.0/).
