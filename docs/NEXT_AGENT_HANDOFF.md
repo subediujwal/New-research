@@ -37,3 +37,12 @@
 3. Do not merge to `website` or trigger a Render deployment without explicit user approval.
 4. After deployment approval, verify the live Research insights and Data sources tabs and check the visitor-facing Binance API response.
 5. Then plan a separate provider-integration task, starting with one source at a time and checking licensing, quotas, attribution, timestamps and fallback behavior.
+
+
+## 2026-12-25 — comprehensive live website research audit
+
+- Added `docs/audits/2026-12-25-live-website-research-audit.md` and linked it from README.
+- Audited the live React/Vite Futures dashboard source, Render deploy and CI. Main findings: latest 1h/4h candle finality is not checked; periodic refreshes can overlap; selected-coin detail pages rely on the current top-ten array; research report generation/publication is not implemented; tests do not yet cover indicator correctness or these failure modes.
+- Reviewed existing PR #1 `feat/visible-research-insights` to avoid duplicate work. It already corrects methodology copy, preserves the last successful snapshot and separates successful receipt time from refresh attempt, adds a visible Research insights matrix and source/provenance panel, and adds a source-level UI audit plus `npm test`/build checks. PR-head run `51676154784` passed, but the PR is unmerged and not live.
+- PR #1 must not be merged to `website` until explicit production-deployment approval because Render auto-deploy is enabled for that branch.
+- Next: finish candle-finality semantics and tests, add a refresh in-flight guard, make detail pages fetch a validated symbol directly, then implement versioned report generation/publication with provenance and audit history using only free reviewed infrastructure.
