@@ -83,18 +83,33 @@ useEffect(()=>{
  const load=async()=>{
   try{
    const q=encodeURIComponent(symbol);
-   const urls=[api+'/time',api+'/ticker/24hr?symbol='+q,api+'/premiumIndex?symbol='+q,api+'/klines?symbol='+q+'&interval=1h&limit=100',api+'/klines?symbol='+q+'&interval=4h&limit=100'];
-   const responses=await Promise.all(urls.map(url=>fetch(url)));
-   const failed=responses.find(response=>!response.ok);
-   if(failed){
-    if(failed.status===451||failed.status===403)throw new Error('Binance Futures market data is restricted from this network or region (HTTP '+failed.status+').');
-    if(failed.status===429){const wait=failed.headers.get('Retry-After');throw new Error('Binance Futures rate limit reached.'+(wait?' Retry after '+wait+' seconds.':''));}
-    throw new Error('Unable to load the selected Futures contract (HTTP '+failed.status+').');
-   }
-   const [clock,ticker,premium,raw,raw4]=await Promise.all(responses.map(response=>response.json()));
-   const serverTime=Number(clock.serverTime);
-   if(!Number.isFinite(serverTime))throw new Error('Binance server time unavailable; completed candles cannot be verified.');
-   const result=buildCoin(ticker,raw,premium,raw4,serverTime);
+   const urls=[
+    api+'/time',
+    api+'/ticker/24hr?symbol='+q,
+    api+'/premiumIndex?symbol='+q,
+    api+'/klines?symbol='+q+'&interval=1h&limit=100',
+    api+'/klines?symbol='+q+'&interval=4h&limit=100',
+    api+'/klines?symbol='+q+'&interval=1d&limit=100',
+    api+'/trades?symbol='+q+'&limit=1'
+   ];
+   const [clock,ticker,premium,raw1h,raw4h,raw1d,trades]=await Promise.all(urls.map(fetchJsonResult));
+   const mandatory=[clock,ticker,premium,raw1h,raw4h];
+   const failed=mandatory.find(result=>!result.response?.ok);
+   if(failed)throw new Error(responseMessage('Binance Futures profile data',failed));
+   const candleServerTime=Number(clock.data?.serverTime);
+   if(!Number.isFinite(candleServerTime))throw new Error('Binance server time unavailable; completed candles cannot be verified.');
+   const tradeClock=await fetchJsonResult(api+'/time');
+   const tradeServerTime=tradeClock.response?.ok?Number(tradeClock.data?.serverTime):NaN;
+   const tradeClockError=Number.isFinite(tradeServerTime)?'':responseMessage('Binance server time for trade freshness',tradeClock);
+   const result=buildFuturesResearch({
+    ticker:ticker.data,raw1h:raw1h.data,raw4h:raw4h.data,
+    raw1d:raw1d.response?.ok?raw1d.data:[],
+    funding:premium.data,
+    trades:trades.response?.ok?trades.data:[],
+    tradeSymbol:symbol,candleServerTime,tradeServerTime,tradeReceivedAt:Date.now(),
+    tradeError:trades.response?.ok?'':responseMessage('Latest Futures trade',trades)||tradeClockError,
+    dailyError:raw1d.response?.ok?'':responseMessage('1d Futures candles',raw1d)
+   });
    if(!result)throw new Error('Insufficient valid completed 1h/4h candle history for '+symbol+'.');
    if(active)setDetailCoin(result);
   }catch(error){if(active)setDetailError(error instanceof Error?error.message:'Unable to load this Futures profile.');}
