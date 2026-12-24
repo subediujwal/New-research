@@ -1,38 +1,14 @@
 import {useCallback,useEffect,useRef,useState} from 'react';
-import {isValidFuturesSymbol,parseCompletedCandles} from './research-engine.js';
+import {isValidFuturesSymbol,buildFuturesResearch} from './research-engine.js';
 import {RefreshCw,ExternalLink,Activity,AlertTriangle} from 'lucide-react';
 import GlobalCoinSearch from './GlobalCoinSearch';
 const api='https://fapi.binance.com/fapi/v1';
 const stable=new Set(['USDC','USDT','BUSD','FDUSD','TUSD','DAI','USDE','USTC','USDS','EUR','EURI']);
 type Bar={time:number;closeTime:number;open:number;high:number;low:number;close:number;volume:number};
-type Coin={symbol:string;base:string;price:number;change:number;volume:number;signal:string;score:number;rsi:number;ema20:number;ema50:number;funding:number;rsi4h:number;atr:number;stop:number;target:number;trend4h:string;trend1h:string;relativeVolume:number;latest4hCloseTime:number;bars:Bar[]};
+type Coin={symbol:string;base:string;price:number;change:number;volume:number;signal:string;score:number;rsi:number;rsi4h:number;rsi1d:number|null;ema20:number;ema50:number;funding:number;atr:number;stop:number;target:number;trend4h:string;trend1h:string;trend1d:string;relativeVolume:number;latest4hCloseTime:number;latest1dCloseTime:number|null;bars:Bar[];bars4h:Bar[];bars1d:Bar[];tradeVerified:boolean;tradeAgeMs:number|null;tradeTime:number|null;tradeReceivedAt:number|null;tradeError:string|null;signalReasons:string[]};
 type AuditReport={id:string;title:string;date:string;summary:string;url:string};
 const fmt=(n:number)=>n>=1000?n.toLocaleString('en-US',{maximumFractionDigits:2}):n>=1?n.toFixed(3):n.toFixed(6);
 const cash=(n:number)=>n>=1e9?'USD '+(n/1e9).toFixed(2)+'B':'USD '+(n/1e6).toFixed(1)+'M';
-function ema(a:number[],p:number){let v=a.slice(0,p).reduce((x,y)=>x+y,0)/Math.min(p,a.length),k=2/(p+1);for(let i=p;i<a.length;i++)v=a[i]*k+v*(1-k);return v}
-function calcRsi(a:number[]){let g=0,l=0;for(let i=a.length-14;i<a.length;i++){const d=a[i]-a[i-1];if(d>0)g+=d;else l-=d}return l===0?100:100-100/(1+g/l)}
-function calcAtr(b:Bar[]){let sum=0;for(let i=b.length-14;i<b.length;i++){const p=b[i-1].close;sum+=Math.max(b[i].high-b[i].low,Math.abs(b[i].high-p),Math.abs(b[i].low-p))}return sum/14}
-function buildCoin(t:any,raw:any[],funding:any,raw4:any[],serverTime:number):Coin|null{
- const bars:Bar[]=parseCompletedCandles(raw,serverTime);
- const bars4:Bar[]=parseCompletedCandles(raw4,serverTime);
- if(bars.length<50||bars4.length<50)return null;
- const cl=bars.map(x=>x.close),cl4=bars4.map(x=>x.close);
- const e20=ema(cl,20),e50=ema(cl,50),e204=ema(cl4,20),e504=ema(cl4,50);
- const rsi=calcRsi(cl),rsi4h=calcRsi(cl4),atr=calcAtr(bars);
- const latest1h=bars.at(-1)!,latest4h=bars4.at(-1)!;
- const avg=bars.slice(-20,-1).reduce((x,y)=>x+y.volume,0)/19;
- const ratio=latest1h.volume/(avg||1);
- const trend4h=latest4h.close>e204&&e204>e504?'BULLISH':latest4h.close<e204&&e204<e504?'BEARISH':'MIXED';
- const trend1h=latest1h.close>e20&&e20>e50?'BULLISH':latest1h.close<e20&&e20<e50?'BEARISH':'MIXED';
- const up=latest1h.close>e20&&e20>e50&&trend4h==='BULLISH'&&rsi>=50&&rsi<=70&&rsi4h>50&&ratio>=1;
- const down=latest1h.close<e20&&e20<e50&&trend4h==='BEARISH'&&rsi<=50&&rsi>=30&&rsi4h<50&&ratio>=1;
- const signal=up?'BUY':down?'SELL':'HOLD',price=Number(t.lastPrice);
- if(!Number.isFinite(price)||price<=0)return null;
- const score=Math.round(Math.min(99,Math.max(1,signal==='HOLD'?35+Math.abs(rsi-50)*.3:65+Math.abs(rsi-50)*.8+Math.min(15,ratio*5))));
- const stop=signal==='BUY'?price-1.5*atr:signal==='SELL'?price+1.5*atr:0;
- const target=signal==='BUY'?price+3*atr:signal==='SELL'?price-3*atr:0;
- return {symbol:t.symbol,base:t.symbol.replace('USDT',''),price,change:Number(t.priceChangePercent),volume:Number(t.quoteVolume),signal,score,rsi,ema20:e20,ema50:e50,funding:Number(funding?.lastFundingRate||0),rsi4h,atr,stop,target,trend4h,trend1h,relativeVolume:ratio,latest4hCloseTime:latest4h.closeTime,bars};
-}
 export default function App(){const [coins,setCoins]=useState<Coin[]>([]),[err,setErr]=useState(''),[busy,setBusy]=useState(false),[updated,setUpdated]=useState(0),[lastSuccess,setLastSuccess]=useState(0),[tab,setTab]=useState('Overview');
 const detail=window.location.hash.startsWith('#/coin/'),symbol=(window.location.hash.split('/').pop()||'').toUpperCase();
 const [detailCoin,setDetailCoin]=useState<Coin|null>(null),[detailError,setDetailError]=useState(''),[detailBusy,setDetailBusy]=useState(false),[detailReload,setDetailReload]=useState(0);
