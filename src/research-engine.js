@@ -157,7 +157,7 @@ export function buildFuturesResearch({
     rsi1h >= 30 && rsi1h <= 50 && rsi4h < 50 && rsi1d < 50;
   if (bullish) signal = 'BUY';
   else if (bearish) signal = 'SELL';
-  else if (tradeVerified && trendsAligned && volumeConfirmed && validIndicators) {
+  else if (tradeVerified && tradePriceAligned && trendsAligned && volumeConfirmed && validIndicators) {
     reasons.push('Momentum confirmation does not meet the configured RSI conditions.');
   }
 
