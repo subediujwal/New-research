@@ -107,6 +107,7 @@ export function buildFuturesResearch({
   const trend1h = trend(bars);
   const trend4h = trend(bars4h);
   const trend1d = trend(bars1d);
+  const atr1h = atr(bars);
   const atr4h = atr(bars4h);
   const last = bars.at(-1);
   const previousVolumes = bars.slice(-20, -1).map(bar => bar.volume);
@@ -128,6 +129,8 @@ export function buildFuturesResearch({
     Number.isFinite(tradeTime) &&
     Number.isFinite(exchangeNow) &&
     tradeAgeMs >= 0 && tradeAgeMs <= maxTradeAgeMs;
+  const tradePriceAligned = tradeVerified && Number.isFinite(atr1h) &&
+    Math.abs(tradePrice - bars.at(-1).close) <= Math.max(3 * atr1h, bars.at(-1).close * 0.01);
   const tickerPrice = Number(ticker.lastPrice);
   const price = tradeVerified ? tradePrice : tickerPrice;
   if (!Number.isFinite(price) || price <= 0) return null;
@@ -135,9 +138,10 @@ export function buildFuturesResearch({
   const trendsAligned = trend1h === trend4h && trend4h === trend1d &&
     (trend1d === 'BULLISH' || trend1d === 'BEARISH');
   const volumeConfirmed = Number.isFinite(relativeVolume) && relativeVolume >= 1;
-  const validIndicators = [rsi1h, rsi4h, rsi1d, atr4h].every(Number.isFinite) && atr4h > 0;
+  const validIndicators = [rsi1h, rsi4h, rsi1d, atr1h, atr4h].every(Number.isFinite) && atr1h > 0 && atr4h > 0;
   const reasons = [];
   if (!tradeVerified) reasons.push(tradeError || 'Latest Futures trade is missing, stale, future-dated or unverified.');
+  else if (!tradePriceAligned) reasons.push('Latest trade price differs materially from the last completed 1h close; wait for the next candle.');
   if (dailyError) reasons.push(dailyError);
   if (bars1d.length < 50) reasons.push('Insufficient completed 1d history; 50 valid candles are required.');
   if (!trendsAligned) reasons.push('1h, 4h and 1d trends are not aligned.');
@@ -145,10 +149,10 @@ export function buildFuturesResearch({
   if (!validIndicators) reasons.push('One or more required indicators are unavailable.');
 
   let signal = 'HOLD';
-  const bullish = tradeVerified && trendsAligned && trend1d === 'BULLISH' &&
+  const bullish = tradeVerified && tradePriceAligned && trendsAligned && trend1d === 'BULLISH' &&
     volumeConfirmed && validIndicators &&
     rsi1h >= 50 && rsi1h <= 70 && rsi4h > 50 && rsi1d > 50;
-  const bearish = tradeVerified && trendsAligned && trend1d === 'BEARISH' &&
+  const bearish = tradeVerified && tradePriceAligned && trendsAligned && trend1d === 'BEARISH' &&
     volumeConfirmed && validIndicators &&
     rsi1h >= 30 && rsi1h <= 50 && rsi4h < 50 && rsi1d < 50;
   if (bullish) signal = 'BUY';
@@ -208,6 +212,7 @@ export function buildFuturesResearch({
     latest4hCloseTime: bars4h.at(-1).closeTime,
     latest1dCloseTime: bars1d.at(-1)?.closeTime ?? null,
     tradeVerified,
+    tradePriceAligned,
     tradeAgeMs,
     tradeTime: Number.isFinite(tradeTime) ? tradeTime : null,
     tradeReceivedAt: Number.isFinite(Number(tradeReceivedAt)) ? Number(tradeReceivedAt) : null,
