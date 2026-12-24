@@ -9,3 +9,14 @@ export interface CompletedBar {
 }
 export function isValidFuturesSymbol(symbol: unknown): symbol is string;
 export function parseCompletedCandles(raw: unknown, serverTime: number): CompletedBar[];
+
+export interface FuturesResearchInput {
+  ticker: unknown;
+  raw1h: unknown;
+  raw4h: unknown;
+  raw1d: unknown;
+  serverTime: number;
+  trade: unknown;
+  tradeReceivedAt: number;
+}
+export function buildFuturesResearch(input: Record<string, unknown>): any;

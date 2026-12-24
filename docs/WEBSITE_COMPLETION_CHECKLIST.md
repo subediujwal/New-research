@@ -1,0 +1,140 @@
+# Live Website Completion Master Checklist
+
+**Last updated:** 2026-12-25  
+**Repository:** `subediujwal/New-research`  
+**Production branch:** `website`  
+**Active development branch:** `feat/global-coin-search-integration`  
+**Live site:** https://new-research-market-dashboard.onrender.com  
+**Render static service:** `new-research-market-dashboard` (`srv-dcmlnjjrjlhs73cb4870`)  
+**Related API repository:** [subediujwal/crypto-live-data-network](https://github.com/subediujwal/crypto-live-data-network)  
+**API service:** `crypto-live-data-network-api` (`srv-dcme15bl550s738dak50`)
+
+This is the authoritative checklist for the deployed React website. Read it before every website task. For backend-specific work, also read the API repository's [backend completion checklist](https://github.com/subediujwal/crypto-live-data-network/blob/main/docs/WEBSITE_COMPLETION_CHECKLIST.md). Work sequentially from the first unchecked item, inspect current source and deployment state first, run tests after each task, then update this checklist and `docs/NEXT_AGENT_HANDOFF.md`.
+
+## Target outcome
+
+A research-first crypto website that can search the broad global asset catalogue, open individual asset research profiles, and provide reliable, transparent BUY/SELL/HOLD scenarios for eligible Binance USDⓈ-M Futures contracts. Missing, stale, restricted, mixed-source or insufficient data must result in HOLD/unavailable—not a fabricated signal.
+
+A BUY/SELL label is a conditional research scenario, not a guaranteed prediction, personal financial advice, or an instruction to place an order. No account access or automated execution.
+
+## Verified current baseline
+
+- [x] Production website uses a React + TypeScript/Vite static frontend from this repository.
+- [x] The deployed site currently has a Top 10 USDT perpetual Futures overview—not a Top 10,000 directory. Keep this small snapshot as an overview unless later usage evidence says it is redundant.
+- [x] Research insights, Data sources and Audit reports workspaces exist.
+- [x] Individual Futures profiles load the requested validated USDT perpetual symbol independently of the Top 10 list and show an hourly candlestick chart.
+- [x] Completed 1h/4h candles are filtered using Binance server time; invalid OHLC rows and still-forming candles are excluded.
+- [x] Existing rule-based BUY/SELL/HOLD calculation uses 1h/4h EMA, RSI, ATR and relative volume; methodology and heuristic-score disclosures exist.
+- [x] Last-good snapshot retention, separate attempt/success timestamps and an in-flight refresh guard are implemented.
+- [x] PR #3 added Binance attribution and CC BY-NC-SA 4.0 notice; it was merged as `ad61d5c32e1d5dba3dc638b07d58bad14673088f`. Render deploy triggered; verify its final state before treating it as live.
+- [ ] Global Coin Search is not yet present in this React website. The separate API repository has global search/profile endpoints, but this static site does not call them yet.
+- [ ] Existing Futures BUY/SELL scenarios do not yet require a fresh event-time-verified latest Futures trade, a completed 1d confirmation, or historical out-of-sample validation.
+- [ ] No independent backtest/performance report certifies the current rule's predictive quality.
+
+## Sequential implementation plan
+
+### Step 1 — Stabilize production and integration foundations (P0)
+- [x] Verified Render deploy `dep-dcmqe88m7kps73fhcuu0` reached `live` for merge commit `ad61d5c32e1d5dba3dc638b07d58bad14673088f`; production homepage/audit catalogue smoke test passed in workflow run 51684442250.
+- [x] Exact-head CI passed on `feat/global-coin-search-integration` commit `e8efd94c3df975e83d1b0cfeac33738e0fdbef42`, run 51685927157: `npm test` and `npm run build` both passed.
+- [ ] Audit current production and feature diffs; ensure no stale DOM references, duplicate timers, overlapping requests, or accidental removal of existing workspaces.
+- [ ] Verify the API Render service's currently deployed commit and confirm whether `GET /api/v1/coins` and `GET /api/v1/coin-research/{coin_id}` are available in the running service. The API service is Free and has `autoDeploy=no`; merging its repo does not deploy it.
+- [x] Confirmed static-site auto-deploy is enabled from `website`; feature branches/PRs do not deploy. Do not merge PR #4 until the API CORS dependency is deployed and browser smoke tests pass.
+
+### Step 2 — Integrate Global Coin Search into the live website (P0)
+- [x] Added the Global Coin Search workspace to the dashboard navigation in PR #4; homepage prominence and mobile layout remain to be reviewed.
+- [x] Connected the component to `GET /api/v1/coins` with configurable `VITE_API_BASE_URL` and the Render API URL as default. Runtime browser access awaits the separate CORS PR and API deploy.
+- [x] Search is user-submitted (Enter/Search only, not per keystroke), prior requests are aborted/discarded, and Retry-After is surfaced. Shared API request budget remains server-enforced.
+- [x] Search UI displays provider rank, available USD price/market cap/24h volume/change, per-asset source/receipt timestamps, data status and CoinLore attribution. Backend provider-ID search coverage is being audited separately.
+- [ ] Support ambiguous ticker results, no results, pagination/limits, loading, offline, 429, 451 and API-unavailable states.
+- [ ] Never infer asset identity from ticker alone; preserve the CoinLore provider ID for profile routing.
+- [x] Search results link to the existing API-served `/asset/{coin_id}` full research profile in a separate tab, preserving the React search page.
+- [x] Global search is on demand and paginated (50 per browse page, up to 20 search matches); no Top 10,000 list is preloaded. The compact Top 10 Futures overview remains.
+
+### Step 3 — Global asset research profiles (P0)
+- [ ] Connect `GET /api/v1/coin-research/{coin_id}` and display the asset's available profile, quote, market, liquidity, social, history, intraday, technical, performance and research sections.
+- [ ] Lazy-load expensive/optional sections or expose explicit per-section loading so one 10+ endpoint profile request does not block the initial identity/overview.
+- [ ] Show each section's provider, source timestamp, receipt timestamp, cache age, status and limitations; preserve null/missing fields.
+- [ ] Add daily OHLCV candlestick chart with range selector and clear statement that CoinLore aggregated OHLCV is not venue-specific live trade data.
+- [ ] Add a validated path from an asset profile to its exact Binance USDⓈ-M Futures contract only when `exchangeInfo` confirms the matching base/quote/contract; otherwise show Futures research unavailable.
+- [ ] Test profile loading for assets inside/outside Top 10, ambiguous symbols, missing history, provider failure, and unsupported Futures pairs.
+
+### Step 4 — Make Futures BUY/SELL/HOLD scenarios evidence-gated (P0)
+- [ ] Audit the current `buildCoin` signal rules and document every input, threshold, score and risk-level formula.
+- [ ] Add a completed 1d candle series and higher-timeframe trend confirmation alongside 1h/4h.
+- [ ] Fetch a venue-native latest Futures trade event per selected contract; verify symbol, price, event timestamp, receipt timestamp and freshness against Binance server time.
+- [ ] A stale, missing, malformed, future-dated or mismatched trade must force HOLD/unavailable even if candle indicators align.
+- [ ] Keep all candle finality decisions on Binance server time; no local-clock fallback can authorize BUY/SELL.
+- [ ] Ensure BUY invalidation/stop is below live reference price and SELL invalidation/stop is above it; targets must be directionally valid and positive.
+- [ ] Add liquidity/spread and funding context where available; never mix Spot and Futures or quote currencies.
+- [ ] Add explicit HOLD reasons for insufficient candle history, conflicting timeframe trends, low liquidity, stale trade, restricted source and provider rate limit.
+- [ ] Show source, venue, quote, last completed candle times, latest trade event time, receipt time, age, scenario activation, invalidation and target levels.
+- [ ] Clearly label heuristic evidence score as neither probability nor win rate. Do not display a BUY/SELL result if any mandatory evidence is missing.
+
+### Step 5 — Historical backtesting and performance validation (P0)
+- [ ] Build a deterministic historical evaluator using timestamp-aligned completed Futures candles and historical trade/mark-price data where licensing permits.
+- [ ] Prevent look-ahead bias, survivorship bias, leakage, duplicate bars and ambiguous same-bar stop/target ordering.
+- [ ] Model maker/taker fees, spread, slippage, funding and realistic entry/exit delay; do not assume zero costs.
+- [ ] Use walk-forward and out-of-sample periods across bull, bear and sideways regimes.
+- [ ] Report sample count, signal frequency, win/loss distribution, expectancy, drawdown, profit factor, holding time, risk/reward and uncertainty.
+- [ ] Compare against HOLD and simple baselines; retain losing periods and failed symbols.
+- [ ] Version the strategy, inputs, outputs and results. Do not claim profitability or calibrated probability without independent evidence.
+
+### Step 6 — Research data expansion and provenance (P1)
+- [ ] Inventory free/public market-fundamental, derivatives, DeFi and on-chain sources; document license, attribution, quotas, timestamps, coverage, caching and persistence before integration.
+- [ ] Keep CoinLore aggregate profile data separate from Binance Futures venue data.
+- [ ] Add derivatives metrics (funding, open interest, basis, taker flow and order-book context) only with explicit venue, quote, event time and freshness.
+- [ ] Evaluate DeFi TVL/protocol and on-chain metrics as separate evidence families; document chain/asset mapping and methodology.
+- [ ] Prefer free endpoints and existing Free-tier resources; no paid APIs, subscriptions, paid databases, proxies or hidden recurring cost.
+- [ ] Add provider adapters with bounded concurrency, cache, Retry-After and explicit partial/unavailable states.
+
+### Step 7 — Reliability, mobile and accessibility (P1)
+- [ ] Test desktop and iPhone/Safari at real device sizes, including keyboard/touch interactions.
+- [ ] Ensure mobile navigation, search results, tables, profile cards and charts fit without horizontal page overflow.
+- [ ] Test offline, 429, 451, 5xx, timeouts, stale data, partial profile sections and API cold starts.
+- [ ] Keep source and last-updated labels visible; do not label cached or aggregated values as live-verified.
+- [ ] Ensure accessible labels, focus states, contrast, semantic headings and keyboard-operable chart controls.
+- [ ] Bound request concurrency and avoid per-minute refresh storms; validate against the existing load/capacity audit.
+
+### Step 8 — Licensing, security and operations (P0 release gate)
+- [ ] Keep the site non-commercial while using Binance datasets under CC BY-NC-SA 4.0; no ads, sponsorship, paid signals, affiliate compensation or resale without a separate written enterprise license.
+- [ ] Preserve Binance attribution and the same CC BY-NC-SA 4.0 license on redistributed derivatives.
+- [ ] Preserve CoinLore API attribution and comply with its documented fair-use pacing/cache guidance.
+- [ ] Confirm whether the intended public display of Binance-derived chart/candle and signal outputs is covered by the current terms; seek written clarification if uncertain.
+- [ ] Verify API CORS, route budgets, cache isolation, input validation and that no API keys/secrets are embedded in browser code.
+- [ ] No exchange account endpoints, credentials, order placement or automated execution.
+
+### Step 9 — Production release verification (P0)
+- [ ] Review and merge the feature PR only after exact-head CI passes and the diff is reviewed.
+- [ ] Verify API backend deployment separately; its Render auto-deploy is disabled.
+- [ ] Merge to `website` only after licensing/access gates are satisfied; this triggers Render auto-deploy.
+- [ ] Verify exact deployed commit, Render deploy logs, homepage, global search, multiple asset profiles, charts, Futures signal states and data-source disclosures.
+- [ ] Verify the user's actual Nepal network can reach Binance; never bypass HTTP 451 or other regional restrictions.
+- [ ] Record deployment, test evidence, provider reachability and rollback instructions.
+
+## Explicit boundaries
+
+- No paid services, subscriptions, new hosted resources, proxies or recurring costs.
+- No bypassing provider or regional restrictions.
+- No fabricated, stale-as-live, or cross-venue-mixed values.
+- No account credentials, exchange secrets, order placement or automatic trading.
+- No guaranteed return or predictive certainty claims.
+
+## Work log
+
+| Date | Task | Evidence | Result |
+|---|---|---|---|
+| 2026-12-25 | Production baseline | Website branch `a7b17e5`; Render service auto-deploys from `website`; Top 10 Futures only, no global search | Existing UI and research insights verified |
+| 2026-12-25 | Binance attribution | PR #3 merged as `ad61d5c32e1d5dba3dc638b07d58bad14673088f`; Render deploy `dep-dcmqe88m7kps73fhcuu0` | Deploy triggered; verify final live state |
+| 2026-12-25 | API dependency audit | API repo main contains global search and coin profile endpoints; API Render service Free, `autoDeploy=no` | Static website integration and API deployment remain open |
+
+**Rule for future sessions:** Start with Step 1 and continue sequentially. Before each task inspect current branch, live Render deployment and exact source. After each task run tests, audit diff, update this checklist and handoff, then proceed.
+
+
+## Global search integration work log — 2026-12-25
+
+- Website PR #4: https://github.com/subediujwal/New-research/pull/4.
+- Feature branch: `feat/global-coin-search-integration`.
+- Exact-head commit: `e8efd94c3df975e83d1b0cfeac33738e0fdbef42`.
+- CI run [51685927157](https://github.com/subediujwal/New-research/actions/runs/51685927157) passed: UI audit passed, research-engine tests passed, TypeScript/Vite production build passed.
+- The React search UI calls the existing global catalogue API and opens the existing API-served full asset profile. The API service currently lacks CORS for the static-site origin.
+- API CORS PR #85 is open. GitHub Actions on the private API repository has repeatedly failed before runner allocation (`runner_id=0`, no steps/logs), including retries; no CORS test execution is claimed yet. Keep PR #4 unmerged until CORS is merged/deployed and browser smoke tests succeed.
