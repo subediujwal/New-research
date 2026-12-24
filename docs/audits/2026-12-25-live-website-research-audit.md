@@ -161,3 +161,8 @@ Independent cross-check: a read-only web fetch from this ChatGPT session success
 ## Additional capacity audit
 
 The repository now includes a separate Load Capacity and Provider Budget Audit and a capacity roadmap. The published Audit reports catalogue includes that report. Its findings distinguish per-browser public Binance calls from server-side shared load and do not recommend a paid proxy or a regional-restriction bypass.
+
+
+## 2026-12-25 — Data license review
+
+The public dashboard uses Binance USD-M Futures public REST market data. Binance's API Market Data Terms (version 1.0, updated 4 December 2026) state that covered datasets are licensed under CC BY-NC-SA 4.0 for non-commercial use and require attribution plus share-alike for redistributed derivative work. Commercial use requires a separate written license. A follow-up PR #3 adds a visible attribution/license notice and official links; it remains unmerged pending owner confirmation of non-commercial status and explicit production-deployment approval. The current live site remains unchanged until approval.
