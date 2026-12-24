@@ -7,7 +7,7 @@
     "dev": "vite --host 0.0.0.0",
     "build": "tsc -b && vite build",
     "preview": "vite preview --host 0.0.0.0",
-    "test": "node scripts/audit-research-ui.mjs"
+    "test": "node scripts/audit-research-ui.mjs && node scripts/test-research-engine.mjs"
   },
   "dependencies": {
     "lucide-react": "^0.468.0",

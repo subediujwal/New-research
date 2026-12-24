@@ -46,3 +46,12 @@
 - Reviewed existing PR #1 `feat/visible-research-insights` to avoid duplicate work. It already corrects methodology copy, preserves the last successful snapshot and separates successful receipt time from refresh attempt, adds a visible Research insights matrix and source/provenance panel, and adds a source-level UI audit plus `npm test`/build checks. PR-head run `51676154784` passed, but the PR is unmerged and not live.
 - PR #1 must not be merged to `website` until explicit production-deployment approval because Render auto-deploy is enabled for that branch.
 - Next: finish candle-finality semantics and tests, add a refresh in-flight guard, make detail pages fetch a validated symbol directly, then implement versioned report generation/publication with provenance and audit history using only free reviewed infrastructure.
+
+
+## 2026-12-25 — completed-candle and refresh-safety follow-up
+
+- PR #1 working branch now uses Binance `/fapi/v1/time` to exclude still-forming 1h/4h candles from all indicator/signal inputs.
+- Added pure `src/research-engine.js` helper and deterministic `scripts/test-research-engine.mjs` tests for candle finality and invalid OHLC.
+- Detail profile displays the last completed 1h/4h candle close times; Data Sources explains the clock/finality semantics.
+- Added a `useRef` in-flight guard so 60-second refreshes do not overlap.
+- Exact-head CI is pending. Next: direct-symbol detail loading (W-05), then explicit report generation/publication (W-06). Do not merge to auto-deploying `website` without production deployment approval.

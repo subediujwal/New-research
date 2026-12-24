@@ -105,3 +105,13 @@ The existing pull request [#1 — Make live Futures research visible and auditab
 - **Still outstanding:** W-01 candle finality; W-04 overlapping refresh protection; W-05 direct-symbol detail loading; W-06 actual report generation/publication; and broader W-08 provider throttling/backoff/fallback behaviour.
 - PR #1 is open and not merged. Render auto-deploys the `website` branch, so none of these changes are live yet. Do not merge without explicit production-deployment approval.
 
+
+
+## Follow-up implementation — completed-candle research and refresh serialization
+
+- Added a pure `parseCompletedCandles` research helper. It validates OHLCV fields and candle ranges, preserves close times, and excludes any candle whose close time is not earlier than Binance server time.
+- The dashboard now fetches `/fapi/v1/time` and uses that server clock for both 1h and 4h signal inputs. Insufficient completed history is rejected rather than silently producing a signal.
+- The individual profile shows the last completed 1h and 4h candle close times; the Data Sources view explains the clock and finality rule.
+- Added a refresh in-flight guard so periodic refresh ticks cannot overlap an outstanding request.
+- Added deterministic Node tests for completed-candle selection, invalid OHLC rejection and invalid server time; wired them into `npm test`.
+- These changes are on PR #1's working branch and remain pending exact-head CI and production deployment. W-05 direct-symbol profile loading and W-06 report-generation/publication UI remain outstanding.

@@ -44,3 +44,8 @@ Run `npm test` for source-level research UI contract checks and `npm run build` 
 - [Research data visibility audit (2026-12-25)](docs/audits/2026-12-25-research-data-visibility.md)
 
 Audit reports distinguish repository/build verification from live market-data verification. A passing build does not prove Binance is reachable from every visitor's network.
+
+
+## Candle finality and refresh safety
+
+The dashboard reads Binance server time from `/fapi/v1/time` and excludes still-forming 1-hour and 4-hour candles from indicator and signal calculations. The profile displays the close time of the last completed candles. If there is not enough completed candle history, that market is omitted rather than assigned a speculative signal. Automatic and manual refreshes share an in-flight guard so a slow request cannot overlap the next scheduled refresh.
