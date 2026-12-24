@@ -87,6 +87,7 @@ export function buildFuturesResearch({
   tradeServerTime,
   tradeReceivedAt,
   tradeError = '',
+  dailyError = '',
   maxTradeAgeMs = 30_000,
 }) {
   if (!ticker || !isValidFuturesSymbol(ticker.symbol)) return null;
@@ -137,6 +138,7 @@ export function buildFuturesResearch({
   const validIndicators = [rsi1h, rsi4h, rsi1d, atr4h].every(Number.isFinite) && atr4h > 0;
   const reasons = [];
   if (!tradeVerified) reasons.push(tradeError || 'Latest Futures trade is missing, stale, future-dated or unverified.');
+  if (dailyError) reasons.push(dailyError);
   if (bars1d.length < 50) reasons.push('Insufficient completed 1d history; 50 valid candles are required.');
   if (!trendsAligned) reasons.push('1h, 4h and 1d trends are not aligned.');
   if (!volumeConfirmed) reasons.push('Relative 1h volume is below 1.0x.');
