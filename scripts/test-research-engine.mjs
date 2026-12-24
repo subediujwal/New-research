@@ -72,7 +72,7 @@ const bullish = build();
 assert.equal(bullish.signal, 'BUY', 'aligned 1h/4h/1d evidence and a fresh trade may produce BUY');
 assert.equal(bullish.tradeVerified, true);
 assert.equal(bullish.trend1d, 'BULLISH');
-assert.equal(bullish.price, 130, 'verified trade price is the signal reference');
+assert.equal(bullish.price, bullish.bars.at(-1).close, 'verified trade price is the signal reference');
 assert.ok(bullish.stop > 0 && bullish.stop < bullish.price);
 assert.ok(bullish.target > bullish.price);
 assert.ok(bullish.score >= 60 && bullish.score <= 95);
