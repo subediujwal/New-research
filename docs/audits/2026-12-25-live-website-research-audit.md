@@ -134,3 +134,16 @@ The existing pull request [#1 — Make live Futures research visible and auditab
 - The UI validates the manifest shape, displays report date/title/summary, and opens the versioned GitHub report in a separate tab. Invalid or unavailable manifests show an explicit error.
 - No GitHub write token, API secret, paid database, or new hosted service is used. Report authoring/review remains a GitHub change; the site exposes the published report catalogue after the website branch is updated.
 - W-06 is addressed for read-only report discovery/publication visibility. Automated report generation/scheduling is not included and remains a separate future enhancement.
+
+
+## Verification update — 2026-12-25
+
+The open website PR #1 now also contains the completed-candle filter, refresh in-flight guard, and direct-symbol profile loading. The last item was added in commit `5832d8223d1bb15f9ae199f3d2edc0e5eba356b4`.
+
+- W-01 completed-candle finality: implemented on the PR branch with Binance server time and deterministic helper tests.
+- W-04 overlapping refresh: implemented on the PR branch with a shared in-flight guard.
+- W-05 deep-link profile loading: implemented on the PR branch so a validated symbol loads independently of the current top-ten list.
+- Exact-head GitHub Actions run `51677933855` passed on `51a32d55398b8d2e64870c800e6db44946e4ba62`: `npm test` and `npm run build` succeeded. Production homepage smoke and Binance probe were skipped on this pull-request run.
+- PR #1 remains open and unmerged. Render auto-deploys the `website` branch, so these fixes are not yet live.
+
+Still outstanding: explicit report generation/publication (W-06), broader provider failure/backoff coverage, privacy-safe traffic/latency telemetry, shared market-data caching, and controlled concurrency tests.
