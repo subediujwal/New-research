@@ -39,3 +39,5 @@ GitHub Actions runs TypeScript compilation and a production Vite build on pushes
 
 ## Deployment
 `render.yaml` describes separate free-tier services. Review the Render Blueprint before applying it. Existing Render services must remain untouched. No paid services or subscriptions are used.
+
+Build audit workflow runs on pushes to the website branch.
