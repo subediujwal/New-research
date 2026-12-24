@@ -77,3 +77,8 @@ The Audit reports workspace reads the static, versioned catalogue at `/reports/i
 - [Production deployment verification audit (2026-12-25)](docs/audits/2026-12-25-production-deployment-audit.md)
 
 The production branch's GitHub Actions smoke check validates both the deployed homepage and the published audit-report manifest. Binance provider availability is reported separately because a runner-side HTTP 451 does not establish end-user availability.
+
+
+## Data license and attribution
+
+The live dashboard uses public Binance USDⓈ-M Futures market data and displays derived research indicators. Binance's API Market Data Terms (version 1.0, updated 4 December 2026) state that covered datasets are licensed under CC BY-NC-SA 4.0 for non-commercial use, and that redistributed derivative work must attribute Binance and retain the same license. Commercial use requires a separate written Binance data license. If this website is monetized or used commercially, the Binance data source must be disabled until an appropriate written license is obtained. See the [Binance API Market Data Terms](https://bin.bnbstatic.com/static/cms/cg08ou2ak0tn7mcplvfg/file/357e770240217327e18cb0709bffb5012253c00efaa7b52eb96add4d2fdb99c9.pdf) and [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/). The site is not affiliated with or endorsed by Binance. The data license applies to the market data and derivative research, not automatically to the website's source code.
