@@ -1,64 +1,49 @@
-# Next-agent handoff — Research data visibility
+# Next-agent handoff — Live Futures research dashboard
 
-## Current project
-- Website repository: `subediujwal/New-research`
-- Production branch: `website` (Render static site auto-deploys commits from this branch)
-- Working branch: `feat/visible-research-insights`
-- Render static site: `new-research-market-dashboard`
-- Website URL: https://new-research-market-dashboard.onrender.com
-- Existing separate API repository/service: `subediujwal/crypto-live-data-network` / `crypto-live-data-network-api`
+## Current production state
 
-## Current review
-- Pull request: https://github.com/subediujwal/New-research/pull/1 (open, not merged).
-- Latest PR head verified: `3f749ae3f54c805c5d0395594c2dcbfb26320f67`.
-- Exact-head GitHub Actions run: https://github.com/subediujwal/New-research/actions/runs/51678288151 — completed successfully; `npm test` and `npm run build` both passed.
-- The PR is 30 commits ahead of `website`, with no commits behind its base; mergeable is true.
-- No production deployment has occurred. Do not merge to `website` or trigger Render deployment without explicit user approval.
+- Repository: `subediujwal/New-research`
+- Production branch: `website`
+- Render service: `new-research-market-dashboard` (`srv-dcmlnjjrjlhs73cb4870`)
+- Live URL: https://new-research-market-dashboard.onrender.com
+- Render deploy: `dep-dcmprdnb9u1s73d4qd1g`
+- Live commit: `222706b062007a25b8e2f7d8e933aca6175bf2c0`
+- PR #1 “Make live Futures research visible and auditable” is merged.
+- Production GitHub Actions run `51679097913` passed: npm test, production build and homepage HTTP smoke check.
 
-## Completed in current working branch
-- Research notes placeholder replaced with visible research matrix and deterministic market observations.
-- Data Sources tab documents active endpoints, browser receipt time, quality limitations and providers not yet connected.
-- Research includes 1h/4h trend, RSI, relative volume, ATR/price, funding, 24h movers and breadth.
-- Last successful snapshot is retained when a later refresh fails; last-success and last-attempt timestamps are separate.
-- Indicators use validated completed 1h/4h candles based on Binance server time.
-- Profile methodology copy matches the implemented relative-volume threshold.
-- Overview refresh has an in-flight guard; detail pages fetch a validated requested symbol independently of top-ten ranking.
-- Explicit invalid-symbol, provider failure, HTTP 429/Retry-After, 403/451 and insufficient-history states are present.
-- Published Audit reports view loads the versioned static manifest at `public/reports/index.json` and links to versioned Markdown audits.
-- Added deterministic candle/symbol tests, source-level UI audit, `npm test` and CI integration.
-- README and dated audit reports document the research surface and provenance limitations.
+## Deployed functionality
 
-## Important limitations
-- Active website data source remains Binance USD-M Futures public REST only.
-- Binance requests are made directly by the visitor's browser; region/network restrictions can prevent data retrieval.
-- Browser receipt time is not a Binance event timestamp.
-- No CoinGecko, DefiLlama, Coin Metrics, Glassnode or CryptoQuant data is connected.
-- The richer CoinLore/spot/Futures research endpoints in the separate API service are not integrated into this static site.
-- No alternate provider fallback is implemented.
-- Audit report catalogue is published as reviewed static files; automated report generation/scheduling is not implemented.
-- Do not present technical indicators as predictions or trade instructions.
+- Top-ten USDT perpetual discovery and 24-hour quote-volume ranking.
+- Research insights and Data sources workspaces.
+- Last-good snapshot retention, distinct last-success/last-attempt timestamps and refresh in-flight protection.
+- Indicators use validated completed 1h/4h candles only, with Binance server time used to exclude still-forming bars.
+- Individual detail profiles fetch their requested symbol directly, independent of the current top-ten list.
+- Invalid symbols, provider failures, 429/Retry-After, 403/451 and insufficient history are surfaced instead of leaving indefinite loading states.
+- Audit reports workspace reads `/reports/index.json` and links to dated Markdown audits in `docs/audits/`.
 
-## Next steps
-1. Obtain explicit production-deployment approval before merging PR #1 into the auto-deploying `website` branch.
-2. After approval and deployment, verify the live Research insights, Data sources and Audit reports tabs from the target visitor network; confirm whether Binance Futures is reachable there.
-3. If Binance is blocked for the target network, research a compliant alternate provider and validate free-tier quotas, redistribution/licensing, attribution, timestamps and failure behavior before integration. Never bypass regional restrictions or silently mix venues.
-4. Separately plan automated report generation only after defining report provenance, deterministic inputs, schedule, free-tier limits and review/publish controls.
+## Provider availability
 
-## 2026-12-25 — comprehensive live website research audit
-- The deployed frontend originally showed a Research notes placeholder and static Data sources copy; see `docs/audits/2026-12-25-research-data-visibility.md`.
-- PR #1 replaces that placeholder with source-derived research and provenance. It remains unmerged because `website` auto-deploys to production.
-- PR #1's working branch has completed candle finality, refresh safety, direct-symbol profile loading, error states and a versioned audit catalogue.
+The production push workflow's Binance USDⓈ-M Futures probe received HTTP 451 from the GitHub Actions runner. A separate read-only web fetch from this session retrieved Binance ticker and server-time data. Provider access is network-egress-dependent; the user's Nepal device/network is not verified. Do not bypass provider region restrictions. If the target network receives 451, research a compliant alternative data source.
 
-## 2026-12-25 — exact-head verification and review
-- Audited the production branch `website` against the PR branch: production still contains the old Research notes placeholder, while the PR branch contains the visible Research insights, Data sources and Audit reports workspaces.
-- Rechecked PR #1 head `3f749ae3f54c805c5d0395594c2dcbfb26320f67`; GitHub Actions run `51678288151` completed successfully. Its build job reports `npm test` passed and `npm run build` passed. Production homepage smoke and provider probes were correctly skipped for this pull-request event.
-- PR compare reports 30 commits ahead and 0 behind; GitHub reports the PR is mergeable.
-- This verifies source tests and the production build only. It does not verify live browser rendering or Binance access from the user's Nepal network.
-- No code or production settings changed in this verification step. No merge, Render deployment, paid resource or provider credential was used.
-- Current gate: explicit production-deployment approval is still required before merging to `website`.
+## Audit report catalogue
 
+The website currently publishes four versioned audit reports:
+- Research Data Visibility Audit
+- Live Website Research Audit
+- Load Capacity and Provider Budget Audit
+- Production Deployment Verification Audit
 
-## 2026-12-25 — load capacity audit added to catalogue
+Reports are authored/reviewed in GitHub and exposed through the read-only static manifest. No GitHub write token is present in browser code. Automatic report generation and scheduled publication are not implemented.
 
-- Added the Load Capacity and Provider Budget Audit to the static reports manifest so it appears in the website's Audit reports workspace after deployment.
-- The report documents per-browser polling and concurrent request bursts, free-tier constraints and safe scaling boundaries. No paid proxy or region-restriction bypass is proposed.
+## Remaining work, in order
+
+1. Verify live market-data access and profile navigation from the actual target device/network, including iPhone/Safari.
+2. Extend behavioural tests for stale snapshot retention, provider 429/451/5xx, timeouts and detail request cancellation.
+3. Consider bounded per-browser request concurrency and shared caching only if measurements justify it; no paid infrastructure.
+4. Revisit automated report generation/scheduling only with a no-cost design and clear quota/persistence limits.
+
+## Safety and cost boundaries
+
+- Read-only public market data only; no exchange credentials, account access, order placement or automated trading.
+- No paid services, subscriptions, databases, proxies or new hosted resources.
+- Render auto-deploys commits to `website`; any future production change must still pass CI and be verified through Render deploy status and production smoke checks.

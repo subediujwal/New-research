@@ -15,10 +15,30 @@ jobs:
       - run: npm install
       - run: npm test
       - run: npm run build
-      - name: Smoke test deployed homepage
+      - name: Smoke test deployed homepage and published audit catalogue
         if: github.event_name == 'push'
+        env:
+          SITE_URL: https://new-research-market-dashboard.onrender.com
         run: |
-          curl --fail --silent --show-error --retry 6 --retry-delay 5 https://new-research-market-dashboard.onrender.com/ -o /dev/null
+          curl --fail --silent --show-error --retry 6 --retry-delay 5 "$SITE_URL/" -o /dev/null
+          curl --fail --silent --show-error --retry 6 --retry-delay 5 "$SITE_URL/reports/index.json" -o /tmp/reports-index.json
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+
+          payload = json.loads(Path("/tmp/reports-index.json").read_text())
+          reports = payload.get("reports")
+          assert payload.get("schema_version") == "1.0"
+          assert isinstance(reports, list) and len(reports) >= 4
+          ids = [report.get("id") for report in reports]
+          assert len(ids) == len(set(ids)), "report IDs must be unique"
+          for report in reports:
+              assert report.get("title") and report.get("date") and report.get("summary")
+              assert report.get("url", "").startswith(
+                  "https://github.com/subediujwal/New-research/blob/website/docs/audits/"
+              )
+          print(f"Published audit catalogue OK: {len(reports)} reports")
+          PY
       - name: Probe Binance Futures API availability
         if: github.event_name == 'push'
         continue-on-error: true

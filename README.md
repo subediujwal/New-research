@@ -70,3 +70,10 @@ The Audit reports workspace reads the static, versioned catalogue at `/reports/i
 
 
 **Provider availability note:** the latest GitHub-runner probe of Binance USDⓈ-M Futures returned HTTP 451. A passing build/homepage smoke test does not prove market-data access from the visitor's region. The dashboard surfaces region restrictions and must not attempt to bypass them.
+
+
+## Production deployment verification
+
+- [Production deployment verification audit (2026-12-25)](docs/audits/2026-12-25-production-deployment-audit.md)
+
+The production branch's GitHub Actions smoke check validates both the deployed homepage and the published audit-report manifest. Binance provider availability is reported separately because a runner-side HTTP 451 does not establish end-user availability.

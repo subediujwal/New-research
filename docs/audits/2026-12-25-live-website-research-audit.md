@@ -91,7 +91,7 @@ The dashboard sends several concurrent public requests directly to Binance each 
 
 ## Current status
 
-**Audit complete; implementation not yet started.** The website is deployed and its latest repository build/smoke CI passed, but research correctness, stale-data resilience, deep-link reliability, and report publication remain incomplete or unverified. Do not describe it as a validated research engine until these findings are fixed and tested.
+**Baseline status at the original source commit 6c5b9a6:** the findings below were open when the initial read-only audit was performed. Follow-up implementation and production deployment have since addressed the core correctness and report-discovery work. The final disposition section at the end of this report supersedes the historical pending/initial-status notes that follow.
 
 
 ## Follow-up implementation review — 2026-12-25

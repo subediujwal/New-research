@@ -21,6 +21,13 @@
       "date": "2026-12-25",
       "summary": "Reviews per-browser polling volume, concurrent Binance request bursts, free-tier limits, provider restrictions and safe scaling options.",
       "url": "https://github.com/subediujwal/New-research/blob/website/docs/audits/2026-12-25-load-capacity-provider-budget-audit.md"
+    },
+    {
+      "id": "2026-12-25-production-deployment-verification",
+      "title": "Production Deployment Verification Audit",
+      "date": "2026-12-25",
+      "summary": "Records the live Render deployment, exact-head CI, homepage smoke result, feature disposition, provider HTTP 451 observation and remaining release checks.",
+      "url": "https://github.com/subediujwal/New-research/blob/website/docs/audits/2026-12-25-production-deployment-audit.md"
     }
   ]
 }
