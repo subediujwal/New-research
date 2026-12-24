@@ -147,3 +147,9 @@ The open website PR #1 now also contains the completed-candle filter, refresh in
 - PR #1 remains open and unmerged. Render auto-deploys the `website` branch, so these fixes are not yet live.
 
 Still outstanding: explicit report generation/publication (W-06), broader provider failure/backoff coverage, privacy-safe traffic/latency telemetry, shared market-data caching, and controlled concurrency tests.
+
+## Live provider availability probe — 2026-12-25
+
+The latest production-branch workflow run 51639194437 successfully built the website and passed the deployed homepage HTTP smoke check. Its Binance USDⓈ-M Futures probe, however, received **HTTP 451** from the GitHub Actions runner for GET /fapi/v1/ticker/24hr?symbol=BTCUSDT. The workflow treats this as an expected region-restriction outcome and continues, so the green workflow is not evidence that the market-data API was available.
+
+This runner result does not establish whether the user's Nepal network is allowed or blocked. Actual target-network market-data availability remains unverified. Do not attempt to bypass regional restrictions. If the target network receives 451, select a market-data provider and data product whose terms permit access in that region, then update the source disclosure and tests.

@@ -67,3 +67,6 @@ The audit separates the deployed browser-to-Binance request path from the separa
 ## Published audit reports
 
 The Audit reports workspace reads the static, versioned catalogue at `/reports/index.json` and links to the full dated Markdown audits stored in `docs/audits/`. Reports are reviewed and published through GitHub changes; the browser contains no GitHub write token. The catalogue is read-only and adds no paid storage or database.
+
+
+**Provider availability note:** the latest GitHub-runner probe of Binance USDⓈ-M Futures returned HTTP 451. A passing build/homepage smoke test does not prove market-data access from the visitor's region. The dashboard surfaces region restrictions and must not attempt to bypass them.

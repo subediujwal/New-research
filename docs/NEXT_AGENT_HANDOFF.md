@@ -84,3 +84,10 @@
 - The catalogue links to versioned Markdown audits in `docs/audits/`, with date/title/summary and explicit loading/error/empty states.
 - Manifest validation is covered by the UI audit script. No browser GitHub write token or paid storage is used; publication remains a reviewed GitHub change.
 - Exact-head CI pending. Automated report generation/scheduling remains a separate future enhancement.
+
+
+## 2026-12-25 — live Binance availability qualification
+
+- Production-branch workflow run 51639194437 passed the homepage smoke test but the Binance Futures API probe returned HTTP 451 from the GitHub Actions runner.
+- The workflow treats this as an expected region-restriction result, so CI success proves build and homepage reachability, not live Futures market-data availability.
+- This does not determine access from the user's Nepal network. Verify from the actual target network before release; never bypass regional restrictions. If blocked, research a compliant alternative source.
