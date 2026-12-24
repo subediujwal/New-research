@@ -1,15 +1,30 @@
 # Next-agent handoff — Live Futures research dashboard
 
-## Current production state
+## Current production and integration state
 
-- Repository: `subediujwal/New-research`
-- Production branch: `website`
-- Render service: `new-research-market-dashboard` (`srv-dcmlnjjrjlhs73cb4870`)
+- Static website repository: `subediujwal/New-research`.
+- Production branch: `website`.
+- Active website development branch: `feat/global-coin-search-integration`.
 - Live URL: https://new-research-market-dashboard.onrender.com
-- Render deploy: `dep-dcmprdnb9u1s73d4qd1g`
-- Live commit: `222706b062007a25b8e2f7d8e933aca6175bf2c0`
-- PR #1 “Make live Futures research visible and auditable” is merged.
-- Production GitHub Actions run `51679097913` passed: npm test, production build and homepage HTTP smoke check.
+- Render static service: `new-research-market-dashboard` (`srv-dcmlnjjrjlhs73cb4870`); auto-deploy is enabled from `website`.
+- PR #1 (“Make live Futures research visible and auditable”) is merged.
+- PR #3 (“Add Binance market-data license attribution”) is merged as `ad61d5c32e1d5dba3dc638b07d58bad14673088f`. Render deploy `dep-dcmqe88m7kps73fhcuu0` was triggered; verify it reaches `live` before claiming production completion.
+- Master checklist: `docs/WEBSITE_COMPLETION_CHECKLIST.md`. Read it before every task and proceed from the first unchecked item.
+- The production React app currently has a Top 10 USDT perpetual Futures overview, Research insights, Data sources, Audit reports, and per-symbol Futures profiles. It does not have a Top 10,000 directory and it does not yet have Global Coin Search.
+- The separate API repository `subediujwal/crypto-live-data-network` already contains global coin search (`GET /api/v1/coins`) and CoinLore research profiles (`GET /api/v1/coin-research/{coin_id}`). The static website does not yet call these endpoints.
+- Render API service `crypto-live-data-network-api` (`srv-dcme15bl550s738dak50`) is on the Free plan, branch `main`, and `autoDeploy=no`; merging API code does not deploy it. API follow-up PR #79 has exact-head CI passed on `a4b1b8b5eb7c4f52795ebf8f1ec120dc8f9e1ffe` (backend 254 passed / 1 warning, frontend syntax passed, frontend regressions 22 passed / 0 failed); it remains open and must be merged/released separately.
+- Binance attribution/license notice is now in the static site PR #3. The project record states personal research only, with no monetization or compensated signal distribution. Do not add ads, paid access, sponsorship or paid signals without a separate license review.
+- Existing Futures signal rules use completed 1h/4h candles and Binance server time, but do not yet require a fresh event-time-verified latest trade, 1d confirmation or historical out-of-sample validation. They are heuristic rule matches, not certified predictive signals.
+
+## Immediate next tasks
+
+1. Verify the Render deployment from PR #3 and production homepage/report manifest.
+2. Continue Step 1 of `docs/WEBSITE_COMPLETION_CHECKLIST.md`, then Step 2: integrate Global Coin Search into this React website using the API backend; debounce requests, handle rate limits, and preserve CoinLore provider IDs for profile routing.
+3. Build individual global asset profiles using the backend profile endpoint; lazy-load optional research sections and show source/receipt timestamps and missing-data states.
+4. Strengthen Futures BUY/SELL/HOLD eligibility with 1d confirmation, fresh same-symbol Futures trade event verification, explicit invalidation and HOLD reasons, then add historical backtesting.
+5. Keep all changes on feature branches. Merging into `website` auto-deploys production; do not merge until exact-head CI, review, licensing and deployment verification gates are satisfied.
+
+
 
 ## Deployed functionality
 
