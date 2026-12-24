@@ -32,6 +32,8 @@ assert.match(app, /\/trades\?symbol=/, 'Latest venue-native Futures trades must 
 assert.match(app, /buildFuturesResearch/, 'The tested multi-timeframe signal engine must be used by the dashboard');
 assert.match(engine, /parseCompletedCandles/, 'The research engine must validate completed candles');
 assert.match(engine, /maxTradeAgeMs = 30_000/, 'Directional trade freshness window must be bounded to 30 seconds');
+assert.match(engine, /tradePriceAligned/, 'Latest trade must be checked against the last completed candle');
+assert.match(engine, /differs materially from the last completed 1h close/, 'Material trade-to-candle gaps must force HOLD');
 assert.match(engine, /trend1d === 'BULLISH'/, 'BUY must require bullish daily confirmation');
 assert.match(engine, /trend1d === 'BEARISH'/, 'SELL must require bearish daily confirmation');
 assert.match(engine, /signal = 'HOLD'/, 'The engine must fail closed to HOLD');
