@@ -63,11 +63,11 @@ function ResearchInsights({coins,lastSuccess,error}:{coins:Coin[];lastSuccess:nu
 }
 
 function ResearchSources({coins,lastSuccess,error,busy}:{coins:Coin[];lastSuccess:number;error:string;busy:boolean}){
- const status=coins.length?'DATA RECEIVED':busy?'CHECKING':error?'UNAVAILABLE':'WAITING';
+ const status=coins.length?(error?'PARTIAL DATA':'DATA RECEIVED'):busy?'CHECKING':error?'UNAVAILABLE':'WAITING';
  return <div className="research-page">
   <section className="panel research-intro"><div><h2>Research data sources</h2><p>Provider identity, endpoint coverage and the actual browser receipt time for the current market snapshot.</p></div><div className="research-snapshot"><span>Current source state</span><b>{status}</b></div></section>
   {error&&<div className="warning-banner"><AlertTriangle size={15}/>{error}</div>}
-  <section className="panel"><div className="source-row"><div><b>Binance USDⓈ-M Futures public REST API</b><small>Primary and currently only active source for this dashboard.</small></div><span className={'source-state '+(coins.length?'available':busy?'pending':'unavailable')}>{status}</span></div>
+  <section className="panel"><div className="source-row"><div><b>Binance USDⓈ-M Futures public REST API</b><small>Primary and currently only active source for this dashboard.</small></div><span className={'source-state '+(coins.length?(error?'partial':'available'):busy?'pending':'unavailable')}>{status}</span></div>
    <div className="source-endpoints"><div><b>GET /fapi/v1/exchangeInfo</b><span>Eligible trading perpetual contracts and quote/base asset metadata.</span></div><div><b>GET /fapi/v1/ticker/24hr</b><span>Last price, 24-hour percentage change and quote-volume ranking.</span></div><div><b>GET /fapi/v1/premiumIndex</b><span>Current mark/index context and funding rate.</span></div><div><b>GET /fapi/v1/klines · 1h and 4h</b><span>OHLCV history used for RSI, EMA, ATR, trend and relative-volume calculations.</span></div></div>
    <div className="source-meta"><div><span>Successful markets</span><b>{coins.length} / 10 target</b></div><div><span>Last successful browser receipt</span><b>{lastSuccess?new Date(lastSuccess).toLocaleString():'No successful snapshot yet'}</b></div><div><span>Refresh target</span><b>60 seconds while page is open</b></div><div><span>Authentication</span><b>Not required for these public endpoints</b></div></div>
   </section>
