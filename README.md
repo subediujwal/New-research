@@ -54,3 +54,11 @@ The dashboard reads Binance server time from `/fapi/v1/time` and excludes still-
 ## Individual contract profiles
 
 A profile URL loads its validated USDT perpetual symbol directly from Binance Futures rather than depending on the current top-ten ranking. Older links and contracts that move outside the top ten can still load when Binance returns sufficient valid completed 1h/4h candles. Invalid symbols, provider errors and insufficient history are shown explicitly.
+
+
+## Load and capacity management
+
+- [Load, capacity and provider budget audit (2026-12-25)](docs/audits/2026-12-25-load-capacity-provider-budget-audit.md)
+- [Load balancing and capacity roadmap](docs/LOAD_BALANCING_CAPACITY_ROADMAP.md)
+
+The audit separates the deployed browser-to-Binance request path from the separate FastAPI service. It records measured Render samples, provider budgets, missing telemetry and a staged no-cost optimization plan. Current capacity is not certified until controlled load tests and exact Render Billing usage are available.
