@@ -1,5 +1,9 @@
 import assert from 'node:assert/strict';
-import { isValidFuturesSymbol, parseCompletedCandles } from '../src/research-engine.js';
+import {
+  buildFuturesResearch,
+  isValidFuturesSymbol,
+  parseCompletedCandles,
+} from '../src/research-engine.js';
 
 assert.equal(isValidFuturesSymbol('BTCUSDT'), true);
 assert.equal(isValidFuturesSymbol('ETHUSDT'), true);
@@ -23,4 +27,99 @@ assert.equal(parseCompletedCandles(rows, Number.NaN).length, 0);
 assert.equal(parseCompletedCandles([['bad']], 10_000).length, 0);
 assert.equal(parseCompletedCandles([candle(1_000, 2_000, 12)], 3_000).length, 0,
   'invalid OHLC ranges must be excluded');
-console.log('Research engine tests passed: completed-candle filtering and invalid OHLC rejection.');
+
+const clock = 70 * 86_400_000;
+function makeCandles(intervalMs, direction = 'up', count = 60, lastVolume = 200) {
+  let close = direction === 'up' ? 100 : 200;
+  const rows = [];
+  for (let i = 0; i < count; i += 1) {
+    const change = direction === 'up'
+      ? (i % 2 === 0 ? 1 : -0.5)
+      : (i % 2 === 0 ? -1 : 0.5);
+    const next = close + change;
+    const open = close;
+    const high = Math.max(open, next) + 0.4;
+    const low = Math.min(open, next) - 0.4;
+    const volume = i === count - 1 ? lastVolume : 100;
+    const openTime = i * intervalMs;
+    const closeTime = openTime + intervalMs - 1;
+    rows.push([openTime, String(open), String(high), String(low), String(next), String(volume), closeTime]);
+    close = next;
+  }
+  return rows;
+}
+function build(overrides = {}) {
+  const tradeServerTime = clock + 10_000;
+  const defaults = {
+    ticker: { symbol: 'BTCUSDT', lastPrice: '130', priceChangePercent: '2.5', quoteVolume: '1000000000' },
+    raw1h: makeCandles(3_600_000, 'up'),
+    raw4h: makeCandles(14_400_000, 'up'),
+    raw1d: makeCandles(86_400_000, 'up'),
+    funding: { lastFundingRate: '0.0001' },
+    trades: [{ id: 7, price: '130', time: tradeServerTime - 1_000 }],
+    tradeSymbol: 'BTCUSDT',
+    candleServerTime: clock,
+    tradeServerTime,
+    tradeReceivedAt: 1_800_000_000_000,
+    tradeError: '',
+  };
+  return buildFuturesResearch({ ...defaults, ...overrides });
+}
+
+const bullish = build();
+assert.equal(bullish.signal, 'BUY', 'aligned 1h/4h/1d evidence and a fresh trade may produce BUY');
+assert.equal(bullish.tradeVerified, true);
+assert.equal(bullish.trend1d, 'BULLISH');
+assert.equal(bullish.price, 130, 'verified trade price is the signal reference');
+assert.ok(bullish.stop > 0 && bullish.stop < bullish.price);
+assert.ok(bullish.target > bullish.price);
+assert.ok(bullish.score >= 60 && bullish.score <= 95);
+assert.equal(bullish.tradeReceivedAt, 1_800_000_000_000);
+
+const bearish = build({
+  ticker: { symbol: 'BTCUSDT', lastPrice: '170', priceChangePercent: '-2.5', quoteVolume: '1000000000' },
+  raw1h: makeCandles(3_600_000, 'down'),
+  raw4h: makeCandles(14_400_000, 'down'),
+  raw1d: makeCandles(86_400_000, 'down'),
+  trades: [{ id: 8, price: '170', time: clock + 9_000 }],
+});
+assert.equal(bearish.signal, 'SELL', 'aligned bearish evidence and a fresh trade may produce SELL');
+assert.ok(bearish.stop > bearish.price);
+assert.ok(bearish.target > 0 && bearish.target < bearish.price);
+
+const staleTrade = build({ trades: [{ price: '130', time: clock - 40_000 }] });
+assert.equal(staleTrade.signal, 'HOLD');
+assert.equal(staleTrade.tradeVerified, false);
+assert.equal(staleTrade.stop, 0);
+assert.ok(staleTrade.signalReasons.some(reason => reason.includes('stale')));
+
+const futureTrade = build({ trades: [{ price: '130', time: clock + 11_000 }] });
+assert.equal(futureTrade.signal, 'HOLD', 'future-dated trade must not authorize a directional scenario');
+
+const mismatchedTrade = build({ tradeSymbol: 'ETHUSDT' });
+assert.equal(mismatchedTrade.signal, 'HOLD', 'a different requested symbol must not authorize the signal');
+
+const unavailableTrade = build({ trades: [], tradeError: 'Recent Futures trades unavailable (HTTP 451).' });
+assert.equal(unavailableTrade.signal, 'HOLD');
+assert.ok(unavailableTrade.signalReasons.some(reason => reason.includes('451')));
+
+const insufficientDaily = build({ raw1d: makeCandles(86_400_000, 'up', 20) });
+assert.equal(insufficientDaily.signal, 'HOLD');
+assert.equal(insufficientDaily.trend1d, 'UNAVAILABLE');
+
+const conflictingDaily = build({ raw1d: makeCandles(86_400_000, 'down') });
+assert.equal(conflictingDaily.signal, 'HOLD', 'conflicting 1d direction must force HOLD');
+
+const lowVolume = build({ raw1h: makeCandles(3_600_000, 'up', 60, 50) });
+assert.equal(lowVolume.signal, 'HOLD', 'relative volume below 1x must force HOLD');
+
+const invalidRisk = build({
+  ticker: { symbol: 'BTCUSDT', lastPrice: '1', priceChangePercent: '-2.5', quoteVolume: '1000000000' },
+  raw1h: makeCandles(3_600_000, 'down'),
+  raw4h: makeCandles(14_400_000, 'down'),
+  raw1d: makeCandles(86_400_000, 'down'),
+  trades: [{ price: '1', time: clock + 9_000 }],
+});
+assert.equal(invalidRisk.signal, 'HOLD', 'non-positive target must force HOLD');
+
+console.log('Research engine tests passed: candle finality, fresh trade verification, 1d confirmation, directional risk levels and fail-closed HOLD cases.');
