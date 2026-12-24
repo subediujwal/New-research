@@ -105,7 +105,7 @@ export default function GlobalCoinSearch(){
       <td className={coin.change_24h_pct===null?'':coin.change_24h_pct>=0?'positive':'negative'}>{coin.change_24h_pct===null?'—':(coin.change_24h_pct>0?'+':'')+coin.change_24h_pct.toFixed(2)+'%'}</td>
       <td>{compactUsd(coin.volume_24h_usd)}</td>
       <td>{compactUsd(coin.market_cap_usd)}</td>
-      <td><a className="global-coin-open" href={API_BASE+'/asset/'+encodeURIComponent(coin.id)} target="_blank" rel="noopener noreferrer">Open profile <ExternalLink size={12}/></a><small>{coin.data_status.replaceAll('_',' ')}</small></td>
+      <td><a className="global-coin-open" href={API_BASE+'/asset/'+encodeURIComponent(coin.id)} target="_blank" rel="noopener noreferrer">Open profile <ExternalLink size={12}/></a><small>{coin.data_status.replaceAll('_',' ')} · source {sourceTime(coin.source_timestamp)}</small><small>Received {sourceTime(coin.received_at)}</small></td>
      </tr>)}</tbody>
     </table></div>:<div className="global-search-empty">{loading?'Loading…':error?'Catalogue unavailable. Retry after the provider/API recovers.':'No matching assets were returned by the provider.'}</div>}
    {result&&<div className="global-search-pagination">
