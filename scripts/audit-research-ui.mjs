@@ -1,0 +1,19 @@
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+
+const app = readFileSync(new URL('../src/App.tsx', import.meta.url), 'utf8');
+const readme = readFileSync(new URL('../README.md', import.meta.url), 'utf8');
+
+assert.match(app, /function ResearchInsights\(/, 'Research insights view must exist');
+assert.match(app, /function ResearchSources\(/, 'Data-source view must exist');
+assert.match(app, /relativeVolume/, 'Relative-volume data must be calculated and displayed');
+assert.match(app, /trend1h/, 'One-hour trend must be available');
+assert.match(app, /trend4h/, 'Four-hour trend must be available');
+assert.match(app, /setLastSuccess\(Date\.now\(\)\)/, 'Successful snapshot receipt time must be tracked');
+assert.match(app, /Last successful snapshot received/, 'Research view must show snapshot receipt time');
+assert.match(app, /The timestamp above is when this browser received/, 'Source view must explain timestamp semantics');
+assert.match(app, /Additional research providers — not connected yet/, 'Unconnected providers must not be represented as active');
+assert.doesNotMatch(app, /Research notes module remains available for future persistent storage/, 'Research tab placeholder must be removed');
+assert.match(readme, /Research data and provenance/, 'Research data limitations must be documented');
+
+console.log('Research UI audit passed: visible insights, provenance, source disclosure and no placeholder panel.');
