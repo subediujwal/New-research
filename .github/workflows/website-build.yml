@@ -20,7 +20,7 @@ jobs:
           for i in $(seq 1 12); do
             if curl --fail --silent --show-error https://new-research-market-dashboard.onrender.com/ -o /tmp/home.html; then
               grep -qi 'new research' /tmp/home.html
-              curl --fail --silent --show-error https://new-research-market-dashboard.onrender.com/coin/BTCUSDT -o /tmp/coin.html
+              curl --fail --silent --show-error https://new-research-market-dashboard.onrender.com/#/coin/BTCUSDT -o /tmp/coin.html
               grep -qi 'new research' /tmp/coin.html
               exit 0
             fi
