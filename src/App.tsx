@@ -100,7 +100,7 @@ useEffect(()=>{
    if(!Number.isFinite(candleServerTime))throw new Error('Binance server time unavailable; completed candles cannot be verified.');
    const tradeClock=await fetchJsonResult(api+'/time');
    const tradeServerTime=tradeClock.response?.ok?Number(tradeClock.data?.serverTime):NaN;
-   const tradeClockError=Number.isFinite(tradeServerTime)?'':responseMessage('Binance server time for trade freshness',tradeClock);
+   const tradeClockError=Number.isFinite(tradeServerTime)?'':(tradeClock.response?.ok?'Binance server time response was invalid for latest-trade freshness.':responseMessage('Binance server time for trade freshness',tradeClock));
    const result=buildFuturesResearch({
     ticker:ticker.data,raw1h:raw1h.data,raw4h:raw4h.data,
     raw1d:raw1d.response?.ok?raw1d.data:[],
