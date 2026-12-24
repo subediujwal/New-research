@@ -19,4 +19,4 @@ export interface FuturesResearchInput {
   trade: unknown;
   tradeReceivedAt: number;
 }
-export function buildFuturesResearch(input: FuturesResearchInput): any;
+export function buildFuturesResearch(input: Record<string, unknown>): any;
