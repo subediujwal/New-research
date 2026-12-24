@@ -64,3 +64,15 @@
 - Added visible invalid-symbol, 403/451, 429/Retry-After, provider-error and insufficient-completed-history states, plus a detail refresh action.
 - Overview polling is disabled on individual detail pages. Exact-head CI pending.
 - Remaining: implement a reviewed report-generation/publication workflow (W-06), then full browser/device verification. Do not merge to auto-deploying website branch without explicit production deployment approval.
+
+
+## 2026-12-25 — load, capacity and provider-budget audit
+
+- Added `docs/audits/2026-12-25-load-capacity-provider-budget-audit.md` and `docs/LOAD_BALANCING_CAPACITY_ROADMAP.md`; linked both from README.
+- Verified that the static New Research dashboard calls Binance USDⓈ-M Futures directly from each browser and does not currently call the separate FastAPI service.
+- Calculated current dashboard refresh cost from source: 24 HTTP requests / 72 request-weight units per tab per minute. The biggest avoidable cost is re-fetching 20 completed-candle windows every minute.
+- Render metrics were sparse: API memory samples peaked at about 76.1 MiB of 512 MiB; CPU samples were about 1.1% of the reported 0.15-unit limit; returned API bandwidth samples total about 9.098 MB and static-site samples about 0.259 MB. These are not full monthly totals.
+- Render HTTP request/latency metrics and request-log query returned no data. Actual visitors, concurrency and p95 latency remain unknown. Exact workspace instance-hour, bandwidth and build-minute usage must be read from Render Billing → Monthly Included Usage.
+- API repository main is 88 commits ahead of the deployed API commit; auto-deploy is disabled. The static dashboard is not currently dependent on that API.
+- Current decision: no load balancer, additional instances or paid services. First add telemetry, reduce Binance polling, then centralize cached data only after architecture review and controlled mock-based load tests.
+- Next step: implement source-aware request/cache telemetry and the Binance candle/ticker refresh optimization in small tested changes; update audit and handoff after each task.
