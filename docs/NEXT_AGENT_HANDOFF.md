@@ -55,3 +55,12 @@
 - Detail profile displays the last completed 1h/4h candle close times; Data Sources explains the clock/finality semantics.
 - Added a `useRef` in-flight guard so 60-second refreshes do not overlap.
 - Exact-head CI is pending. Next: direct-symbol detail loading (W-05), then explicit report generation/publication (W-06). Do not merge to auto-deploying `website` without production deployment approval.
+
+
+## 2026-12-25 — individual coin profile reliability
+
+- Detail pages now validate the requested USDT perpetual symbol and fetch ticker, funding, Binance server time and 1h/4h candles directly for that symbol.
+- Profile state is independent of the top-ten ranking; old/de-ranked symbols no longer remain stuck waiting for inclusion in the overview array.
+- Added visible invalid-symbol, 403/451, 429/Retry-After, provider-error and insufficient-completed-history states, plus a detail refresh action.
+- Overview polling is disabled on individual detail pages. Exact-head CI pending.
+- Remaining: implement a reviewed report-generation/publication workflow (W-06), then full browser/device verification. Do not merge to auto-deploying website branch without explicit production deployment approval.

@@ -115,3 +115,13 @@ The existing pull request [#1 — Make live Futures research visible and auditab
 - Added a refresh in-flight guard so periodic refresh ticks cannot overlap an outstanding request.
 - Added deterministic Node tests for completed-candle selection, invalid OHLC rejection and invalid server time; wired them into `npm test`.
 - These changes are on PR #1's working branch and remain pending exact-head CI and production deployment. W-05 direct-symbol profile loading and W-06 report-generation/publication UI remain outstanding.
+
+
+## Follow-up implementation — independent coin profile loading
+
+- Added strict validation for the requested USDT perpetual symbol before constructing provider URLs.
+- Detail routes now fetch the selected symbol's ticker, funding context, server time and 1h/4h candles directly. They no longer depend on the current top-ten coins array.
+- Detail loading, error and retry state are separate from the overview refresh. The overview timer no longer runs on an individual detail page.
+- Provider HTTP 403/451, 429 with Retry-After, other HTTP failures, invalid symbols and insufficient completed candle history now produce visible profile errors rather than an endless loading message.
+- Added deterministic symbol-validation tests and source-level checks for direct symbol fetching.
+- W-05 is addressed in the PR branch, pending exact-head CI and production deployment. W-06 report-generation/publication remains a separate product decision and is not yet implemented.

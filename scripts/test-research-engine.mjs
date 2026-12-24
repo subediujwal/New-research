@@ -1,5 +1,10 @@
 import assert from 'node:assert/strict';
-import { parseCompletedCandles } from '../src/research-engine.js';
+import { isValidFuturesSymbol, parseCompletedCandles } from '../src/research-engine.js';
+
+assert.equal(isValidFuturesSymbol('BTCUSDT'), true);
+assert.equal(isValidFuturesSymbol('ETHUSDT'), true);
+assert.equal(isValidFuturesSymbol('BTC'), false);
+assert.equal(isValidFuturesSymbol('BTCUSDT/../time'), false);
 
 const candle = (openTime, closeTime, close = 10) => [
   openTime, '9', '11', '8', String(close), '100', closeTime,

@@ -7,4 +7,5 @@ export interface CompletedBar {
   volume: number;
   closeTime: number;
 }
+export function isValidFuturesSymbol(symbol: unknown): symbol is string;
 export function parseCompletedCandles(raw: unknown, serverTime: number): CompletedBar[];

@@ -49,3 +49,8 @@ Audit reports distinguish repository/build verification from live market-data ve
 ## Candle finality and refresh safety
 
 The dashboard reads Binance server time from `/fapi/v1/time` and excludes still-forming 1-hour and 4-hour candles from indicator and signal calculations. The profile displays the close time of the last completed candles. If there is not enough completed candle history, that market is omitted rather than assigned a speculative signal. Automatic and manual refreshes share an in-flight guard so a slow request cannot overlap the next scheduled refresh.
+
+
+## Individual contract profiles
+
+A profile URL loads its validated USDT perpetual symbol directly from Binance Futures rather than depending on the current top-ten ranking. Older links and contracts that move outside the top ten can still load when Binance returns sufficient valid completed 1h/4h candles. Invalid symbols, provider errors and insufficient history are shown explicitly.

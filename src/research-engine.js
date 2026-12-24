@@ -1,3 +1,7 @@
+export function isValidFuturesSymbol(symbol) {
+  return typeof symbol === 'string' && /^[A-Z0-9]{1,20}USDT$/.test(symbol);
+}
+
 export function parseCompletedCandles(raw, serverTime) {
   if (!Array.isArray(raw) || !Number.isFinite(serverTime)) return [];
   return raw
