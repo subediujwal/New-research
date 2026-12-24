@@ -36,3 +36,11 @@ The FastAPI service is retained for future integrations; the live market dashboa
 
 ## Quality checks
 Run `npm test` for source-level research UI contract checks and `npm run build` for TypeScript compilation and a production Vite build. GitHub Actions runs both checks on pull requests to the `website` branch; homepage smoke checks and the optional Binance reachability probe run only on pushes to `website`.
+
+
+## Research audit trail
+
+- [Comprehensive live website research audit (2026-12-25)](docs/audits/2026-12-25-live-website-research-audit.md)
+- [Research data visibility audit (2026-12-25)](docs/audits/2026-12-25-research-data-visibility.md)
+
+Audit reports distinguish repository/build verification from live market-data verification. A passing build does not prove Binance is reachable from every visitor's network.
