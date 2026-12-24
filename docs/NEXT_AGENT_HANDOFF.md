@@ -71,3 +71,13 @@ Reports are authored/reviewed in GitHub and exposed through the read-only static
 - The deployed UI identifies Binance as its data source but did not yet include a clear CC BY-NC-SA and non-commercial-use notice. A follow-up PR #3 adds a visible notice in Data sources and the footer, official terms/license links, a README update, and docs/DATA_LICENSE_AND_ATTRIBUTION.md.
 - PR #3: https://github.com/subediujwal/New-research/pull/3 — open and unmerged. Do not merge: Render static site auto-deploys from website. Wait for owner confirmation that the site is strictly non-commercial/non-monetized, or written commercial licensing permission, and explicit production-deployment approval.
 - Current website deployment remains unchanged until approval. Binance API access from the user's Nepal network is still unverified; GitHub Actions runner previously received HTTP 451. Never bypass geographic restrictions.
+
+
+## 2026-12-25 — Global Coin Search implementation checkpoint
+
+- Website PR #4: https://github.com/subediujwal/New-research/pull/4.
+- Branch `feat/global-coin-search-integration`, exact tested head `e8efd94c3df975e83d1b0cfeac33738e0fdbef42`.
+- CI run 51685927157 passed: global search UI audit, research-engine tests, TypeScript check and Vite production build.
+- New component `src/GlobalCoinSearch.tsx` queries `GET /api/v1/coins` only on explicit Search/Enter or pagination/refresh, shows provider rank and available market fields, per-asset source/receipt timestamps, and opens `/asset/{coin_id}` in a separate tab.
+- API CORS is not yet deployed. Backend PR #85 adds allow-list CORS for the static site and localhost, but GitHub Actions on the private API repo has repeatedly failed before runner allocation with no steps/logs. No CORS tests have run successfully yet.
+- Do not merge PR #4 to `website` until API CORS is merged and manually deployed, then verify browser search from the live static site. The static-site branch auto-deploys on merge.
