@@ -149,3 +149,8 @@ Repository evidence: website `src/App.tsx` on `feat/visible-research-insights`; 
 ## Status
 
 **Initial load/capacity audit complete; production capacity remains unmeasured.** Sampled API memory/CPU are low, but request volume and concurrency are unknown. The first implementation target is removing redundant Binance candle polling and adding trustworthy telemetry before any load-balancing/scaling change.
+
+
+## CI verification update — 2026-12-25
+
+The current website PR head `51a32d55398b8d2e64870c800e6db44946e4ba62` passed GitHub Actions run `51677933855`. The run completed `npm install`, `npm test`, and `npm run build` successfully. Production homepage smoke and the optional Binance reachability probe were skipped because this was a pull-request run. This validates the branch build/tests only; it does not add visitor/concurrency telemetry or prove live Binance access from all visitor networks. PR #1 remains unmerged and the production Render site remains on its existing deployed commit.
