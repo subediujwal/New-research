@@ -61,7 +61,7 @@ const refresh=useCallback(async()=>{
   }));
   const tradeClock=await fetchJsonResult(api+'/time');
   const tradeServerTime=tradeClock.response?.ok?Number(tradeClock.data?.serverTime):NaN;
-  const tradeClockError=Number.isFinite(tradeServerTime)?'':responseMessage('Binance server time for trade freshness',tradeClock);
+  const tradeClockError=Number.isFinite(tradeServerTime)?'':(tradeClock.response?.ok?'Binance server time response was invalid for latest-trade freshness.':responseMessage('Binance server time for trade freshness',tradeClock));
   const valid=rows.filter(Boolean).map((row:any)=>buildFuturesResearch({
    ...row,candleServerTime,tradeServerTime,
    tradeError:row.tradeError||tradeClockError
@@ -107,7 +107,7 @@ useEffect(()=>{
     funding:premium.data,
     trades:trades.response?.ok?trades.data:[],
     tradeSymbol:symbol,candleServerTime,tradeServerTime,tradeReceivedAt:Date.now(),
-    tradeError:trades.response?.ok?'':responseMessage('Latest Futures trade',trades)||tradeClockError,
+    tradeError:trades.response?.ok?tradeClockError:responseMessage('Latest Futures trade',trades),
     dailyError:raw1d.response?.ok?'':responseMessage('1d Futures candles',raw1d)
    });
    if(!result)throw new Error('Insufficient valid completed 1h/4h candle history for '+symbol+'.');
