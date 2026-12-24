@@ -14,3 +14,15 @@ jobs:
           node-version: 22
       - run: npm install
       - run: npm run build
+      - name: Smoke test live homepage
+        if: github.event_name == 'push'
+        run: |
+          for i in $(seq 1 12); do
+            if curl --fail --silent --show-error https://new-research-market-dashboard.onrender.com/ -o /tmp/home.html; then
+              grep -qi 'new research' /tmp/home.html
+              exit 0
+            fi
+            sleep 5
+          done
+          echo "Live homepage did not return expected HTML"
+          exit 1
