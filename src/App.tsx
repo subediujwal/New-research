@@ -129,6 +129,9 @@ function ResearchInsights({coins,lastSuccess,error}:{coins:Coin[];lastSuccess:nu
  if(!coins.length)return <section className="panel research-empty"><h2>Research insights are waiting for market data</h2><p>{error||'The dashboard has not received a successful market snapshot yet.'}</p><p className="fine-print">No synthetic or cached sample values are displayed. Use Refresh to retry the public market-data request.</p></section>;
  const bullish=coins.filter(c=>c.trend4h==='BULLISH').length;
  const bearish=coins.filter(c=>c.trend4h==='BEARISH').length;
+ const bullishDaily=coins.filter(c=>c.trend1d==='BULLISH').length;
+ const bearishDaily=coins.filter(c=>c.trend1d==='BEARISH').length;
+ const verifiedTrades=coins.filter(c=>c.tradeVerified).length;
  const volumeConfirmed=coins.filter(c=>c.relativeVolume>=1).length;
  const buys=coins.filter(c=>c.signal==='BUY').length;
  const sells=coins.filter(c=>c.signal==='SELL').length;
@@ -142,9 +145,9 @@ function ResearchInsights({coins,lastSuccess,error}:{coins:Coin[];lastSuccess:nu
   <section className="panel research-intro"><div><h2>Live Futures research insights</h2><p>Computed from the current top-volume USDT perpetual market snapshot. These are descriptive observations, not predictions or trade instructions.</p></div><div className="research-snapshot"><span>Last successful snapshot received</span><b>{lastSuccess?new Date(lastSuccess).toLocaleString():'Timestamp unavailable'}</b></div></section>
   {error&&<div className="warning-banner"><AlertTriangle size={15}/>{error} The last successful market snapshot is retained where available.</div>}
   <div className="research-stat-grid">
-   <Stat label="Markets analyzed" value={String(coins.length)} detail="Valid 1h and 4h candle sets"/>
-   <Stat label="Bullish 4h trend" value={bullish+' / '+coins.length} detail="Close above EMA20 above EMA50"/>
-   <Stat label="Volume confirmed" value={volumeConfirmed+' / '+coins.length} detail="Latest 1h volume ≥ prior 19-bar average"/>
+   <Stat label="Markets analyzed" value={String(coins.length)} detail="Valid 1h/4h; daily confirmation required for signals"/>
+   <Stat label="Bullish 4h / 1d" value={bullish+' / '+bullishDaily} detail="Trend alignment by completed candles"/>
+   <Stat label="Fresh trades verified" value={verifiedTrades+' / '+coins.length} detail="Same-symbol event ≤30s by Binance server time"/>
    <Stat label="Directional rule matches" value={buys+' BUY · '+sells+' SELL'} detail="Remaining markets classify as HOLD"/>
   </div>
   <section className="panel"><div className="panel-head"><div><h2>Market research matrix</h2><p>Indicators are calculated from completed 1h and 4h candles for each returned contract.</p></div><span className="tag">SOURCE-DERIVED</span></div>
