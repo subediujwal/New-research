@@ -50,3 +50,5 @@
 .research-empty p{font-size:10px;color:#a1abc0;line-height:1.7;margin:0 0 7px}
 @media(max-width:1050px){.research-stat-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.research-observations{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:700px){.research-intro{display:block}.research-snapshot{margin-top:13px}.research-stat-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.research-observations{grid-template-columns:1fr}.source-endpoints,.source-meta{grid-template-columns:1fr}.source-row{flex-direction:column}.research-table{min-width:900px}}
+
+.source-state.partial{color:#f1d18a;background:#3a3020}
