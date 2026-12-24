@@ -10,10 +10,10 @@ A responsive React + TypeScript dashboard for Binance USDⓈ-M perpetual Futures
 - Opens each contract in a separate research tab with an hourly Futures candlestick chart, RSI(14), EMA20 and EMA50.
 
 ## Signal methodology
-- **BUY:** latest hourly close above EMA20, EMA20 above EMA50, RSI(14) between 50 and 70, and latest hourly volume at least 0.85 times the average of the prior 19 hourly candles.
-- **SELL:** inverse EMA trend, RSI(14) between 30 and 50, and the same volume confirmation.
+- **BUY:** latest 1-hour close above EMA20, EMA20 above EMA50, 4-hour trend also bullish (close above EMA20 above EMA50), 1-hour RSI(14) between 50 and 70, 4-hour RSI above 50, and latest hourly volume at least equal to the average of the prior 19 hourly candles.
+- **SELL:** inverse 1-hour and 4-hour EMA trends, 1-hour RSI(14) between 30 and 50, 4-hour RSI below 50, and the same volume confirmation.
 - **HOLD:** all other conditions.
-- Funding rate is displayed as market context but is not currently part of the signal score.
+- Funding rate is displayed as market context but is not part of the signal score. Research profiles also show illustrative stop and target references at 1.5× and 3× hourly ATR; these are not account-specific trade sizes.
 - The score is a heuristic strength score, not a probability or forecast.
 
 Signals are research indicators, not investment advice, guaranteed outcomes, or exchange instructions. The dashboard uses public Binance USDⓈ-M perpetual Futures data. It does not read private account positions, balances or orders, and it never places trades. Public API rate limits, regional restrictions, outages and network access may interrupt updates.
