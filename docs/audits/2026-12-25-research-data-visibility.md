@@ -32,9 +32,9 @@
 
 ## Verification
 
-- Source-level audit: `npm test` passed in GitHub Actions on the initial PR commit.
-- TypeScript/Vite production build: `npm run build` passed in GitHub Actions on the initial PR commit.
-- Initial successful workflow run: https://github.com/subediujwal/New-research/actions/runs/51676041539. A follow-up run is pending for the latest documentation-only commits.
+- Source-level audit: `npm test` passed in GitHub Actions.
+- TypeScript/Vite production build: `npm run build` passed in GitHub Actions.
+- Latest completed verification for the current branch head at that time: https://github.com/subediujwal/New-research/actions/runs/51676154784 (success; `npm test` and `npm run build` both passed). PR-only runs correctly skipped production homepage smoke tests and provider reachability probes.
 - Live browser verification: not performed. Render's static-site logs only showed a successful build; they do not prove that a visitor's browser can reach Binance.
 - Binance network/region availability: not confirmed for the user's device or ISP. The existing UI still uses Binance Futures directly and has no alternate-source failover.
 - No market values or timestamps were fabricated.
