@@ -125,3 +125,12 @@ The existing pull request [#1 — Make live Futures research visible and auditab
 - Provider HTTP 403/451, 429 with Retry-After, other HTTP failures, invalid symbols and insufficient completed candle history now produce visible profile errors rather than an endless loading message.
 - Added deterministic symbol-validation tests and source-level checks for direct symbol fetching.
 - W-05 is addressed in the PR branch, pending exact-head CI and production deployment. W-06 report-generation/publication remains a separate product decision and is not yet implemented.
+
+
+## Follow-up implementation — website audit report catalogue
+
+- Added a dedicated Audit reports workspace to the dashboard navigation.
+- Added a versioned static manifest at `public/reports/index.json` with links to dated Markdown audits in `docs/audits/`.
+- The UI validates the manifest shape, displays report date/title/summary, and opens the versioned GitHub report in a separate tab. Invalid or unavailable manifests show an explicit error.
+- No GitHub write token, API secret, paid database, or new hosted service is used. Report authoring/review remains a GitHub change; the site exposes the published report catalogue after the website branch is updated.
+- W-06 is addressed for read-only report discovery/publication visibility. Automated report generation/scheduling is not included and remains a separate future enhancement.

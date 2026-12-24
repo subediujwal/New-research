@@ -16,6 +16,16 @@ assert.match(app, /isValidFuturesSymbol/, 'Direct profile symbols must be valida
 assert.match(app, /ticker\/24hr\?symbol=/, 'Coin profiles must fetch their selected symbol directly');
 assert.match(app, /setDetailCoin/, 'Direct profile responses must have independent state');
 assert.match(app, /detailReload/, 'Profile refresh must reload the selected symbol');
+assert.match(app, /function AuditReports\(/, 'Published audit reports view must exist');
+assert.match(app, /reports\/index\.json/, 'Audit report catalogue must load its versioned manifest');
+assert.match(app, /Read full audit on GitHub/, 'Published reports must link to the versioned source report');
+const reportManifest = JSON.parse(readFileSync(new URL('../public/reports/index.json', import.meta.url), 'utf8'));
+assert.equal(reportManifest.schema_version, '1.0');
+assert.ok(Array.isArray(reportManifest.reports) && reportManifest.reports.length > 0);
+for (const report of reportManifest.reports) {
+  assert.ok(report.id && report.title && report.date && report.summary);
+  assert.match(report.url, /^https:\/\/github\.com\/subediujwal\/New-research\/blob\/website\/docs\/audits\//);
+}
 assert.match(app, /setLastSuccess\(Date\.now\(\)\)/, 'Successful snapshot receipt time must be tracked');
 assert.match(app, /Last successful snapshot received/, 'Research view must show snapshot receipt time');
 assert.match(app, /The timestamp above is when this browser received/, 'Source view must explain timestamp semantics');

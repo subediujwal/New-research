@@ -52,3 +52,15 @@
 @media(max-width:700px){.research-intro{display:block}.research-snapshot{margin-top:13px}.research-stat-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.research-observations{grid-template-columns:1fr}.source-endpoints,.source-meta{grid-template-columns:1fr}.source-row{flex-direction:column}.research-table{min-width:900px}}
 
 .source-state.partial{color:#f1d18a;background:#3a3020}
+
+
+/* Published audit report catalogue */
+.audit-reports-panel>h2{font-size:14px;margin:0 0 7px}
+.audit-reports-intro{font-size:10px;line-height:1.7;color:#8793ab;margin:0 0 14px;max-width:760px}
+.audit-report-list{display:grid;gap:11px}
+.audit-report-card{border:1px solid #27334b;background:#0e1729;border-radius:8px;padding:15px;min-width:0}
+.audit-report-meta{font-size:8px;color:#9ba7bf;letter-spacing:.7px}
+.audit-report-card h3{font-size:12px;color:#e7eaf3;margin:8px 0}
+.audit-report-card p{font-size:10px;line-height:1.7;color:#8793ab;margin:0 0 10px}
+.audit-report-card a{display:inline-flex;align-items:center;gap:6px;font-size:10px;font-weight:700;color:#b9c3ff;text-decoration:none}
+.audit-report-card a:hover{text-decoration:underline}

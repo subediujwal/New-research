@@ -76,3 +76,11 @@
 - API repository main is 88 commits ahead of the deployed API commit; auto-deploy is disabled. The static dashboard is not currently dependent on that API.
 - Current decision: no load balancer, additional instances or paid services. First add telemetry, reduce Binance polling, then centralize cached data only after architecture review and controlled mock-based load tests.
 - Next step: implement source-aware request/cache telemetry and the Binance candle/ticker refresh optimization in small tested changes; update audit and handoff after each task.
+
+
+## 2026-12-25 — published audit report catalogue
+
+- Added an Audit reports navigation view backed by static manifest `public/reports/index.json`.
+- The catalogue links to versioned Markdown audits in `docs/audits/`, with date/title/summary and explicit loading/error/empty states.
+- Manifest validation is covered by the UI audit script. No browser GitHub write token or paid storage is used; publication remains a reviewed GitHub change.
+- Exact-head CI pending. Automated report generation/scheduling remains a separate future enhancement.

@@ -62,3 +62,8 @@ A profile URL loads its validated USDT perpetual symbol directly from Binance Fu
 - [Load balancing and capacity roadmap](docs/LOAD_BALANCING_CAPACITY_ROADMAP.md)
 
 The audit separates the deployed browser-to-Binance request path from the separate FastAPI service. It records measured Render samples, provider budgets, missing telemetry and a staged no-cost optimization plan. Current capacity is not certified until controlled load tests and exact Render Billing usage are available.
+
+
+## Published audit reports
+
+The Audit reports workspace reads the static, versioned catalogue at `/reports/index.json` and links to the full dated Markdown audits stored in `docs/audits/`. Reports are reviewed and published through GitHub changes; the browser contains no GitHub write token. The catalogue is read-only and adds no paid storage or database.
