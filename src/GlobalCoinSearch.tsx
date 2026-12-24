@@ -30,7 +30,7 @@ function sourceTime(value:string|null|undefined){
  return Number.isNaN(date.getTime())?'Provider timestamp unavailable':date.toLocaleString();
 }
 
-export default function GlobalCoinSearch(){
+export default function GlobalCoinSearch({futuresSymbolByBase}:{futuresSymbolByBase:Record<string,string>}){
  const [term,setTerm]=useState('');
  const [submitted,setSubmitted]=useState('');
  const [page,setPage]=useState(1);
@@ -105,7 +105,7 @@ export default function GlobalCoinSearch(){
       <td className={coin.change_24h_pct===null?'':coin.change_24h_pct>=0?'positive':'negative'}>{coin.change_24h_pct===null?'—':(coin.change_24h_pct>0?'+':'')+coin.change_24h_pct.toFixed(2)+'%'}</td>
       <td>{compactUsd(coin.volume_24h_usd)}</td>
       <td>{compactUsd(coin.market_cap_usd)}</td>
-      <td><a className="global-coin-open" href={API_BASE+'/asset/'+encodeURIComponent(coin.id)} target="_blank" rel="noopener noreferrer">Open profile <ExternalLink size={12}/></a><small>{coin.data_status.replaceAll('_',' ')} · source {sourceTime(coin.source_timestamp)}</small><small>Received {sourceTime(coin.received_at)}</small></td>
+      <td><a className="global-coin-open" href={API_BASE+'/asset/'+encodeURIComponent(coin.id)} target="_blank" rel="noopener noreferrer">Open full profile <ExternalLink size={12}/></a>{futuresSymbolByBase[coin.symbol.toUpperCase()]&&<a className="global-coin-open" href={window.location.origin+'/#/coin/'+futuresSymbolByBase[coin.symbol.toUpperCase()]} target="_blank" rel="noopener noreferrer">Open Futures research <ExternalLink size={12}/></a>}<small>{coin.data_status.replaceAll('_',' ')} · source {sourceTime(coin.source_timestamp)}</small><small>Received {sourceTime(coin.received_at)}</small></td>
      </tr>)}</tbody>
     </table></div>:<div className="global-search-empty">{loading?'Loading…':error?'Catalogue unavailable. Retry after the provider/API recovers.':'No matching assets were returned by the provider.'}</div>}
    {result&&<div className="global-search-pagination">
