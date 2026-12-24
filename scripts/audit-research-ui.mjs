@@ -37,7 +37,7 @@ assert.match(engine, /differs materially from the last completed 1h close/, 'Mat
 assert.match(engine, /trend1d === 'BULLISH'/, 'BUY must require bullish daily confirmation');
 assert.match(engine, /trend1d === 'BEARISH'/, 'SELL must require bearish daily confirmation');
 assert.match(engine, /signal = 'HOLD'/, 'The engine must fail closed to HOLD');
-assert.match(app, /fetch\(api\+'\/time'\)/, 'Binance server time must be used for candle finality');
+assert.match(app, /fetchJsonResult\(api\+'\/time'\)/, 'Bounded Binance server-time requests must be used for candle finality and trade freshness');
 assert.match(app, /refreshInFlight\.current/, 'Periodic refreshes must not overlap');
 assert.match(app, /isValidFuturesSymbol/, 'Direct profile symbols must be validated');
 assert.match(app, /ticker\/24hr\?symbol=/, 'Coin profiles must fetch their selected symbol directly');
