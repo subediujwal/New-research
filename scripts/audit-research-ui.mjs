@@ -31,11 +31,11 @@ assert.match(app, /Last successful snapshot received/, 'Research view must show 
 assert.match(app, /The timestamp above is when this browser received/, 'Source view must explain timestamp semantics');
 assert.match(app, /Additional research providers — not connected yet/, 'Unconnected providers must not be represented as active');
 assert.match(app, /Data license and attribution/, 'Binance data license notice must be visible');
-assert.match(app, /CC BY-NC-SA 4\\.0/, 'The required non-commercial share-alike license must be disclosed');
+assert.match(app, /CC BY-NC-SA 4[.]0/, 'The required non-commercial share-alike license must be disclosed');
 assert.match(app, /Read Binance API Market Data Terms/, 'Official data terms must be linked');
 assert.doesNotMatch(app, /Research notes module remains available for future persistent storage/, 'Research tab placeholder must be removed');
 assert.match(readme, /Research data and provenance/, 'Research data limitations must be documented');
 assert.match(readme, /Data license and attribution/, 'Data license and attribution must be documented');
-assert.match(readme, /CC BY-NC-SA 4\\.0/, 'README must disclose the data license');
+assert.match(readme, /CC BY-NC-SA 4[.]0/, 'README must disclose the data license');
 
 console.log('Research UI audit passed: visible insights, provenance, source disclosure and no placeholder panel.');
