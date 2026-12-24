@@ -135,7 +135,6 @@ function ResearchInsights({coins,lastSuccess,error}:{coins:Coin[];lastSuccess:nu
  const bullishDaily=coins.filter(c=>c.trend1d==='BULLISH').length;
  const bearishDaily=coins.filter(c=>c.trend1d==='BEARISH').length;
  const verifiedTrades=coins.filter(c=>c.tradeVerified&&c.tradePriceAligned).length;
- const volumeConfirmed=coins.filter(c=>c.relativeVolume>=1).length;
  const buys=coins.filter(c=>c.signal==='BUY').length;
  const sells=coins.filter(c=>c.signal==='SELL').length;
  const topMover=[...coins].sort((a,b)=>b.change-a.change)[0];
@@ -150,10 +149,10 @@ function ResearchInsights({coins,lastSuccess,error}:{coins:Coin[];lastSuccess:nu
   <div className="research-stat-grid">
    <Stat label="Markets analyzed" value={String(coins.length)} detail="Valid 1h/4h; daily confirmation required for signals"/>
    <Stat label="Bullish 4h / 1d" value={bullish+' / '+bullishDaily} detail="Trend alignment by completed candles"/>
-   <Stat label="Fresh trades verified" value={verifiedTrades+' / '+coins.length} detail="Same-symbol event ≤30s by Binance server time"/>
+   <Stat label="Fresh trades verified" value={verifiedTrades+' / '+coins.length} detail="Same-symbol event ≤30s and price-aligned to the last completed 1h close"/>
    <Stat label="Directional rule matches" value={buys+' BUY · '+sells+' SELL'} detail="Remaining markets classify as HOLD"/>
   </div>
-  <section className="panel"><div className="panel-head"><div><h2>Market research matrix</h2><p>Indicators are calculated from completed 1h and 4h candles for each returned contract.</p></div><span className="tag">SOURCE-DERIVED</span></div>
+  <section className="panel"><div className="panel-head"><div><h2>Market research matrix</h2><p>Indicators are calculated from completed 1h, 4h and 1d candles for each returned contract.</p></div><span className="tag">SOURCE-DERIVED</span></div>
    <div className="research-table-wrap"><table className="research-table"><thead><tr><th>CONTRACT</th><th>24H CHANGE</th><th>1H TREND</th><th>4H TREND</th><th>1D TREND</th><th>RSI 1H</th><th>RSI 4H</th><th>RSI 1D</th><th>TRADE</th><th>REL. VOLUME</th><th>ATR / PRICE</th><th>FUNDING</th><th>RULE</th></tr></thead><tbody>
     {coins.map(c=><tr key={c.symbol}><td><b>{c.base}/USDT</b><small>{cash(c.volume)} traded</small></td><td className={c.change>=0?'positive':'negative'}>{c.change>=0?'+':''}{c.change.toFixed(2)}%</td><td><span className={'trend-tag '+c.trend1h.toLowerCase()}>{c.trend1h}</span></td><td><span className={'trend-tag '+c.trend4h.toLowerCase()}>{c.trend4h}</span></td><td><span className={'trend-tag '+c.trend1d.toLowerCase()}>{c.trend1d}</span></td><td>{c.rsi.toFixed(1)}</td><td>{c.rsi4h.toFixed(1)}</td><td>{c.rsi1d===null?'—':c.rsi1d.toFixed(1)}</td><td>{c.tradeVerified?(c.tradePriceAligned?'Verified':'Price gap'):'Unverified'}</td><td>{c.relativeVolume.toFixed(2)}×</td><td>{(c.atr/c.price*100).toFixed(2)}%</td><td>{(c.funding*100).toFixed(4)}%</td><td><span className={'signal-pill '+c.signal.toLowerCase()}>{c.signal}</span></td></tr>)}
    </tbody></table></div>
