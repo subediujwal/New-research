@@ -1,0 +1,36 @@
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+
+const app = readFileSync(new URL('../src/App.tsx', import.meta.url), 'utf8');
+const readme = readFileSync(new URL('../README.md', import.meta.url), 'utf8');
+
+assert.match(app, /function ResearchInsights\(/, 'Research insights view must exist');
+assert.match(app, /function ResearchSources\(/, 'Data-source view must exist');
+assert.match(app, /relativeVolume/, 'Relative-volume data must be calculated and displayed');
+assert.match(app, /trend1h/, 'One-hour trend must be available');
+assert.match(app, /trend4h/, 'Four-hour trend must be available');
+assert.match(app, /parseCompletedCandles/, 'Indicators must use validated completed candles');
+assert.match(app, /fetch\(api\+'\/time'\)/, 'Binance server time must be used for candle finality');
+assert.match(app, /refreshInFlight\.current/, 'Periodic refreshes must not overlap');
+assert.match(app, /isValidFuturesSymbol/, 'Direct profile symbols must be validated');
+assert.match(app, /ticker\/24hr\?symbol=/, 'Coin profiles must fetch their selected symbol directly');
+assert.match(app, /setDetailCoin/, 'Direct profile responses must have independent state');
+assert.match(app, /detailReload/, 'Profile refresh must reload the selected symbol');
+assert.match(app, /function AuditReports\(/, 'Published audit reports view must exist');
+assert.match(app, /reports\/index\.json/, 'Audit report catalogue must load its versioned manifest');
+assert.match(app, /Read full audit on GitHub/, 'Published reports must link to the versioned source report');
+const reportManifest = JSON.parse(readFileSync(new URL('../public/reports/index.json', import.meta.url), 'utf8'));
+assert.equal(reportManifest.schema_version, '1.0');
+assert.ok(Array.isArray(reportManifest.reports) && reportManifest.reports.length > 0);
+for (const report of reportManifest.reports) {
+  assert.ok(report.id && report.title && report.date && report.summary);
+  assert.match(report.url, /^https:\/\/github\.com\/subediujwal\/New-research\/blob\/website\/docs\/audits\//);
+}
+assert.match(app, /setLastSuccess\(Date\.now\(\)\)/, 'Successful snapshot receipt time must be tracked');
+assert.match(app, /Last successful snapshot received/, 'Research view must show snapshot receipt time');
+assert.match(app, /The timestamp above is when this browser received/, 'Source view must explain timestamp semantics');
+assert.match(app, /Additional research providers — not connected yet/, 'Unconnected providers must not be represented as active');
+assert.doesNotMatch(app, /Research notes module remains available for future persistent storage/, 'Research tab placeholder must be removed');
+assert.match(readme, /Research data and provenance/, 'Research data limitations must be documented');
+
+console.log('Research UI audit passed: visible insights, provenance, source disclosure and no placeholder panel.');

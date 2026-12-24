@@ -1,0 +1,163 @@
+# Live Website Research Audit — 2026-12-25
+
+## Scope and evidence
+
+Read-only audit of the deployed React + TypeScript dashboard in `subediujwal/New-research`, branch `website`, including README, `src/App.tsx`, `render.yaml`, the GitHub Actions workflow, and Render deployment history.
+
+- Inspected source commit: `6c5b9a6ea078222364de2eab1d83816f6f79ce21`.
+- Render static service `new-research-market-dashboard`: latest deploy `dep-dcmlqdm6927c738m8jag`, status live, commit `6c5b9a6...`.
+- Latest website build/smoke CI run `51639194437` completed successfully.
+- The site is intentionally deployed from this repository's `website` branch. Render auto-deploy is enabled for that branch. This report is committed on a separate audit branch to avoid triggering production deployment.
+- The frontend calls Binance USDⓈ-M Futures public REST endpoints directly at `https://fapi.binance.com/fapi/v1`; it does not currently call the separate `crypto-live-data-network-api` service.
+- The site is read-only: no private account access, API key, order placement, or trading execution was found.
+
+## Existing functionality found in source
+
+- Discovers trading USDT perpetual contracts and excludes configured stablecoin bases.
+- Ranks eligible contracts by 24-hour Futures quote volume and displays the top ten.
+- Retrieves public premium-index/funding context and 1-hour/4-hour candles for ranked contracts.
+- Calculates EMA20, EMA50, RSI(14), ATR(14), relative volume, a 4-hour trend filter, heuristic score, and illustrative ATR stop/target references.
+- Displays a dashboard table and opens a selected top-ten contract in a separate tab.
+- The detail view renders an hourly candlestick chart and methodology/risk notes.
+- Refresh is scheduled every 60 seconds and can also be triggered manually.
+
+## Findings
+
+### W-01 — Indicators use the newest returned candle without checking finality
+
+The kline mapping keeps open time, OHLC and volume but discards Binance's candle close time. The signal engine calculates EMA, RSI, ATR and relative volume using the final array element. The newest returned kline can still be forming, so the displayed signal can change intrabar and is not explicitly based on completed bars. Both 1-hour and 4-hour series have this issue.
+
+**Required fix:** preserve candle close time, determine completion against a trusted current time, and calculate signals only from completed bars. If insufficient completed history remains, return an explicit unavailable state.
+
+### W-02 — Signal methodology copy is inconsistent
+
+The detail-page methodology says the volume threshold is at least 0.85× the previous 19-hour average, then later says at least 1.0×. The actual code uses `ratio >= 1`; README also describes volume at least equal to the previous 19-candle average.
+
+**Required fix:** use one canonical, tested methodology definition across the dashboard, detail page and README. Do not change the signal rule just to make copy match without a reviewed research decision.
+
+### W-03 — Refresh failures discard the last good market snapshot
+
+The refresh handler sets `coins([])` on any failed request and updates the displayed refresh timestamp in `finally`, even when the attempt failed. This removes useful last-known data and makes the timestamp ambiguous.
+
+**Required fix:** preserve the last successful snapshot, distinguish last attempt from last successful update, and visibly mark retained data stale/unavailable after a failed refresh. Never label retained values live.
+
+### W-04 — Periodic refreshes can overlap
+
+A 60-second interval calls the asynchronous refresh function without an in-flight guard. The busy state disables the button but does not stop the timer from starting another refresh while the previous request is still running. Slow responses can overlap and race.
+
+**Required fix:** add an in-flight/request-generation guard, cancel obsolete work where practical, and prevent an older response overwriting a newer snapshot.
+
+### W-05 — Deep-linked coin profiles depend on the current top-ten list
+
+The detail page resolves the selected contract only by searching the `coins` array populated by the top-ten refresh. It does not fetch the selected symbol directly. If the symbol falls out of the top ten, an older link is opened, or the top-ten request fails, the profile can remain on its loading message indefinitely.
+
+**Required fix:** fetch the validated requested symbol directly on the detail route. The top-ten list should be a discovery surface, not the source of truth for an individual profile.
+
+### W-06 — Research notes and audit publication are placeholders
+
+The Research notes tab says persistent storage is a future module. No generated audit report, publication history, report export flow, or persistent research-note feature is implemented in this website. Storing documentation in GitHub is not the same as a website feature that generates and publishes reports.
+
+**Required fix:** define a versioned report schema and explicit report-generation action; publish only through a reviewed, no-cost workflow with provenance, generated-at timestamps, source coverage, stale/partial states, methodology version and audit history. Never put a GitHub write token in browser code or add paid storage.
+
+### W-07 — Automated tests do not cover research correctness
+
+The current workflow performs TypeScript compilation/Vite build and a homepage HTTP smoke check. It does not test indicator calculations, candle finality, signal thresholds, stale-state behaviour, request overlap, deep links, or report publication. The Binance probe is informational and continue-on-error, so a successful build does not prove provider access from the user's network.
+
+**Required fix:** extract pure research calculations and add deterministic tests for incomplete candles, insufficient history, missing/null provider fields, 429/451/5xx responses, stale last-good snapshots, request races, and deep links. Keep provider availability tests separate from deterministic CI.
+
+### W-08 — Direct browser-to-provider access has operational limitations
+
+The dashboard sends several concurrent public requests directly to Binance each minute: exchange metadata, 24-hour ticker, premium index, and 1h/4h candles for each ranked contract. Region restrictions, CORS/network failures, 429 throttling, provider changes and user-network availability can interrupt the workflow. Broader Retry-After and partial-response behaviour is not demonstrated by tests.
+
+**Required fix:** retain source labels and visible failure states; use bounded concurrency/backoff; evaluate a free server-side proxy only if it avoids browser secrets, paid services and uncontrolled provider load.
+
+## Release and verification boundaries
+
+- A successful TypeScript/Vite build and homepage smoke test prove buildability and homepage reachability from the GitHub runner; they do not prove Binance market-data access from the user's region or signal correctness.
+- The Render static site is live at the inspected commit, but direct browser rendering and actual live market-data payloads were not verified in this audit.
+- Render auto-deploys pushes to `website`. Do not merge or push runtime changes to that branch until changes pass CI and the owner explicitly authorizes production deployment.
+- No code, Render configuration, environment variables, secrets, paid resources, trading capability or production deployment changed during this audit.
+
+## Recommended implementation order
+
+1. Correct candle finality and test signal calculations using completed bars only.
+2. Correct methodology copy and bind visible thresholds to the tested calculation contract.
+3. Preserve last-good data, implement explicit stale/error states, and prevent overlapping refreshes.
+4. Make detail pages fetch their selected symbol directly.
+5. Add deterministic research-engine, provider-failure and frontend regression tests.
+6. Define and implement report generation/publication with source provenance and audit history using reviewed free infrastructure.
+7. Verify in a real browser on desktop and iPhone/Safari; record actual network/provider observations separately from CI.
+8. Publish a new dated audit report after each material implementation step.
+
+## Current status
+
+**Audit complete; implementation not yet started.** The website is deployed and its latest repository build/smoke CI passed, but research correctness, stale-data resilience, deep-link reliability, and report publication remain incomplete or unverified. Do not describe it as a validated research engine until these findings are fixed and tested.
+
+
+## Follow-up implementation review — 2026-12-25
+
+The existing pull request [#1 — Make live Futures research visible and auditable](https://github.com/subediujwal/New-research/pull/1) was inspected after this audit. It already addresses part of the findings on a separate working branch, so those changes are not duplicated here.
+
+- **W-02 methodology copy:** corrected in PR #1 to consistently describe the implemented 1.0× relative-volume threshold. Pending merge/deployment.
+- **W-03 stale snapshot handling:** PR #1 retains the last successful snapshot after refresh failure and separates the last successful browser receipt time from the last refresh attempt. Pending merge/deployment.
+- **Research visibility:** PR #1 replaces the empty Research notes placeholder with a visible Research insights matrix, adds market breadth/movers/funding/RSI observations, and turns Data sources into an endpoint/status/provenance view.
+- **W-07 test coverage:** PR #1 adds a source-level UI audit and runs `npm test` plus `npm run build`; the latest completed PR verification run `51676154784` passed. This still does not test completed-candle finality, indicator mathematics, stale/race handling, deep links, or report publication.
+- **Still outstanding:** W-01 candle finality; W-04 overlapping refresh protection; W-05 direct-symbol detail loading; W-06 actual report generation/publication; and broader W-08 provider throttling/backoff/fallback behaviour.
+- PR #1 is open and not merged. Render auto-deploys the `website` branch, so none of these changes are live yet. Do not merge without explicit production-deployment approval.
+
+
+
+## Follow-up implementation — completed-candle research and refresh serialization
+
+- Added a pure `parseCompletedCandles` research helper. It validates OHLCV fields and candle ranges, preserves close times, and excludes any candle whose close time is not earlier than Binance server time.
+- The dashboard now fetches `/fapi/v1/time` and uses that server clock for both 1h and 4h signal inputs. Insufficient completed history is rejected rather than silently producing a signal.
+- The individual profile shows the last completed 1h and 4h candle close times; the Data Sources view explains the clock and finality rule.
+- Added a refresh in-flight guard so periodic refresh ticks cannot overlap an outstanding request.
+- Added deterministic Node tests for completed-candle selection, invalid OHLC rejection and invalid server time; wired them into `npm test`.
+- These changes are on PR #1's working branch and remain pending exact-head CI and production deployment. W-05 direct-symbol profile loading and W-06 report-generation/publication UI remain outstanding.
+
+
+## Follow-up implementation — independent coin profile loading
+
+- Added strict validation for the requested USDT perpetual symbol before constructing provider URLs.
+- Detail routes now fetch the selected symbol's ticker, funding context, server time and 1h/4h candles directly. They no longer depend on the current top-ten coins array.
+- Detail loading, error and retry state are separate from the overview refresh. The overview timer no longer runs on an individual detail page.
+- Provider HTTP 403/451, 429 with Retry-After, other HTTP failures, invalid symbols and insufficient completed candle history now produce visible profile errors rather than an endless loading message.
+- Added deterministic symbol-validation tests and source-level checks for direct symbol fetching.
+- W-05 is addressed in the PR branch, pending exact-head CI and production deployment. W-06 report-generation/publication remains a separate product decision and is not yet implemented.
+
+
+## Follow-up implementation — website audit report catalogue
+
+- Added a dedicated Audit reports workspace to the dashboard navigation.
+- Added a versioned static manifest at `public/reports/index.json` with links to dated Markdown audits in `docs/audits/`.
+- The UI validates the manifest shape, displays report date/title/summary, and opens the versioned GitHub report in a separate tab. Invalid or unavailable manifests show an explicit error.
+- No GitHub write token, API secret, paid database, or new hosted service is used. Report authoring/review remains a GitHub change; the site exposes the published report catalogue after the website branch is updated.
+- W-06 is addressed for read-only report discovery/publication visibility. Automated report generation/scheduling is not included and remains a separate future enhancement.
+
+
+## Verification update — 2026-12-25
+
+The open website PR #1 now also contains the completed-candle filter, refresh in-flight guard, and direct-symbol profile loading. The last item was added in commit `5832d8223d1bb15f9ae199f3d2edc0e5eba356b4`.
+
+- W-01 completed-candle finality: implemented on the PR branch with Binance server time and deterministic helper tests.
+- W-04 overlapping refresh: implemented on the PR branch with a shared in-flight guard.
+- W-05 deep-link profile loading: implemented on the PR branch so a validated symbol loads independently of the current top-ten list.
+- Exact-head GitHub Actions run `51677933855` passed on `51a32d55398b8d2e64870c800e6db44946e4ba62`: `npm test` and `npm run build` succeeded. Production homepage smoke and Binance probe were skipped on this pull-request run.
+- PR #1 remains open and unmerged. Render auto-deploys the `website` branch, so these fixes are not yet live.
+
+Still outstanding: explicit report generation/publication (W-06), broader provider failure/backoff coverage, privacy-safe traffic/latency telemetry, shared market-data caching, and controlled concurrency tests.
+
+## Live provider availability probe — 2026-12-25
+
+The latest production-branch workflow run 51639194437 successfully built the website and passed the deployed homepage HTTP smoke check. Its Binance USDⓈ-M Futures probe, however, received **HTTP 451** from the GitHub Actions runner for GET /fapi/v1/ticker/24hr?symbol=BTCUSDT. The workflow treats this as an expected region-restriction outcome and continues, so the green workflow is not evidence that the market-data API was available.
+
+This runner result does not establish whether the user's Nepal network is allowed or blocked. Actual target-network market-data availability remains unverified. Do not attempt to bypass regional restrictions. If the target network receives 451, select a market-data provider and data product whose terms permit access in that region, then update the source disclosure and tests.
+
+
+Independent cross-check: a read-only web fetch from this ChatGPT session successfully retrieved Binance USDⓈ-M Futures BTCUSDT 24-hour ticker data and the /fapi/v1/time endpoint on 2026-12-25, while the GitHub Actions runner received HTTP 451. This shows provider access can vary by network egress. It still does not verify the user's own browser/network in Nepal; actual target-network verification remains required.
+
+
+## Additional capacity audit
+
+The repository now includes a separate Load Capacity and Provider Budget Audit and a capacity roadmap. The published Audit reports catalogue includes that report. Its findings distinguish per-browser public Binance calls from server-side shared load and do not recommend a paid proxy or a regional-restriction bypass.

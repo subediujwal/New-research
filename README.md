@@ -6,8 +6,15 @@ A responsive React + TypeScript dashboard for Binance USDⓈ-M perpetual Futures
 - Discovers eligible, trading USDT perpetual contracts from Binance Futures exchange metadata.
 - Ranks all eligible contracts dynamically by live 24-hour Futures quote volume and displays the top ten.
 - Shows last price, 24-hour change, traded quote volume, current funding rate and a rule-based research signal.
-- Refreshes market data every 60 seconds.
-- Opens each contract in a separate research tab with an hourly Futures candlestick chart, RSI(14), EMA20 and EMA50.
+- Refreshes market data every 60 seconds while the dashboard is open and retains the last successful snapshot if a later refresh fails.
+- Includes a visible Research insights workspace with 1h/4h trend, RSI, relative volume, ATR/price, funding, market breadth and rule-based observations.
+- Includes a Data sources workspace with endpoint coverage, browser receipt time, data-quality limitations and explicit disclosure of providers not yet connected.
+- Opens each contract in a separate research tab with an hourly Futures candlestick chart, RSI(14), EMA20, EMA50 and illustrative ATR references.
+
+## Research data and provenance
+The active frontend currently uses Binance USDⓈ-M Futures public REST data only: exchange metadata, 24-hour tickers, premium-index/funding observations, and 1-hour/4-hour OHLCV candles. Research indicators are calculated locally from the returned candle sets. The displayed receipt time is when the browser received a successful snapshot, not an exchange event timestamp. Historical candles, ticker snapshots and funding observations are not labelled as latest-trade verified.
+
+CoinGecko, DefiLlama, Coin Metrics, Glassnode and CryptoQuant are not connected to this website yet. Their data must not be represented as active until licensing, free-tier limits, attribution, timestamps and failure behavior are implemented and tested. No external provider data is fabricated or silently substituted.
 
 ## Signal methodology
 - **BUY:** latest 1-hour close above EMA20, EMA20 above EMA50, 4-hour trend also bullish (close above EMA20 above EMA50), 1-hour RSI(14) between 50 and 70, 4-hour RSI above 50, and latest hourly volume at least equal to the average of the prior 19 hourly candles.
@@ -28,4 +35,38 @@ npm run dev
 The FastAPI service is retained for future integrations; the live market dashboard currently calls Binance's public Futures REST endpoints directly from the browser. No API key is required. The frontend is deployed as a separate Render static site using the free static hosting tier; the existing Render API service remains untouched.
 
 ## Quality checks
-GitHub Actions runs TypeScript compilation, a production Vite build and live homepage HTTP smoke checks on pushes to the `website` branch.
+Run `npm test` for source-level research UI contract checks and `npm run build` for TypeScript compilation and a production Vite build. GitHub Actions runs both checks on pull requests to the `website` branch; homepage smoke checks and the optional Binance reachability probe run only on pushes to `website`.
+
+
+## Research audit trail
+
+- [Comprehensive live website research audit (2026-12-25)](docs/audits/2026-12-25-live-website-research-audit.md)
+- [Research data visibility audit (2026-12-25)](docs/audits/2026-12-25-research-data-visibility.md)
+
+Audit reports distinguish repository/build verification from live market-data verification. A passing build does not prove Binance is reachable from every visitor's network.
+
+
+## Candle finality and refresh safety
+
+The dashboard reads Binance server time from `/fapi/v1/time` and excludes still-forming 1-hour and 4-hour candles from indicator and signal calculations. The profile displays the close time of the last completed candles. If there is not enough completed candle history, that market is omitted rather than assigned a speculative signal. Automatic and manual refreshes share an in-flight guard so a slow request cannot overlap the next scheduled refresh.
+
+
+## Individual contract profiles
+
+A profile URL loads its validated USDT perpetual symbol directly from Binance Futures rather than depending on the current top-ten ranking. Older links and contracts that move outside the top ten can still load when Binance returns sufficient valid completed 1h/4h candles. Invalid symbols, provider errors and insufficient history are shown explicitly.
+
+
+## Load and capacity management
+
+- [Load, capacity and provider budget audit (2026-12-25)](docs/audits/2026-12-25-load-capacity-provider-budget-audit.md)
+- [Load balancing and capacity roadmap](docs/LOAD_BALANCING_CAPACITY_ROADMAP.md)
+
+The audit separates the deployed browser-to-Binance request path from the separate FastAPI service. It records measured Render samples, provider budgets, missing telemetry and a staged no-cost optimization plan. Current capacity is not certified until controlled load tests and exact Render Billing usage are available.
+
+
+## Published audit reports
+
+The Audit reports workspace reads the static, versioned catalogue at `/reports/index.json` and links to the full dated Markdown audits stored in `docs/audits/`. Reports are reviewed and published through GitHub changes; the browser contains no GitHub write token. The catalogue is read-only and adds no paid storage or database.
+
+
+**Provider availability note:** the latest GitHub-runner probe of Binance USDⓈ-M Futures returned HTTP 451. A passing build/homepage smoke test does not prove market-data access from the visitor's region. The dashboard surfaces region restrictions and must not attempt to bypass them.
