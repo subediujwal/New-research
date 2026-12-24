@@ -166,3 +166,24 @@ The repository now includes a separate Load Capacity and Provider Budget Audit a
 ## 2026-12-25 — Data license review
 
 The public dashboard uses Binance USD-M Futures public REST market data. Binance's API Market Data Terms (version 1.0, updated 4 December 2026) state that covered datasets are licensed under CC BY-NC-SA 4.0 for non-commercial use and require attribution plus share-alike for redistributed derivative work. Commercial use requires a separate written license. A follow-up PR #3 adds a visible attribution/license notice and official links; it remains unmerged pending owner confirmation of non-commercial status and explicit production-deployment approval. The current live site remains unchanged until approval.
+
+
+## Follow-up integration audit — 2026-12-25
+
+### W-09 — Global Coin Search exists only in the separate API application, not this deployed React website
+
+The live Render static site is built from `subediujwal/New-research`. Its current `src/App.tsx` exposes Overview, Research insights, Data sources and Audit reports. The Overview ranks only the top ten eligible Binance USDⓈ-M USDT perpetual contracts. There is no global asset search input or CoinLore asset profile route in this React app.
+
+The separate `subediujwal/crypto-live-data-network` repository has `GET /api/v1/coins?search=...` and `GET /api/v1/coin-research/{coin_id}`, but this static site currently calls Binance Futures directly and does not call the API service.
+
+**Required fix:** integrate those global-search/profile API contracts into this React app. Debounce and bound search requests, preserve provider IDs, display source/receipt timestamps and partial-data states, and open profiles separately. Do not preload a 10,000-asset directory in the browser. Keep the current Top 10 Futures overview as a compact snapshot unless measured usage justifies removing it.
+
+### W-10 — Existing Futures BUY/SELL rule lacks fresh trade-event validation and 1d confirmation
+
+The current `buildCoin` uses completed 1h/4h candles and Binance server time, but its reference price is `ticker/24hr.lastPrice`; the code does not independently validate a latest Futures trade event timestamp against the exchange clock. The directional rule has no 1d trend confirmation. A stale ticker or conflicting higher-timeframe context could therefore still produce a BUY/SELL label.
+
+**Required fix:** fetch a same-symbol latest Futures trade event, validate event and receipt freshness against Binance server time, add completed 1d evidence, and fail closed to HOLD when mandatory data is missing or stale. Add deterministic tests for future/stale trades, symbol mismatch, 1d disagreement, insufficient history and invalid levels.
+
+### Cross-repository deployment dependency
+
+The Render API service is Free and has `autoDeploy=no`; its code must be manually deployed after the API repository PR is merged. The static site auto-deploys from the `website` branch. The API deployment and static-site deployment must be verified separately.
