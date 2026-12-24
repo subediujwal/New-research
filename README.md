@@ -6,8 +6,15 @@ A responsive React + TypeScript dashboard for Binance USDⓈ-M perpetual Futures
 - Discovers eligible, trading USDT perpetual contracts from Binance Futures exchange metadata.
 - Ranks all eligible contracts dynamically by live 24-hour Futures quote volume and displays the top ten.
 - Shows last price, 24-hour change, traded quote volume, current funding rate and a rule-based research signal.
-- Refreshes market data every 60 seconds.
-- Opens each contract in a separate research tab with an hourly Futures candlestick chart, RSI(14), EMA20 and EMA50.
+- Refreshes market data every 60 seconds while the dashboard is open and retains the last successful snapshot if a later refresh fails.
+- Includes a visible Research insights workspace with 1h/4h trend, RSI, relative volume, ATR/price, funding, market breadth and rule-based observations.
+- Includes a Data sources workspace with endpoint coverage, browser receipt time, data-quality limitations and explicit disclosure of providers not yet connected.
+- Opens each contract in a separate research tab with an hourly Futures candlestick chart, RSI(14), EMA20, EMA50 and illustrative ATR references.
+
+## Research data and provenance
+The active frontend currently uses Binance USDⓈ-M Futures public REST data only: exchange metadata, 24-hour tickers, premium-index/funding observations, and 1-hour/4-hour OHLCV candles. Research indicators are calculated locally from the returned candle sets. The displayed receipt time is when the browser received a successful snapshot, not an exchange event timestamp. Historical candles, ticker snapshots and funding observations are not labelled as latest-trade verified.
+
+CoinGecko, DefiLlama, Coin Metrics, Glassnode and CryptoQuant are not connected to this website yet. Their data must not be represented as active until licensing, free-tier limits, attribution, timestamps and failure behavior are implemented and tested. No external provider data is fabricated or silently substituted.
 
 ## Signal methodology
 - **BUY:** latest 1-hour close above EMA20, EMA20 above EMA50, 4-hour trend also bullish (close above EMA20 above EMA50), 1-hour RSI(14) between 50 and 70, 4-hour RSI above 50, and latest hourly volume at least equal to the average of the prior 19 hourly candles.
@@ -28,4 +35,4 @@ npm run dev
 The FastAPI service is retained for future integrations; the live market dashboard currently calls Binance's public Futures REST endpoints directly from the browser. No API key is required. The frontend is deployed as a separate Render static site using the free static hosting tier; the existing Render API service remains untouched.
 
 ## Quality checks
-GitHub Actions runs TypeScript compilation, a production Vite build and live homepage HTTP smoke checks on pushes to the `website` branch.
+Run `npm test` for source-level research UI contract checks and `npm run build` for TypeScript compilation and a production Vite build. GitHub Actions runs both checks on pull requests to the `website` branch; homepage smoke checks and the optional Binance reachability probe run only on pushes to `website`.
