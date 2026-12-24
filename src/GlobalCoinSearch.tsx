@@ -77,7 +77,7 @@ export default function GlobalCoinSearch({futuresSymbolByBase}:{futuresSymbolByB
 
  return <div className="research-page global-search-page">
   <section className="panel research-intro">
-   <div><h2>Global Coin Search</h2><p>Search the CoinLore global asset catalogue by name, ticker or provider ID. Open any result in a separate tab for its full research profile and daily candlestick chart.</p></div>
+   <div><h2>Global Coin Search</h2><p>Search the CoinLore global asset catalogue by name, ticker or provider ID. Open any result in a separate tab for its full research profile and daily candlestick chart. If the asset has an exact eligible USDT perpetual contract, a second link opens its Futures research.</p></div>
    <div className="research-snapshot"><span>Catalogue coverage</span><b>{result?.catalogue_count?result.catalogue_count.toLocaleString()+' assets':'Provider catalogue'}</b></div>
   </section>
   <section className="panel global-search-panel">
@@ -118,7 +118,7 @@ export default function GlobalCoinSearch({futuresSymbolByBase}:{futuresSymbolByB
   </section>
   <section className="panel">
    <h2>Source and data quality</h2>
-   <div className="source-row"><div><b>CoinLore API v2 · global catalogue</b><small>Aggregated provider market data; not an exchange-specific latest trade.</small></div><span className="source-state available">CONNECTED</span></div>
+   <div className="source-row"><div><b>CoinLore API v2 · global catalogue</b><small>Aggregated provider market data; not an exchange-specific latest trade.</small></div><span className="source-state pending">API CORS PENDING</span></div>
    <div className="source-meta">
     <div><span>Catalogue received</span><b>{sourceTime(result?.catalogue_received_at)}</b></div>
     <div><span>Search result limit</span><b>{result?.search_limited?'Up to 20 matches':'50 assets per browse page'}</b></div>
