@@ -91,3 +91,9 @@
 - Production-branch workflow run 51639194437 passed the homepage smoke test but the Binance Futures API probe returned HTTP 451 from the GitHub Actions runner.
 - The workflow treats this as an expected region-restriction result, so CI success proves build and homepage reachability, not live Futures market-data availability.
 - This does not determine access from the user's Nepal network. Verify from the actual target network before release; never bypass regional restrictions. If blocked, research a compliant alternative source.
+
+
+## 2026-12-25 — provider egress cross-check
+
+- GitHub Actions runner returned HTTP 451 for Binance Futures ticker probe, while an independent read-only web fetch from this session successfully retrieved BTCUSDT 24h ticker data and Binance server time.
+- Provider access is egress-dependent. Neither result proves availability from the user's Nepal network. Do not bypass restrictions; verify from the target device/network before relying on live signals.

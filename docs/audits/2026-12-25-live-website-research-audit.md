@@ -153,3 +153,6 @@ Still outstanding: explicit report generation/publication (W-06), broader provid
 The latest production-branch workflow run 51639194437 successfully built the website and passed the deployed homepage HTTP smoke check. Its Binance USDⓈ-M Futures probe, however, received **HTTP 451** from the GitHub Actions runner for GET /fapi/v1/ticker/24hr?symbol=BTCUSDT. The workflow treats this as an expected region-restriction outcome and continues, so the green workflow is not evidence that the market-data API was available.
 
 This runner result does not establish whether the user's Nepal network is allowed or blocked. Actual target-network market-data availability remains unverified. Do not attempt to bypass regional restrictions. If the target network receives 451, select a market-data provider and data product whose terms permit access in that region, then update the source disclosure and tests.
+
+
+Independent cross-check: a read-only web fetch from this ChatGPT session successfully retrieved Binance USDⓈ-M Futures BTCUSDT 24-hour ticker data and the /fapi/v1/time endpoint on 2026-12-25, while the GitHub Actions runner received HTTP 451. This shows provider access can vary by network egress. It still does not verify the user's own browser/network in Nepal; actual target-network verification remains required.
