@@ -188,3 +188,12 @@ PR #5: https://github.com/subediujwal/New-research/pull/5, branch `feat/market-m
 - Global coin coverage remains a search/catalogue capability, not a requirement to stream 10,000 full coin profiles. The API already has a paginated global catalogue/search path and on-demand individual profiles; the legacy Top 10,000 snapshot is not part of the browser UI. Keep expensive per-coin research on demand.
 - Do not add a continuously running 10,000-coin collector or persistent database: existing free Render API is a single-instance 512 MiB/0.15 CPU service with process-local caches, and no paid resource is authorized. If later needed, a small metadata-only catalogue refresh can be evaluated after provider rights are cleared.
 - Release remains blocked by provider terms (CoinLore public display/redistribution and Binance public live-feed hosting), API CORS deployment and verification, API PR #90 exact-head test gate, and desktop/iPhone/browser smoke tests. No production deployment or paid service was performed.
+
+
+## 2026-12-25 — Global Market Coin exact-head CI follow-up
+
+- Workflow run `51716809443` on commit `e07c288e945790b7c25837e615f9dde4fe681a56` reached the runner, installed dependencies, then failed in `npm test`; the production build was skipped. The failure was a source-label assertion: the run snapshot had an older Global Coin Search label (`CoinLore public API`) while the audit expected the corrected `CoinLore API v2` label.
+- The current feature-branch `src/GlobalCoinSearch.tsx` now contains `CoinLore API v2 · global catalogue` and explicitly says `API CORS PENDING · PUBLIC DISPLAY RIGHTS PENDING`; the incorrect `POWERED BY COINGECKO` label is absent. The audit assertion and current branch component now agree by static source inspection.
+- Current navigation source displays `Global Market Coin`, keeps the internal `Market` state key, updates the breadcrumb and page heading, and uses stable React keys. Exact-head `npm test` and `npm run build` have not yet been observed passing after these changes; do not mark CI green or merge.
+- A later code commit was created to polish the navigation markup. GitHub Actions did not yet return a run for that commit when checked. Retry exact-head CI before merge.
+- No production deployment, API deployment, paid service or background collector was started. The provider-rights and release gates remain unchanged.
