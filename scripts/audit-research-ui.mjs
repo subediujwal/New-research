@@ -68,8 +68,8 @@ assert.match(app, /Market-data request timed out after/, 'Timeouts must produce 
 // Responsive exchange-style market homepage must use verified market data only.
 assert.match(app, /Crypto market overview/, 'The Overview page must use the market-first homepage heading');
 assert.match(app, /market-hero-grid/, 'Home must render dedicated BTC/ETH market snapshot cards');
-assert.match(app, /coins\\.find\\(x=>x\\.base==='BTC'\)/, 'BTC card must be sourced from the live Futures snapshot');
-assert.match(app, /coins\\.find\\(x=>x\\.base==='ETH'\)/, 'ETH card must be sourced from the live Futures snapshot');
+assert.match(app, /coins\.find\(x=>x\.base==='BTC'\)/, 'BTC card must be sourced from the live Futures snapshot');
+assert.match(app, /coins\.find\(x=>x\.base==='ETH'\)/, 'ETH card must be sourced from the live Futures snapshot');
 assert.match(app, /Waiting for data/, 'Missing live prices must not be replaced with sample values');
 assert.match(app, /market-movers-grid/, 'Home must show gainers and decliners from the returned market snapshot');
 assert.match(app, /mobile-market-nav/, 'Mobile users must have persistent bottom navigation');
