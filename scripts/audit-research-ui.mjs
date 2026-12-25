@@ -14,6 +14,8 @@ assert.match(app, /<GlobalCoinSearch futuresSymbolByBase=\{futuresSymbolByBase\}
 assert.ok(app.indexOf('<GlobalCoinSearch') < app.indexOf('<MarketMoverList'), 'Global coin search must be placed inside Market before market mover lists');
 assert.match(globalSearch, /\/api\/v1\/coins/, 'Global search must call the global asset catalogue API');
 assert.match(globalSearch, /CoinLore API v2 · global catalogue/, 'Global search source label must match the CoinLore-backed API route');
+assert.match(globalSearch, /price_data_status==='price_unavailable'/, 'Price-unavailable UI must use the backend response contract');
+assert.doesNotMatch(globalSearch, /price_data_error/, 'Do not read a CoinGecko-only field from the CoinLore directory response');
 assert.doesNotMatch(globalSearch, /CoinGecko public API · global catalogue/, 'Do not label CoinLore API responses as CoinGecko');
 assert.match(globalSearch, /VITE_API_BASE_URL/, 'API base URL must be configurable for the static website');
 assert.match(globalSearch, /\/asset\//, 'Search results must link to dedicated full asset profiles');
