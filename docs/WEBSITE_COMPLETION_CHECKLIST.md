@@ -165,3 +165,13 @@ A BUY/SELL label is a conditional research scenario, not a guaranteed prediction
 - The existing feature branch also includes completed 1d confirmation and a fresh same-symbol Futures trade check; these still require live exchange/browser verification.
 - No production smoke test ran for the PR event. PR #5 remains draft and no production deployment occurred.
 - API PR #90 separately hardens the public Technical Analysis and Hourly Analysis routes; its private-repository Actions run failed before runner allocation. See API repo PR #90 and `docs/research/TECHNICAL_ANALYSIS_HOURLY_AUDIT_2026-12-25.md`.
+
+
+## 2026-12-25 — Hourly Analysis archive UI and scheduled publisher integration
+
+- Hourly Analysis view added to the React website navigation. It reads the public GitHub archive files (`latest.json`, `history.json`, `status.json`) from the default branch; it does not depend on browser CORS to the API.
+- UI shows snapshot status, generation time, archive publication time, Binance Spot venue/source, per-symbol trend/RSI/EMA/ATR, last candle boundary, live-trade verification status, last 8 history entries, and the latest failed-attempt warning while preserving last-good data.
+- Freshness is calculated from `generated_at`, not the API cache age recorded at publication time. Reload is user-controlled; no browser polling was added.
+- Hourly archive publisher PR #6 merged into New-research main at `691c2b7928a5e281e632045827a1f52626377dc0`. Its unit suite passed in run `51713652329`. The schedule is configured for once per hour and will start on the next scheduled interval; first live API retrieval is still pending.
+- PR #5 exact-head CI run `51713851754` passed npm install, npm test and npm run build, including the Hourly Analysis view and archive UI audit checks. Production smoke was skipped.
+- PR #5 remains draft because Global Coin Search still needs API CORS deployment/browser verification, API PR #90 has no executed backend test suite, and no live website/iPhone smoke or production deployment has occurred.
