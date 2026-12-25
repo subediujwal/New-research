@@ -224,7 +224,7 @@ The feature branch also contains the Top 10 Gainers/Losers implementation and Gl
 
 ## 2026-12-25 — Latest Market/Analysis frontend verification and API CORS status
 
-- Latest PR #5 head `839433ac84e9a875736c6bc87f0941a32eabad85` passed GitHub Actions run `51714492678`: npm install, npm test and npm run build all succeeded. Earlier run `51714346752` failed npm test after a UI wording change; the regression was corrected before the latest passing run.
+- Latest PR #5 head `ff6b81724ec7aa2c40cc41815764f44c7e076f20` passed GitHub Actions run `51715560250`: npm install, npm test and npm run build all succeeded. Earlier run `51714346752` failed npm test after a UI wording change; the regression was corrected before the latest passing run.
 - PR #5 contains the Market Top 10 Gainers/Losers, embedded Global Coin Search, Technical Analysis frontend validation, and Hourly Analysis archive view. The source/test workflow passed; production smoke, live browser and iPhone verification were skipped/not performed.
 - API CORS PR #85 is merged to API main at `094985a14ff4256ab362757a46ea6ae0f69b70df`; CORS is present in API main source. However, Render API service `srv-dcme15bl550s738dak50` has auto-deploy disabled and still runs `b59541ace443f72e92504773c18f96427c7bc421`. Browser-origin search cannot be considered live until a separately authorized API deployment and browser test.
 - API PR #90 contains the backend Technical Analysis/Hourly Analysis work and a follow-up multi-timeframe timestamp provenance fix. Its latest Actions run `51714374721` failed before any steps executed; backend tests remain unverified.
@@ -233,7 +233,7 @@ The feature branch also contains the Top 10 Gainers/Losers implementation and Gl
 
 ## 2026-12-25 — Final Hourly Analysis UI verification checkpoint
 
-- Latest source/test head `839433ac84e9a875736c6bc87f0941a32eabad85`; Actions run `51714492678` passed npm install, npm test and npm run build.
+- Latest source/test head `ff6b81724ec7aa2c40cc41815764f44c7e076f20`; Actions run `51715560250` passed npm install, npm test and npm run build.
 - Hourly Analysis view now clearly states the archive is manual-only and hourly schedule is paused until the API provides exchange-server-time-verified completed candles.
 - PR #6 archive publisher is merged to default branch main; the publisher itself rejects local-receipt-time or incomplete candle windows. It does not overwrite last-good data on failure.
 - No API production deployment, live browser/API request, iPhone smoke or website deployment was performed.
@@ -246,5 +246,5 @@ The feature branch also contains the Top 10 Gainers/Losers implementation and Gl
 - Displays spread in basis points, bid/ask prices, top-of-book bid/ask notional, exchange event time, browser receipt time and snapshot freshness in Market and individual Futures profiles.
 - Binance documentation states RPI orders are excluded from bookTicker. This is best-price/top-of-book context, not full order-book depth.
 - Spread is context only and is not currently used to authorize/reject BUY/SELL. No spread threshold was invented; low-liquidity gating remains open pending documented threshold selection and out-of-sample evaluation.
-- Regression tests cover fresh, stale, mismatched-symbol, crossed/invalid and unavailable book snapshots. Exact PR #5 head 68d29fd5177c0439125ac0356dafbb751c86041d passed Actions run 51715519383 (npm install, npm test, npm run build).
+- Regression tests cover fresh, stale, mismatched-symbol, crossed/invalid and unavailable book snapshots. Exact PR #5 head ff6b81724ec7aa2c40cc41815764f44c7e076f20 passed Actions run 51715560250 (npm install, npm test, npm run build).
 - These changes remain in draft PR #5; no production deployment, live browser smoke or iPhone verification has occurred.
