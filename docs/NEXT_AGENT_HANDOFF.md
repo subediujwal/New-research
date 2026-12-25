@@ -206,3 +206,13 @@ PR #5: https://github.com/subediujwal/New-research/pull/5, branch `feat/market-m
 - The durable archive remains manual-only; scheduled publication is still paused pending backend exact-head tests, authorized API deployment, and provider-rights clearance.
 - Global Coin Search is correctly labelled CoinLore because API `GET /api/v1/coins` and profile routes still use CoinLore. The separate CoinGecko adapter in the API repository is not wired into the active route and requires `COINGECKO_DEMO_API_KEY`; do not present it as the active source until migration and testing are complete.
 - API CORS is merged in source but Render API is not deployed to that commit. CoinLore public redistribution and Binance public feed hosting remain licensing blockers. No production deployment or paid resource was used.
+
+
+## 2026-12-25 — Current work continuation: Global Market Coin + backtest harness
+
+- Frontend PR #5 remains draft on feat/market-movers-and-search; current user-facing workspace label is Global Market Coin. The internal route remains Market.
+- Verified frontend exact-head CI run 51717196917 on commit 81dbe7f8d2ac8b30e131aa75f32eaad15a2dbdb0: npm install, npm test and npm run build passed. Production smoke and provider probes were skipped for the PR event.
+- Started Step 5 with an offline Binance USD-M Futures backtest evaluator (src/backtest-engine.js), CLI (scripts/run-backtest.mjs), data contract/methodology (docs/BACKTESTING.md) and synthetic tests (scripts/test-backtest-engine.mjs). It requires exact venue/symbol trade events and completed aligned 1h/4h/1d candles, enforces a source as-of cutoff, uses next-hour-open entries and stop-first same-bar exits, and reports uncertainty plus cost/risk assumptions.
+- CI run 51718045461 passed npm install, npm test and npm run build on commit 38bf766ff585e360ae7aa37c9814cc24e4581026. Extended tests for provenance, fee/slippage, stop-first and gap handling are in queued run 51718228886; verify the latest PR head and exact run before marking the newest changes green.
+- Do not claim real strategy performance: all backtest fixtures are synthetic. A licensed representative historical Binance Futures candle + aggTrade dataset is still required; no data has been fetched or uploaded. Walk-forward/regime coverage, survivorship handling, funding, liquidation, spread/depth impact and actual fee tiers remain open.
+- Continue next by checking run 51718228886, fixing any exact-head failures, then review backtest methodology/data contract and add empirical results only after data rights are cleared. Keep PR #5 draft; do not merge/deploy to website, deploy the API, activate the hourly archive schedule, or create paid resources.
