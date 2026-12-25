@@ -26,6 +26,7 @@ const raw1h = candles(HOUR, 1_700, 'up', 0.25);
 const raw4h = candles(4 * HOUR, 425, 'up', 0.5);
 const raw1d = candles(DAY, 70, 'up', 1);
 const tradeEvents = raw1h.map((row) => ({
+  exchange: 'binance_futures',
   symbol: 'BTCUSDT',
   price: Number(row[4]),
   time: Number(row[6]),
@@ -33,6 +34,7 @@ const tradeEvents = raw1h.map((row) => ({
 const dataAsOfTime = Number(raw1h.at(-1)[6]) + 1;
 
 const report = backtestFuturesStrategy({
+  exchange: 'binance_futures',
   symbol: 'BTCUSDT',
   raw1h,
   raw4h,
@@ -63,11 +65,13 @@ assert.equal(report.baselines.holdReturnPct, 0);
 assert.match(report.baselines.comparisonNote, /not exposure-matched/i);
 
 const candleOnly = backtestFuturesStrategy({
+  exchange: 'binance_futures',
   symbol: 'BTCUSDT', raw1h, raw4h, raw1d, dataAsOfTime,
 });
 assert.equal(candleOnly.status, 'insufficient_data', 'candle-only input must not fabricate a fresh trade to pass the signal gate');
 
 const noFreshTrades = backtestFuturesStrategy({
+  exchange: 'binance_futures',
   symbol: 'BTCUSDT',
   raw1h,
   raw4h,
@@ -80,6 +84,7 @@ const noFreshTrades = backtestFuturesStrategy({
 assert.equal(noFreshTrades.trades.count, 0, 'stale historical trade events must not authorize signals or entries');
 
 const wrongSymbol = backtestFuturesStrategy({
+  exchange: 'binance_futures',
   symbol: 'BTCUSDT',
   raw1h,
   raw4h,
@@ -89,17 +94,41 @@ const wrongSymbol = backtestFuturesStrategy({
 });
 assert.equal(wrongSymbol.status, 'invalid_data', 'cross-symbol trade data must be rejected');
 
-const futureTrade = backtestFuturesStrategy({
+const wrongExchange = backtestFuturesStrategy({
+  exchange: 'bybit',
   symbol: 'BTCUSDT',
   raw1h,
   raw4h,
   raw1d,
-  tradeEvents: [{ symbol: 'BTCUSDT', price: 100, time: dataAsOfTime + 1 }],
+  tradeEvents,
+  dataAsOfTime,
+});
+assert.equal(wrongExchange.status, 'invalid_input', 'other venues must not be mixed into a Binance Futures strategy backtest');
+
+const wrongTradeVenue = backtestFuturesStrategy({
+  exchange: 'binance_futures',
+  symbol: 'BTCUSDT',
+  raw1h,
+  raw4h,
+  raw1d,
+  tradeEvents: [{ ...tradeEvents[0], exchange: 'bybit' }],
+  dataAsOfTime,
+});
+assert.equal(wrongTradeVenue.status, 'invalid_data', 'trade tape must be from Binance USD-M Futures');
+
+const futureTrade = backtestFuturesStrategy({
+  exchange: 'binance_futures',
+  symbol: 'BTCUSDT',
+  raw1h,
+  raw4h,
+  raw1d,
+  tradeEvents: [{ exchange: 'binance_futures', symbol: 'BTCUSDT', price: 100, time: dataAsOfTime + 1 }],
   dataAsOfTime,
 });
 assert.equal(futureTrade.status, 'invalid_data', 'future-dated events beyond the declared data snapshot must be rejected');
 
 const formingCandle = backtestFuturesStrategy({
+  exchange: 'binance_futures',
   symbol: 'BTCUSDT',
   raw1h: [...raw1h, [dataAsOfTime, '1', '2', '1', '2', '1', dataAsOfTime + HOUR - 1]],
   raw4h,
@@ -110,16 +139,19 @@ const formingCandle = backtestFuturesStrategy({
 assert.equal(formingCandle.status, 'invalid_data', 'unfinished candles must not enter the historical dataset');
 
 const invalidAssumptions = backtestFuturesStrategy({
+  exchange: 'binance_futures',
   symbol: 'BTCUSDT', raw1h, raw4h, raw1d, tradeEvents, dataAsOfTime, riskFraction: 0.2,
 });
 assert.equal(invalidAssumptions.status, 'invalid_input', 'risk sizing must remain bounded');
 
 const invalidSymbol = backtestFuturesStrategy({
+  exchange: 'binance_futures',
   symbol: 'BTC', raw1h, raw4h, raw1d, tradeEvents, dataAsOfTime,
 });
 assert.equal(invalidSymbol.status, 'invalid_input');
 
 const insufficient = backtestFuturesStrategy({
+  exchange: 'binance_futures',
   symbol: 'BTCUSDT',
   raw1h: candles(HOUR, 80),
   raw4h: candles(4 * HOUR, 20),
