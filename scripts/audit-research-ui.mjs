@@ -5,6 +5,7 @@ const app = readFileSync(new URL('../src/App.tsx', import.meta.url), 'utf8');
 const readme = readFileSync(new URL('../README.md', import.meta.url), 'utf8');
 const globalSearch = readFileSync(new URL('../src/GlobalCoinSearch.tsx', import.meta.url), 'utf8');
 const engine = readFileSync(new URL('../src/research-engine.js', import.meta.url), 'utf8');
+const backtest = readFileSync(new URL('../src/backtest-engine.js', import.meta.url), 'utf8');
 
 assert.match(app, /tab==='Market'\?<>/, 'Market must be the main market workspace');
 assert.match(app, /value:'Market',label:'Global Market Coin'/, 'The primary Market navigation option must be presented as Global Market Coin');
@@ -47,6 +48,12 @@ assert.match(app, /Spread methodology/, 'Data sources view must explain that spr
 assert.match(app, /spreadBps/, 'Validated best-bid/ask spread must be calculated and displayed');
 assert.match(app, /bookFresh/, 'Book ticker freshness must be measured separately from trade freshness');
 assert.match(app, /bookAgeMs/, 'Book ticker event age must be measured against Binance server time');
+assert.match(backtest, /parseCompletedCandles\(raw1h, dataAsOfTime/, 'Backtest candle parsing must honor the declared historical as-of time');
+assert.match(backtest, /parseCompletedCandles\(raw4h, dataAsOfTime/, 'Four-hour backtest candles must honor the historical as-of time');
+assert.match(backtest, /parseCompletedCandles\(raw1d, dataAsOfTime/, 'Daily backtest candles must honor the historical as-of time');
+assert.match(backtest, /tradeTapeSource !== 'binance_futures_aggTrades'/, 'Backtests must require explicit Binance Futures historical trade-tape provenance');
+assert.match(backtest, /event.exchange !== 'binance_futures'/, 'Backtest trade events must not mix venues');
+assert.doesNotMatch(backtest, /Number\.MAX_SAFE_INTEGER/, 'Backtest must not use an unlimited as-of time that admits future candles');
 assert.match(engine, /askPrice >= bidPrice/, 'Crossed or invalid best-bid/ask snapshots must be rejected');
 assert.match(engine, /bookAgeMs <= 60_000/, 'Book ticker context must have a bounded freshness window');
 
