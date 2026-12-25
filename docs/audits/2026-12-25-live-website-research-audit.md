@@ -194,3 +194,10 @@ The Render API service is Free and has `autoDeploy=no`; its code must be manuall
 PR #5 in `subediujwal/New-research` adds a deterministic, tested market-mover ranking helper and embeds the existing Global Coin Search component in the Market workspace. The lists are explicitly Binance USDⓈ-M USDT perpetual Futures (not Spot), use 24-hour percentage change, and display the latest successful browser receipt time. Invalid price/change/volume, duplicates and non-eligible contracts are rejected; stablecoin bases remain excluded by the exchangeInfo eligibility set. The UI preserves the last successful snapshot and discloses when the latest refresh reports a warning. Asset names are not inferred from exchange metadata.
 
 Exact-head CI run `51711595373` passed `npm test` and `npm run build` at `8ee45d719404feb82d512b7618c70817e19f52b6`. Production smoke was skipped for the PR event. API CORS is not deployed, so live Global Coin Search browser access remains unverified. PR #5 is draft; no deployment.
+
+
+## 2026-12-25 — Frontend Technical Analysis continuity hardening
+
+PR #5 extends the existing research engine's completed-candle parser to require an exact interval width for 1h, 4h and 1d series. It rejects malformed rows, wrong inclusive close times, misaligned opens, gaps, duplicates and out-of-order windows instead of silently dropping bad rows and calculating indicators over a discontinuous series. Deterministic tests cover these cases. Exact-head CI run `51711981758` passed `npm test` and `npm run build` at `eb8abe79276208466e4c03dfcb015a57f39f2d80`.
+
+The feature branch also contains the Top 10 Gainers/Losers implementation and Global Coin Search embedded in Market. No live provider/browser verification or production deployment has occurred. API PR #90 handles server-time/continuity validation for public backend Technical Analysis and corrects the Hourly Analysis cadence disclosure.
