@@ -78,6 +78,8 @@ assert.match(app, /Additional research providers — not connected yet/, 'Unconn
 assert.match(app, /Data license and attribution/, 'Binance data license notice must be visible');
 assert.match(app, /CC BY-NC-SA 4[.]0/, 'The required non-commercial share-alike license must be disclosed');
 assert.match(app, /Read Binance API Market Data Terms/, 'Official data terms must be linked');
+assert.match(app, /restrict hosting datasets or derivative real-time\/historical data feeds/, 'Public feed-hosting restriction must be disclosed');
+assert.match(app, /written clarification from Binance is required before public release/, 'Public deployment must remain blocked pending written provider clarification');
 assert.doesNotMatch(app, /Research notes module remains available for future persistent storage/, 'Research tab placeholder must be removed');
 assert.match(readme, /Research data and provenance/, 'Research data limitations must be documented');
 assert.match(readme, /Data license and attribution/, 'Data license and attribution must be documented');
