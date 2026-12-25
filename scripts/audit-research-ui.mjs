@@ -39,3 +39,17 @@ assert.match(readme, /Data license and attribution/, 'Data license and attributi
 assert.match(readme, /CC BY-NC-SA 4[.]0/, 'README must disclose the data license');
 
 console.log('Research UI audit passed: visible insights, provenance, source disclosure and no placeholder panel.');
+
+
+// The TradingView market-movers panel must be visible on Home but kept
+// separate from all Binance Futures signal calculations and provider APIs.
+const tradingViewPanel = readFileSync(new URL('../src/TradingViewMarketPanel.tsx', import.meta.url), 'utf8');
+assert.match(app, /import TradingViewMarketPanel from '\.\/TradingViewMarketPanel'/, 'Home must import the independent TradingView market panel');
+assert.match(app, /<TradingViewMarketPanel\/>/, 'Home must render the third-party crypto market panel');
+assert.match(tradingViewPanel, /tv-market-overview\.js/, 'The official TradingView Market Overview web component must be loaded');
+assert.match(tradingViewPanel, /setAttribute\('mode','market-movers'\)/, 'The TradingView embed must use market-movers mode');
+assert.match(tradingViewPanel, /setAttribute\('asset-type','crypto'\)/, 'The TradingView embed must use crypto markets rather than the default stock view');
+assert.match(tradingViewPanel, /Market view provided by/, 'TradingView attribution must be visible');
+assert.match(tradingViewPanel, /delayed data may be shown/, 'The UI must disclose feed-dependent quote delays');
+assert.match(tradingViewPanel, /not used to calculate New Research BUY\/SELL\/HOLD signals/, 'Third-party market data must not be mixed into the Binance Futures signal engine');
+assert.match(tradingViewPanel, /prices-all\//, 'A full-market fallback link must be available');

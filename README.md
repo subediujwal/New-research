@@ -3,6 +3,7 @@
 A responsive React + TypeScript dashboard for Binance USDⓈ-M perpetual Futures market research.
 
 ## Live dashboard
+- Shows a separate TradingView-hosted Global Crypto Market Movers widget on the Home/Overview screen. It displays TradingView's own crypto-market movers and is not mixed into the Binance USDⓈ-M Futures signal calculations. Quote timing and exchange coverage depend on the underlying market-data feed.
 - Discovers eligible, trading USDT perpetual contracts from Binance Futures exchange metadata.
 - Ranks all eligible contracts dynamically by live 24-hour Futures quote volume and displays the top ten.
 - Shows last price, 24-hour change, traded quote volume, current funding rate and a rule-based research signal.
@@ -12,7 +13,9 @@ A responsive React + TypeScript dashboard for Binance USDⓈ-M perpetual Futures
 - Opens each contract in a separate research tab with an hourly Futures candlestick chart, RSI(14), EMA20, EMA50 and illustrative ATR references.
 
 ## Research data and provenance
-The active frontend currently uses Binance USDⓈ-M Futures public REST data only: exchange metadata, 24-hour tickers, premium-index/funding observations, and 1-hour/4-hour OHLCV candles. Research indicators are calculated locally from the returned candle sets. The displayed receipt time is when the browser received a successful snapshot, not an exchange event timestamp. Historical candles, ticker snapshots and funding observations are not labelled as latest-trade verified.
+The Home screen also embeds TradingView's official Market Overview Web Component in crypto market-movers mode. This is a provider-hosted display: the frontend does not extract its quotes, mirror its feed, or use it in New Research signal calculations. TradingView keeps its own branding and attribution visible. Real-time/delayed/end-of-day availability varies by exchange feed; a TradingView widget does not grant rights to raw market-data redistribution.
+
+The Futures signal engine continues to use Binance USDⓈ-M Futures public REST data only: exchange metadata, 24-hour tickers, premium-index/funding observations, and 1-hour/4-hour OHLCV candles. Research indicators are calculated locally from the returned candle sets. The displayed receipt time is when the browser received a successful snapshot, not an exchange event timestamp. Historical candles, ticker snapshots and funding observations are not labelled as latest-trade verified.
 
 CoinGecko, DefiLlama, Coin Metrics, Glassnode and CryptoQuant are not connected to this website yet. Their data must not be represented as active until licensing, free-tier limits, attribution, timestamps and failure behavior are implemented and tested. No external provider data is fabricated or silently substituted.
 
