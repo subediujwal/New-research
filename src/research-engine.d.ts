@@ -8,7 +8,7 @@ export interface CompletedBar {
   closeTime: number;
 }
 export function isValidFuturesSymbol(symbol: unknown): symbol is string;
-export function parseCompletedCandles(raw: unknown, serverTime: number): CompletedBar[];
+export function parseCompletedCandles(raw: unknown, serverTime: number, intervalMs: number): CompletedBar[];
 
 export interface FuturesResearchInput {
   ticker: unknown;
