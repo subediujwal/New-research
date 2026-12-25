@@ -347,3 +347,11 @@ A BUY/SELL label is a conditional research scenario, not a guaranteed prediction
 
 - Added a consistent :focus-visible outline for buttons, links, inputs and textareas, and added a UI audit assertion so keyboard focus remains visible across the Global Market Coin workspace.
 - Latest exact-head CI is pending for the mobile navigation + focus-visible changes; physical iPhone/Safari verification remains outstanding.
+
+
+## 2026-12-25 — Mobile navigation and keyboard-focus exact-head verification
+
+- Latest accessibility code head a1bf2bae73389a93096b097b90604111f47a315d passed GitHub Actions run 51719415781: npm install, npm test and npm run build all succeeded.
+- The run includes the accessible mobile navigation drawer, Escape/backdrop close behavior, focus return, responsive search layout, and global :focus-visible outlines with audit assertions.
+- Production homepage smoke and Binance API probe were skipped for the PR event. Physical iPhone/Safari testing and actual device viewport overflow checks remain open.
+- Subsequent commits 75ba2451873bc264d810afa09e0e3a49aa5aaa4e and c353f2342baf9bba26171ef011a4c2807b76c85b update documentation only.
