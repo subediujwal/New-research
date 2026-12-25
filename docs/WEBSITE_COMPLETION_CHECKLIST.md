@@ -281,3 +281,12 @@ A BUY/SELL label is a conditional research scenario, not a guaranteed prediction
 - Current navigation source displays `Global Market Coin`, keeps the internal `Market` state key, updates the breadcrumb and page heading, and uses stable React keys. Exact-head `npm test` and `npm run build` have not yet been observed passing after these changes; do not mark CI green or merge.
 - A later code commit was created to polish the navigation markup. GitHub Actions did not yet return a run for that commit when checked. Retry exact-head CI before merge.
 - No production deployment, API deployment, paid service or background collector was started. The provider-rights and release gates remain unchanged.
+
+
+## 2026-12-25 — On-demand Hourly Analysis frontend checkpoint
+
+- Frontend PR #5 exact head `33519b1c805b4b4b76af95ff464b1abe5dd0f4a7` passed Actions run `51717071456`: npm install, npm test and npm run build succeeded. Production smoke and provider probes were skipped for the PR event.
+- Hourly Analysis now offers a user-triggered `Fetch on-demand report` action to the existing `/api/v1/research/hourly/latest` API. It has a 90-second bounded request timeout, keeps the last-good archive/report on failure, displays actual venue per market and partial-market errors, and discloses that the endpoint may return a snapshot cached for up to one hour. It does not poll automatically or force upstream refresh.
+- The durable archive remains manual-only; scheduled publication is still paused pending backend exact-head tests, authorized API deployment, and provider-rights clearance.
+- Global Coin Search is correctly labelled CoinLore because API `GET /api/v1/coins` and profile routes still use CoinLore. The separate CoinGecko adapter in the API repository is not wired into the active route and requires `COINGECKO_DEMO_API_KEY`; do not present it as the active source until migration and testing are complete.
+- API CORS is merged in source but Render API is not deployed to that commit. CoinLore public redistribution and Binance public feed hosting remain licensing blockers. No production deployment or paid resource was used.
