@@ -53,6 +53,7 @@ assert.equal(report.strategyVersion, 'futures-evidence-v1');
 assert.equal(report.source.exchange, 'binance_futures');
 assert.equal(report.source.tradeTape, 'binance_futures_aggTrades');
 assert.equal(report.evaluation.method, 'chronological_holdout');
+assert.equal(report.evaluation.sourceAsOfTime, dataAsOfTime, 'the report must retain the exact source snapshot cutoff');
 assert.equal(report.market.exchange, 'binance_futures');
 assert.equal(report.market.symbol, 'BTCUSDT');
 assert.ok(report.input.sourceAsOfTime === dataAsOfTime);
