@@ -220,3 +220,31 @@ export function buildFuturesResearch({
     signalReasons: signal === 'HOLD' ? reasons : [],
   };
 }
+
+export function rankMarketMovers(tickers, allowedSymbols, limit = 10) {
+  if (!Array.isArray(tickers) || !(allowedSymbols instanceof Set)) {
+    return { gainers: [], losers: [] };
+  }
+  const safeLimit = Number.isSafeInteger(limit) && limit > 0 ? Math.min(limit, 50) : 10;
+  const seen = new Set();
+  const rows = [];
+  for (const ticker of tickers) {
+    if (!ticker || typeof ticker !== 'object' || typeof ticker.symbol !== 'string') continue;
+    const symbol = ticker.symbol.trim().toUpperCase();
+    if (!allowedSymbols.has(symbol) || seen.has(symbol) || !symbol.endsWith('USDT')) continue;
+    const numeric = (value) => value === null || value === undefined || typeof value === 'boolean' || String(value).trim() === '' ? NaN : Number(value);
+    const price = numeric(ticker.lastPrice);
+    const change = numeric(ticker.priceChangePercent);
+    const quoteVolume = numeric(ticker.quoteVolume);
+    if (!Number.isFinite(price) || price <= 0 || !Number.isFinite(change) ||
+        !Number.isFinite(quoteVolume) || quoteVolume < 0) continue;
+    seen.add(symbol);
+    rows.push({ symbol, base: symbol.slice(0, -4), price, change, quoteVolume });
+  }
+  const tieBreak = (a, b) => b.quoteVolume - a.quoteVolume || a.symbol.localeCompare(b.symbol);
+  const gainers = rows.filter((row) => row.change > 0)
+    .sort((a, b) => b.change - a.change || tieBreak(a, b)).slice(0, safeLimit);
+  const losers = rows.filter((row) => row.change < 0)
+    .sort((a, b) => a.change - b.change || tieBreak(a, b)).slice(0, safeLimit);
+  return { gainers, losers };
+}
