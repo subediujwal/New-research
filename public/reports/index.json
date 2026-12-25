@@ -2,6 +2,13 @@
   "schema_version": "1.0",
   "reports": [
     {
+      "id": "2026-12-25-production-resilience-audit",
+      "title": "Production Resilience Audit",
+      "date": "2026-12-25",
+      "summary": "Identifies request hangs, incomplete funding fields, rate-limit handling, free-tier cold starts and current observability gaps; records hardening candidate.",
+      "url": "https://github.com/subediujwal/New-research/blob/website/docs/audits/2026-12-25-production-resilience-audit.md"
+    },
+    {
       "id": "2026-12-25-research-data-visibility",
       "title": "Research Data Visibility Audit",
       "date": "2026-12-25",
