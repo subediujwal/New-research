@@ -313,3 +313,11 @@ PR #5: https://github.com/subediujwal/New-research/pull/5, branch `feat/market-m
 - Exact source-level re-fetch checks passed 7/7 for Home default, secondary directory navigation, signal feed presence, keyboard-accessible cards, separate-tab profile navigation, audit coverage and focus styling.
 - These are source-level checks only. GitHub Actions has no pull-request workflow run associated with the latest code commit yet; npm test and npm run build are not verified on this exact head. Do not call this full CI success.
 - Changes remain on `feat/market-movers-and-search` in draft PR #5. No merge, production deployment, paid resource, provider data download or trading action was performed.
+
+
+## 2026-12-25 — Home feed exact-head CI passed
+
+- Home signal-card navigation code commit `f0c5cbb119549cf74d62ffa472ab5cdda5c13ce3` passed GitHub Actions run `51722663753`: `npm install`, `npm test`, and `npm run build` all succeeded.
+- Latest documentation/handoff head `e7c5e3559d54d5a52aedfc38aeccf05ba763d540` passed run `51722709087` with the same three steps.
+- Production homepage/audit-catalogue smoke and Binance Futures API availability probe were skipped for PR events. This is not live deployment or connectivity verification.
+- PR #5 remains draft/unmerged. Do not merge or deploy until provider rights, API deployment/CORS, production release authorization, and live desktop/iPhone smoke checks are cleared.
