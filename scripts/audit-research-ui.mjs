@@ -19,6 +19,7 @@ assert.match(app, /event.key==='Escape'/, 'Escape must close the mobile navigati
 const style = readFileSync(new URL('../src/style.css', import.meta.url), 'utf8');
 assert.match(style, /\.sidebar\{transform:translateX\(-100%\);visibility:hidden/, 'A closed mobile drawer must be hidden from focus and hit testing');
 assert.match(style, /\.sidebar\.open\{transform:translateX\(0\);visibility:visible\}/, 'The mobile drawer must become visible when opened');
+assert.match(style, /button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible\{outline:2px solid/, 'Keyboard-operable controls must have a visible focus indicator');
 
 assert.match(app, /<GlobalCoinSearch futuresSymbolByBase=\{futuresSymbolByBase\}\/>/, 'Global coin search must render with exact Futures contract mapping');
 assert.ok(app.indexOf('<GlobalCoinSearch') < app.indexOf('<MarketMoverList'), 'Global coin search must be placed inside Market before market mover lists');
