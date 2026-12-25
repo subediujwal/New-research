@@ -119,7 +119,7 @@ export default function GlobalCoinSearch({futuresSymbolByBase}:{futuresSymbolByB
   </section>
   <section className="panel">
    <h2>Source and data quality</h2>
-   <div className="source-row"><div><b>CoinLore public API · global catalogue</b><small>Aggregated provider market data; not an exchange-specific latest trade.</small></div><span className="source-state pending">API CORS PENDING · POWERED BY COINGECKO</span></div>
+   <div className="source-row"><div><b>CoinLore API v2 · global catalogue</b><small>Aggregated provider market data; not an exchange-specific latest trade.</small></div><span className="source-state pending">API CORS PENDING · PUBLIC DISPLAY RIGHTS PENDING</span></div>
    <div className="source-meta">
     <div><span>Catalogue received</span><b>{sourceTime(result?.catalogue_received_at)}</b></div>
     <div><span>Search result limit</span><b>{result?.search_limited?'Up to 20 matches':'50 assets per browse page'}</b></div>
