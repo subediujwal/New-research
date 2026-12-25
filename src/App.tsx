@@ -154,7 +154,7 @@ function archiveNumber(value:any,digits=2){
 }
 function HourlyAnalysis(){
  const [report,setReport]=useState<any|null>(null);
- const [reportSource,setReportSource]=useState<'archive'|'live'>('archive');
+ const [reportSource,setReportSource]=useState<'archive'|'on-demand'>('archive');
  const [history,setHistory]=useState<any[]>([]);
  const [status,setStatus]=useState<any|null>(null);
  const [loading,setLoading]=useState(true);
@@ -183,7 +183,7 @@ function HourlyAnalysis(){
   }).finally(()=>{if(active)setLoading(false);});
   return ()=>{active=false;};
  },[reload]);
- const generateLiveSnapshot=async()=>{
+ const loadOnDemandReport=async()=>{
   if(liveLoading)return;
   setLiveLoading(true);setLiveError('');
   try{
@@ -191,7 +191,7 @@ function HourlyAnalysis(){
    if(!result.response)setLiveError(responseMessage('Live hourly research',result));
    else if(!result.response.ok)setLiveError(responseMessage('Live hourly research',result));
    else if(!result.data||result.data.report_type!=='hourly_market_research')setLiveError('Live hourly research returned an unsupported report.');
-   else{setReport(result.data);setReportSource('live');setLiveError('');}
+   else{setReport(result.data);setReportSource('on-demand');setLiveError('');}
   }finally{setLiveLoading(false);}
  };
  const generatedMs=report?.generated_at?Date.parse(report.generated_at):NaN;
@@ -202,12 +202,13 @@ function HourlyAnalysis(){
  const lastAttemptFailed=reportSource==='archive'&&status?.status==='unavailable';
  return <section className="hourly-archive">
   <div className="panel hourly-archive-head">
-   <div><div className="eyebrow">HOURLY RESEARCH · ARCHIVE + ON-DEMAND</div><h2>Hourly market analysis</h2><p className="fine-print">One-hour Spot candle research · actual venue disclosed per market · cached on-demand report and durable archive · not a trade instruction.</p></div>
-   <div className="hourly-actions"><button className="outline" onClick={()=>setReload(value=>value+1)} disabled={loading}><RefreshCw size={13}/> {loading?'Loading…':'Reload archive'}</button><button className="outline" onClick={generateLiveSnapshot} disabled={liveLoading}>{liveLoading?'Generating live snapshot…':'Generate live snapshot'}</button></div>
+   <div><div className="eyebrow">HOURLY RESEARCH · ARCHIVE + ON-DEMAND</div><h2>Hourly market analysis</h2><p className="fine-print">One-hour Spot candle research · actual venue disclosed per market · cached on-demand report and durable archive · not a trade instruction.</p><p className="fine-print">The API returns its current cached snapshot (up to one hour); this action does not force an upstream refresh.</p></div>
+   <div className="hourly-actions"><button className="outline" onClick={()=>setReload(value=>value+1)} disabled={loading}><RefreshCw size={13}/> {loading?'Loading…':'Reload archive'}</button><button className="outline" onClick={loadOnDemandReport} disabled={liveLoading}>{liveLoading?'Loading API report…':'Fetch on-demand report'}</button></div>
   </div>
   {lastAttemptFailed&&<div className="warning-banner"><AlertTriangle size={15}/><span>Latest archive attempt failed: {status.last_error||'No eligible Binance Spot report was available.'} {status.last_success_generated_at?'The previous successful report is retained.':''}</span></div>}
   {error&&<div className="warning-banner"><AlertTriangle size={15}/><span>{error}</span></div>}
   {liveError&&<div className="warning-banner"><AlertTriangle size={15}/><span>{liveError} The last available archive/report is retained.</span></div>}
+  {reportSource==='on-demand'&&Array.isArray(report?.errors)&&report.errors.length>0&&<div className="warning-banner"><AlertTriangle size={15}/><span>Some markets are unavailable in this on-demand snapshot: {report.errors.map((item:any)=>item.symbol+': '+item.error).join(' · ')}</span></div>}
   {report&&<><div className="stat-grid hourly-archive-stats">
    <Stat label="Snapshot status" value={String(report.status||'unknown').toUpperCase()} detail={stale?'Snapshot is older than its cache lifetime':'Within configured cache lifetime'}/>
    <Stat label="Generated at" value={archiveTime(report.generated_at)} detail="Source report timestamp"/>
