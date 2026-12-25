@@ -89,6 +89,10 @@ assert.match(readme, /no more than 30 seconds old by Binance server time/, 'READ
 assert.match(readme, /not Wilder smoothing/, 'README must disclose the RSI/ATR smoothing method');
 assert.match(readme, /walk-forward\/out-of-sample backtest/, 'README must disclose the missing out-of-sample validation');
 assert.match(readme, /Best-bid\/ask spread, order-book depth, open interest, basis and taker-flow are not yet inputs/, 'README must disclose missing liquidity/derivatives inputs');
+assert.match(readme, /IP weight 5 when the symbol parameter is omitted/, 'README must document the all-symbol bookTicker request weight');
+assert.match(readme, /RPI orders are excluded/, 'README must disclose the Binance bookTicker RPI limitation');
+assert.match(readme, /Spread is context only and is not an unvalidated signal gate/, 'README must not imply an unvalidated spread threshold');
+
 
 
 assert.match(app, /<MarketMoverList title="Top 10 Gainers"/, 'Market must show a separate Top 10 Gainers list');
