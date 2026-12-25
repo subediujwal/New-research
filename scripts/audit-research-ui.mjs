@@ -76,6 +76,12 @@ assert.match(readme, /CC BY-NC-SA 4[.]0/, 'README must disclose the data license
 
 assert.match(app, /<MarketMoverList title="Top 10 Gainers"/, 'Market must show a separate Top 10 Gainers list');
 assert.match(app, /<MarketMoverList title="Top 10 Losers"/, 'Market must show a separate Top 10 Losers list');
+assert.match(app, /'Hourly Analysis'/, 'The dashboard must expose an Hourly Analysis view');
+assert.match(app, /tab==='Hourly Analysis'\?<HourlyAnalysis\/>/, 'Hourly Analysis navigation must render the archive view');
+assert.match(app, /function HourlyAnalysis\(/, 'Hourly Analysis must have an explicit loading and error-state component');
+assert.match(app, /raw\.githubusercontent\.com\/subediujwal\/New-research\/main\/docs\/research\/hourly\//, 'Hourly Analysis must read the durable public archive');
+assert.match(app, /lastAttemptFailed/, 'Hourly Analysis must expose failed archive attempts without hiding last-good data');
+assert.match(app, /report\.generated_at/, 'Hourly Analysis freshness must be based on the report generation timestamp');
 assert.match(app, /rankMarketMovers\(tickers,allowed,10\)/, 'Market movers must rank the full eligible Futures ticker response');
 assert.match(app, /Binance USDⓈ-M Futures 24h ticker/, 'Market movers must disclose their venue and source');
 assert.match(engine, /export function rankMarketMovers/, 'Market mover ranking must be deterministic and independently testable');
