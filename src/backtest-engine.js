@@ -61,7 +61,7 @@ function summarizeTrades(trades, evaluationBars, buySignals, sellSignals, suppre
     strategyVersion: STRATEGY_VERSION,
     market: { exchange: 'binance_futures', symbol },
     input: { sourceAsOfTime: options.dataAsOfTime, candleCounts, tradeEventCount },
-    source: { exchange: 'binance_futures', tradeTape: 'binance_futures_aggTrades' },
+    source: { exchange: 'binance_futures', tradeTape: tradeTapeSource },
     status: tradeCount === 0 ? 'no_trades' : tradeCount < options.minimumTradesForInterpretation ? 'insufficient_sample' : 'evaluated',
     evaluation: {
       method: 'chronological_holdout',
@@ -137,6 +137,7 @@ export function backtestFuturesStrategy({
   raw1d,
   tradeEvents,
   tradeTapeSource,
+  allowSyntheticTestFixture = false,
   evaluationStartFraction = 0.7,
   maximumHoldingBars = 24,
   feeBpsPerSide = 5,
@@ -149,7 +150,8 @@ export function backtestFuturesStrategy({
   if (exchange !== 'binance_futures') return empty('invalid_input', 'Only Binance USD-M Futures candle and trade data are supported.');
   if (!isValidFuturesSymbol(symbol)) return empty('invalid_input', 'A valid USDT perpetual contract symbol is required.');
   if (!Array.isArray(tradeEvents)) return empty('insufficient_data', 'A historical symbol-matched trade-event tape is required; candle-only data cannot reproduce the latest-trade freshness gate.');
-  if (tradeTapeSource !== 'binance_futures_aggTrades') return empty('invalid_input', 'A Binance USD-M Futures historical aggTrades tape source is required; candle-derived synthetic events are not valid evidence.');
+  const syntheticTestTape = allowSyntheticTestFixture === true && tradeTapeSource === 'synthetic_test_fixture';
+  if (tradeTapeSource !== 'binance_futures_aggTrades' && !syntheticTestTape) return empty('invalid_input', 'A Binance USD-M Futures historical aggTrades tape source is required; synthetic fixtures are test-only.');
   if (!Number.isSafeInteger(dataAsOfTime) || dataAsOfTime <= 0) return empty('invalid_input', 'A source as-of timestamp in integer milliseconds is required to exclude unfinished or future candles and trades.');
   if (!Number.isFinite(evaluationStartFraction) || evaluationStartFraction < 0.5 || evaluationStartFraction >= 0.95 ||
       !Number.isSafeInteger(maximumHoldingBars) || maximumHoldingBars < 1 || maximumHoldingBars > 168 ||
