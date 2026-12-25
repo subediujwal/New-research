@@ -64,3 +64,8 @@ assert.match(app, /status===451\|\|r.status===403/, 'Region/access restrictions 
 assert.match(app, /fundingRate=Number\(funding\?\.lastFundingRate\)/, 'Missing funding data must not silently become a fabricated zero');
 assert.match(app, /!Number\.isFinite\(change\)\|\|!Number\.isFinite\(volume\)\|\|volume<=0\|\|!Number\.isFinite\(fundingRate\)/, 'Invalid quote and funding fields must be rejected');
 assert.match(app, /Market-data request timed out after/, 'Timeouts must produce a recoverable user-facing error');
+
+// Homepage heading and scoped market-first layout.
+assert.match(app, /Crypto market overview/, 'The Overview page must use the market-first homepage heading');
+assert.match(app, /market-home/, 'The Overview page must have a dedicated style scope');
+assert.match(readFileSync(new URL('../src/style.css', import.meta.url), 'utf8'), /\.market-home \.welcome-row/, 'The market homepage must have its own responsive hero styling');

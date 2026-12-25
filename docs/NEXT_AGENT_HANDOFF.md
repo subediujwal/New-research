@@ -77,3 +77,13 @@ Reports are authored/reviewed in GitHub and exposed through the read-only static
 - Candidate hardening on `fix/provider-timeouts-and-market-data-validation`: 15-second abortable requests in overview and profile; centralized 403/451, 429/Retry-After and generic HTTP failure messages; reject incomplete price/change/volume/funding values.
 - Source assertions added. Await exact-head CI and review. Production branch `website` is unchanged; no deploy performed.
 - No paid plan, keep-alive ping, paid storage, proxy, API key or exchange credential added.
+
+
+## 2026-12-25 — Market-first homepage visual update (PR #9)
+
+- Correct production source confirmed as subediujwal/New-research, branch website, Render static site new-research-market-dashboard (srv-dcmlnjjrjlhs73cb4870). The separate crypto-live-data-network repository PR #100 is not connected to this Render static site and must not be used for its deployment.
+- Created feature branch feat/market-homepage-redesign and PR #9: https://github.com/subediujwal/New-research/pull/9.
+- Updated the actual Overview heading and applied a dedicated responsive market-first visual system to the hero, summary cards, TradingView panel and Futures market table. Styles are scoped to market-home; research insights, data sources, audit reports and individual coin profiles retain their existing styling.
+- Added source-level regression checks for the new heading and style scope.
+- Exact-head GitHub Actions run 51765453347 passed npm test and npm run build on commit 074d0dac702c222603075d2fa328ab33d5cdfe56. Earlier iterations exposed and fixed JSX composition and test-regex issues before this passing run.
+- Production has not yet been updated at the time of this entry. User explicitly requested deployment; after the final exact-head checks pass, merge PR #9 and verify the Render deploy reaches live, then run production homepage smoke checks. No paid services, API keys, new providers, exchange account access or trading behavior are included.

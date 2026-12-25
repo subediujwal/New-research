@@ -75,3 +75,28 @@
 .tv-market-widget-credit a{color:#b9c5ff;text-decoration:none}
 .tv-market-widget-credit a:hover{text-decoration:underline}
 @media(max-width:700px){.tv-market-widget-host,.tv-market-widget-host tv-market-overview,.tv-market-widget-fallback{min-height:410px}}
+
+
+/* Market-first Overview styling; research and individual coin views keep their existing layout. */
+.market-home{padding-top:26px}
+.market-home .welcome-row{padding:22px 24px;margin:-4px -4px 22px;border:1px solid #27364e;border-radius:16px;background:radial-gradient(ellipse at 90% 0%,#28366a70,transparent 45%),linear-gradient(135deg,#151f32,#101827);align-items:center}
+.market-home .welcome-row h1{font-size:clamp(27px,4vw,42px);letter-spacing:-1.5px;margin:10px 0}
+.market-home .welcome-row .subhead{max-width:650px;font-size:12px;line-height:1.7}
+.market-home .welcome-row .outline{background:#5267f4;border-color:#6678ff;color:white;padding:11px 16px}
+.market-home .stat-grid{gap:11px}
+.market-home .stat-card{min-height:102px;padding:14px 16px;background:#121d2d;border-color:#293850;border-radius:12px}
+.market-home .stat-card strong{font-size:21px}
+.market-home .panel{border-radius:13px}
+.market-home .coin-table tbody tr:hover{background:#1d2a40}
+@media(max-width:700px){
+ .market-home{padding:15px 14px 100px}
+ .market-home .welcome-row{margin:0 0 13px;padding:17px 15px;display:block;border-radius:13px}
+ .market-home .welcome-row h1{font-size:27px;line-height:1.1;letter-spacing:-1px}
+ .market-home .welcome-row .subhead{font-size:10px;max-width:none}
+ .market-home .welcome-row>.outline{margin-top:13px;min-height:37px}
+ .market-home .stat-grid{gap:8px;margin-bottom:11px}
+ .market-home .stat-card{min-height:88px;padding:11px}
+ .market-home .stat-card strong{font-size:16px}
+ .market-home .stat-card small{font-size:8px}
+ .market-home .panel{padding:13px}
+}
