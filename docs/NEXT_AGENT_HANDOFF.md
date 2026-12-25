@@ -77,3 +77,15 @@ Reports are authored/reviewed in GitHub and exposed through the read-only static
 - Candidate hardening on `fix/provider-timeouts-and-market-data-validation`: 15-second abortable requests in overview and profile; centralized 403/451, 429/Retry-After and generic HTTP failure messages; reject incomplete price/change/volume/funding values.
 - Source assertions added. Await exact-head CI and review. Production branch `website` is unchanged; no deploy performed.
 - No paid plan, keep-alive ping, paid storage, proxy, API key or exchange credential added.
+
+
+## 2026-12-25 — All-pages dark theme implementation
+
+- Confirmed the live Render static site is connected to `subediujwal/New-research`, branch `website` (not the separate `crypto-live-data-network` repository PR #105).
+- Hardened `src/style.css` with a site-wide dark theme contract: root/page backgrounds, native browser control color scheme, dark select options, overlays/menus, readable text, keyboard focus, selection, scrollbars, and light-OS preference handling.
+- Added source-level dark-theme regression assertions to `scripts/audit-research-ui.mjs`.
+- Added `docs/audits/2026-12-25-all-pages-dark-theme-audit.md` and published it in the website's read-only audit report catalogue.
+- Render confirmed the CSS-only commit `57c3e06872a5ed49f9acea79bda1b71dc82b4fea` reached `live`. Later commits include the regression checks and report catalogue; verify the latest exact-head build and final Render deploy before calling the release fully complete.
+- GitHub Actions exact-head run for `559da30f775a3b85486d3217c4dff2745cd7af19` was in progress during the audit; final CI status still needs confirmation.
+- Desktop/iPhone Safari browser screenshots/visual QA were not available here. Ask user to inspect the deployed pages on their device after verifying deployment, or use a browser-capable test environment.
+- No market-data logic, paid service, credential, or trading/order behavior changed.
