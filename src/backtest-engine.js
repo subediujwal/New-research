@@ -126,8 +126,8 @@ function summarizeTrades(trades, evaluationBars, buySignals, sellSignals, suppre
 
 /**
  * Historical, chronological holdout simulation of the current Futures rules.
- * Inputs must be timestamped Binance-format OHLC rows and historical, symbol-matched
- * trade events. It never fabricates a trade event to satisfy the live freshness gate.
+ * Inputs must be Binance USD-M Futures OHLC rows and a historical Binance Futures
+ * aggTrades tape with explicit source/as-of metadata. It never fabricates a trade event.
  */
 export function backtestFuturesStrategy({
   exchange,
