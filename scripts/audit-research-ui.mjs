@@ -33,6 +33,8 @@ assert.match(app, /\/trades\?symbol=/, 'Latest venue-native Futures trades must 
 assert.match(app, /buildFuturesResearch/, 'The tested multi-timeframe signal engine must be used by the dashboard');
 assert.match(engine, /parseCompletedCandles/, 'The research engine must validate completed candles');
 assert.match(engine, /openTime % intervalMs/, 'Completed candle windows must align to the selected timeframe');
+assert.match(engine, /closeTime !== openTime \+ intervalMs - 1/, 'Binance candle close boundaries must match the requested interval exactly');
+assert.match(engine, /Number.isSafeInteger\(intervalMs\)/, 'Technical analysis must reject unknown or malformed interval lengths');
 assert.match(engine, /openTime - previousOpenTime !== intervalMs/, 'Gapped or out-of-order candle windows must be rejected');
 assert.match(engine, /parseCompletedCandles\(raw1h, candleServerTime, 3_600_000\)/, '1h technical analysis must validate hourly candle continuity');
 assert.match(engine, /parseCompletedCandles\(raw4h, candleServerTime, 14_400_000\)/, '4h technical analysis must validate four-hour candle continuity');
