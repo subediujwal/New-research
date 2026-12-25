@@ -65,6 +65,10 @@ function build(overrides = {}) {
     tradeServerTime,
     tradeReceivedAt: 1_800_000_000_000,
     tradeError: '',
+    bookTicker: { symbol: 'BTCUSDT', bidPrice: '129.9', askPrice: '130.1', bidQty: '2', askQty: '3', time: tradeServerTime - 1_000 },
+    bookServerTime: tradeServerTime,
+    bookReceivedAt: 1_800_000_000_000,
+    bookError: '',
   };
   return buildFuturesResearch({ ...defaults, ...overrides });
 }
@@ -78,6 +82,11 @@ assert.ok(bullish.stop > 0 && bullish.stop < bullish.price);
 assert.ok(bullish.target > bullish.price);
 assert.ok(bullish.score >= 60 && bullish.score <= 95);
 assert.equal(bullish.tradeReceivedAt, 1_800_000_000_000);
+assert.equal(bullish.bookFresh, true);
+assert.ok(Math.abs(bullish.spreadBps - 15.3846153846) < 0.0001);
+assert.equal(bullish.bidNotionalUsd, 259.8);
+assert.equal(bullish.askNotionalUsd, 390.3);
+assert.equal(bullish.bookAgeMs, 1_000);
 
 const bearish = build({
   ticker: { symbol: 'BTCUSDT', lastPrice: '170', priceChangePercent: '-2.5', quoteVolume: '1000000000' },
@@ -173,3 +182,26 @@ assert.equal(parseCompletedCandles([
 assert.equal(parseCompletedCandles([
   candle(2_000, 2_999), candle(1_000, 1_999),
 ], 5_000, 1_000).length, 0, 'out-of-order windows must be rejected');
+
+const staleBook = build({
+  bookTicker: { symbol: 'BTCUSDT', bidPrice: '129.9', askPrice: '130.1', bidQty: '2', askQty: '3', time: clock - 100_000 },
+});
+assert.equal(staleBook.bookFresh, false);
+assert.ok(staleBook.spreadBps > 0, 'a stale spread may be shown only with an explicit stale status');
+assert.match(staleBook.bookError, /stale|timestamp/i);
+
+const mismatchedBook = build({
+  bookTicker: { symbol: 'ETHUSDT', bidPrice: '129.9', askPrice: '130.1', bidQty: '2', askQty: '3', time: clock + 9_000 },
+});
+assert.equal(mismatchedBook.spreadBps, null, 'a different symbol must never contribute spread data');
+
+const crossedBook = build({
+  bookTicker: { symbol: 'BTCUSDT', bidPrice: '131', askPrice: '130', bidQty: '2', askQty: '3', time: clock + 9_000 },
+});
+assert.equal(crossedBook.spreadBps, null, 'crossed or invalid book snapshots are rejected');
+
+const unavailableBook = build({ bookTicker: null, bookError: 'Book ticker unavailable (HTTP 451).' });
+assert.equal(unavailableBook.spreadBps, null);
+assert.equal(unavailableBook.bookFresh, false);
+assert.match(unavailableBook.bookError, /451/);
+assert.equal(unavailableBook.signal, 'BUY', 'spread context is not an unvalidated signal gate');
