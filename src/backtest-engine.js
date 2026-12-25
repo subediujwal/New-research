@@ -127,6 +127,7 @@ function summarizeTrades(trades, evaluationBars, buySignals, sellSignals, suppre
  * trade events. It never fabricates a trade event to satisfy the live freshness gate.
  */
 export function backtestFuturesStrategy({
+  exchange,
   symbol,
   raw1h,
   raw4h,
@@ -141,6 +142,7 @@ export function backtestFuturesStrategy({
   dataAsOfTime,
 } = {}) {
   const empty = (status, reason) => ({ schemaVersion: '1.0', strategyVersion: STRATEGY_VERSION, status, reason, trades: { count: 0, details: [] } });
+  if (exchange !== 'binance_futures') return empty('invalid_input', 'Only Binance USD-M Futures candle and trade data are supported.');
   if (!isValidFuturesSymbol(symbol)) return empty('invalid_input', 'A valid USDT perpetual contract symbol is required.');
   if (!Array.isArray(tradeEvents)) return empty('insufficient_data', 'A historical symbol-matched trade-event tape is required; candle-only data cannot reproduce the latest-trade freshness gate.');
   if (!Number.isSafeInteger(dataAsOfTime) || dataAsOfTime <= 0) return empty('invalid_input', 'A source as-of timestamp in integer milliseconds is required to exclude unfinished or future candles and trades.');
@@ -153,9 +155,9 @@ export function backtestFuturesStrategy({
     return empty('invalid_input', 'Backtest assumptions are outside their permitted bounds.');
   }
 
-  const bars1h = parseCompletedCandles(raw1h, Number.MAX_SAFE_INTEGER, HOUR_MS);
-  const bars4h = parseCompletedCandles(raw4h, Number.MAX_SAFE_INTEGER, FOUR_HOURS_MS);
-  const bars1d = parseCompletedCandles(raw1d, Number.MAX_SAFE_INTEGER, DAY_MS);
+  const bars1h = parseCompletedCandles(raw1h, dataAsOfTime, HOUR_MS);
+  const bars4h = parseCompletedCandles(raw4h, dataAsOfTime, FOUR_HOURS_MS);
+  const bars1d = parseCompletedCandles(raw1d, dataAsOfTime, DAY_MS);
   if (bars1h.some((bar) => bar.open <= 0 || bar.high <= 0 || bar.low <= 0 || bar.close <= 0) ||
       bars4h.some((bar) => bar.open <= 0 || bar.high <= 0 || bar.low <= 0 || bar.close <= 0) ||
       bars1d.some((bar) => bar.open <= 0 || bar.high <= 0 || bar.low <= 0 || bar.close <= 0)) {
@@ -166,17 +168,18 @@ export function backtestFuturesStrategy({
   }
   if (!Array.isArray(raw1h) || !Array.isArray(raw4h) || !Array.isArray(raw1d) ||
       raw1h.length !== bars1h.length || raw4h.length !== bars4h.length || raw1d.length !== bars1d.length) {
-    return empty('invalid_data', 'One or more candle series contains malformed, gapped, duplicated or out-of-order rows.');
+    return empty('invalid_data', 'One or more candle series contains malformed, gapped, duplicated, out-of-order, unfinished or future-dated rows.');
   }
 
   if (tradeEvents.length === 0) return empty('insufficient_data', 'The historical trade-event tape is empty; latest-trade freshness cannot be reproduced.');
   const events = [...tradeEvents].map((event) => ({
+    exchange: event?.exchange,
     symbol: event?.symbol,
     price: Number(event?.price),
     time: Number(event?.time),
   })).sort((a, b) => a.time - b.time);
-  if (events.some((event) => event.symbol !== symbol || !Number.isFinite(event.price) || event.price <= 0 || !Number.isSafeInteger(event.time) || event.time > dataAsOfTime)) {
-    return empty('invalid_data', 'Trade events must contain positive prices, integer millisecond timestamps and the exact requested symbol only.');
+  if (events.some((event) => event.exchange !== 'binance_futures' || event.symbol !== symbol || !Number.isFinite(event.price) || event.price <= 0 || !Number.isSafeInteger(event.time) || event.time > dataAsOfTime)) {
+    return empty('invalid_data', 'Trade events must be Binance USD-M Futures events with positive prices, integer millisecond timestamps and the exact requested symbol only.');
   }
 
   const options = {
@@ -285,8 +288,6 @@ export function backtestFuturesStrategy({
 
     const eventIsFresh = latestEvent && now - latestEvent.time >= 0 && now - latestEvent.time <= 30_000;
     const trade = eventIsFresh ? [{ price: String(latestEvent.price), time: latestEvent.time }] : [];
-    const closed4h = bars4h.filter((item) => item.closeTime < now);
-    const closed1d = bars1d.filter((item) => item.closeTime < now);
     const research = buildFuturesResearch({
       ticker: { symbol, lastPrice: String(bar.close), priceChangePercent: '0', quoteVolume: '1' },
       raw1h: raw1h.slice(0, i + 1),
