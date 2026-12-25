@@ -10,6 +10,8 @@ assert.match(app, /tab==='Market'\?<>/, 'Market must be the main market workspac
 assert.match(app, /<GlobalCoinSearch futuresSymbolByBase=\{futuresSymbolByBase\}\/>/, 'Global coin search must render with exact Futures contract mapping');
 assert.ok(app.indexOf('<GlobalCoinSearch') < app.indexOf('<MarketMoverList'), 'Global coin search must be placed inside Market before market mover lists');
 assert.match(globalSearch, /\/api\/v1\/coins/, 'Global search must call the global asset catalogue API');
+assert.match(globalSearch, /CoinLore API v2 · global catalogue/, 'Global search source label must match the CoinLore-backed API route');
+assert.doesNotMatch(globalSearch, /CoinGecko public API · global catalogue/, 'Do not label CoinLore API responses as CoinGecko');
 assert.match(globalSearch, /VITE_API_BASE_URL/, 'API base URL must be configurable for the static website');
 assert.match(globalSearch, /\/asset\//, 'Search results must link to dedicated full asset profiles');
 assert.match(globalSearch, /Open Futures research/, 'Exact listed perpetuals must link to their Futures research profile');
