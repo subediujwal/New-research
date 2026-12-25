@@ -132,5 +132,14 @@ assert.doesNotMatch(app, /completed_candle_count\?\?candle\.candle_count/, 'Hour
 assert.match(app, /rankMarketMovers\(tickers,allowed,10\)/, 'Market movers must rank the full eligible Futures ticker response');
 assert.match(app, /Binance USDⓈ-M Futures 24h ticker/, 'Market movers must disclose their venue and source');
 assert.match(engine, /export function rankMarketMovers/, 'Market mover ranking must be deterministic and independently testable');
+const backtestEngine = readFileSync(new URL('../src/backtest-engine.js', import.meta.url), 'utf8');
+assert.match(backtestEngine, /export function backtestFuturesStrategy/, 'A chronological Futures backtest engine must be available');
+assert.match(backtestEngine, /evaluationStartFraction = 0[.]7/, 'Backtests must use a chronological holdout by default');
+assert.match(backtestEngine, /Historical symbol-matched trade events are required/, 'Backtests must not fabricate historical trades to satisfy live freshness gates');
+assert.match(backtestEngine, /stop_and_target_same_bar_stop_first/, 'Ambiguous same-candle stop/target hits must use the conservative stop-first rule');
+assert.match(backtestEngine, /feeBpsPerSide = 5/, 'Backtests must disclose and parameterize transaction fees');
+assert.match(backtestEngine, /slippageBpsPerSide = 2/, 'Backtests must disclose and parameterize slippage');
+assert.match(backtestEngine, /minimumTradesForInterpretation = 30/, 'Backtests must warn when the trade sample is small');
+
 
 console.log('Research UI audit passed: global coin search, separate asset profiles, visible insights, provenance, source disclosure and no placeholder panel.');
