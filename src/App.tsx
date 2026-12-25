@@ -191,7 +191,7 @@ function HourlyAnalysis(){
    if(!result.response)setLiveError(responseMessage('On-demand hourly research',result));
    else if(!result.response.ok)setLiveError(responseMessage('On-demand hourly research',result));
    else if(!result.data||result.data.report_type!=='hourly_market_research')setLiveError('Live hourly research returned an unsupported report.');
-   else{setReport(result.data);setReportSource('on-demand');setLiveError('');}
+   else{setReport(result.data);setReportSource('on-demand');setLiveError('');setError('');}
   }finally{setLiveLoading(false);}
  };
  const generatedMs=report?.generated_at?Date.parse(report.generated_at):NaN;
