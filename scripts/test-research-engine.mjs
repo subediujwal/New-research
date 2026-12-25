@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { isValidFuturesSymbol, parseCompletedCandles } from '../src/research-engine.js';
+import { isValidFuturesSymbol, parseCompletedCandles, candleSeriesProblem, cooldownMs, formatPrice, isSnapshotStale } from '../src/research-engine.js';
 
 assert.equal(isValidFuturesSymbol('BTCUSDT'), true);
 assert.equal(isValidFuturesSymbol('ETHUSDT'), true);
@@ -24,3 +24,21 @@ assert.equal(parseCompletedCandles([['bad']], 10_000).length, 0);
 assert.equal(parseCompletedCandles([candle(1_000, 2_000, 12)], 3_000).length, 0,
   'invalid OHLC ranges must be excluded');
 console.log('Research engine tests passed: completed-candle filtering and invalid OHLC rejection.');
+
+const series = [0, 1000, 2000].map((time) => ({ time, closeTime: time + 999 }));
+assert.equal(candleSeriesProblem(series, 1000, 3500), '');
+assert.equal(candleSeriesProblem([series[0], series[2]], 1000, 3500), 'gap');
+assert.equal(candleSeriesProblem([series[1], series[0]], 1000, 3500), 'gap', 'out-of-order history is rejected');
+assert.equal(candleSeriesProblem(series, 1000, 70_000), 'stale');
+assert.equal(candleSeriesProblem([], 1000, 1), 'empty');
+assert.equal(cooldownMs(200, null), 0);
+assert.equal(cooldownMs(429, '7'), 7000);
+assert.equal(cooldownMs(429, null), 60_000);
+assert.equal(cooldownMs(418, null), 120_000);
+assert.equal(cooldownMs(451, null), 300_000);
+assert.equal(formatPrice(0.00000012345), '0.00000012345', 'tiny prices must not round to zero');
+assert.equal(isSnapshotStale(0, 1, true), false);
+assert.equal(isSnapshotStale(1, 2, true), true);
+assert.equal(isSnapshotStale(1, 200_000, false), true);
+assert.equal(isSnapshotStale(1, 2, false), false);
+console.log('Freshness, gap, cooldown and price-format tests passed.');

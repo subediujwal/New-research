@@ -1,7 +1,7 @@
 name: Website build audit
 on:
   push:
-    branches: [website]
+    branches: [website, claude/integrated-feed-reliability]
   pull_request:
     branches: [website]
 jobs:
@@ -16,7 +16,7 @@ jobs:
       - run: npm test
       - run: npm run build
       - name: Smoke test deployed homepage and published audit catalogue
-        if: github.event_name == 'push'
+        if: github.event_name == 'push' && github.ref == 'refs/heads/website'
         env:
           SITE_URL: https://new-research-market-dashboard.onrender.com
         run: |
@@ -40,7 +40,7 @@ jobs:
           print(f"Published audit catalogue OK: {len(reports)} reports")
           PY
       - name: Probe Binance Futures API availability
-        if: github.event_name == 'push'
+        if: github.event_name == 'push' && github.ref == 'refs/heads/website'
         continue-on-error: true
         run: |
           status=$(curl --silent --show-error --output /tmp/futures-api.json --write-out '%{http_code}' 'https://fapi.binance.com/fapi/v1/ticker/24hr?symbol=BTCUSDT')
