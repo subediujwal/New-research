@@ -245,3 +245,13 @@ A BUY/SELL label is a conditional research scenario, not a guaranteed prediction
 - Its durable GitHub publisher PR #6 is merged, but the hourly schedule is paused (workflow_dispatch only) until the API returns exchange-server-time verified completed candles and a manual live archive run succeeds.
 - Do not describe the current Spot archive as a Futures hourly analysis feature. A separate Futures snapshot archive would require its own source/licence review and durable capture design; Binance public hosting terms remain unresolved.
 - PR #5's latest exact tested source/test head ff6b81724ec7aa2c40cc41815764f44c7e076f20 passed Actions run 51715560250 (npm install, tests and build). The current branch includes later documentation-only changes.
+
+
+## 2026-12-25 — Final Market/search source-label and CI checkpoint
+
+- Frontend PR #5 exact head `5b2d7649febe45949f6ab647e723837ecf3c4daa` passed GitHub Actions run `51715921018`: npm install, npm test and npm run build succeeded. Production smoke and provider probes were skipped for the PR event.
+- A source audit confirmed the backend `GET /api/v1/coins` and `/asset/{id}` routes are CoinLore-backed. A temporary frontend label had incorrectly identified the results as CoinGecko; it was corrected to CoinLore and the UI audit now prevents this mismatch.
+- The Market search visibly marks CoinLore public-display rights as pending. Its separate Terms of Service restrict copying/redistribution without express written consent; attribution and non-commercial intent alone do not establish public display permission. Written permission or a licensed replacement is required before release.
+- The Binance notice now discloses that the API Market Data Terms restrict hosting datasets or derivative real-time/historical feeds. Public USD-M Futures hosting scope remains unconfirmed; written clarification is required before public release.
+- API CORS is merged in backend main but Render API is still on old commit `b59541ace443f72e92504773c18f96427c7bc421` with auto-deploy disabled. Browser-origin search is not live until a separately authorized deployment and browser verification.
+- Backend PR #90 remains draft and unverified; its latest Actions attempts failed before runner steps were allocated. No production deployment, schedule activation or paid service was performed.
