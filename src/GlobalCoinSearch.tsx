@@ -91,6 +91,7 @@ export default function GlobalCoinSearch({futuresSymbolByBase}:{futuresSymbolByB
     <p className="fine-print">Search is submitted only when you press Enter or Search, to respect provider request limits. Search matches are limited to 20 per query; browse mode is paginated.</p>
    </form>
    {error&&<div className="warning-banner"><AlertTriangle size={15}/>{error}</div>}
+   {result?.price_data_error&&<div className="warning-banner"><AlertTriangle size={15}/> Aggregated price data is temporarily unavailable: {result.price_data_error}. Coin names and tickers may still be searchable.</div>
    <div className="global-search-meta">
     <span>{loading?'Loading provider catalogue…':result?result.search?('Search results for “'+result.search+'” · '+result.total+' matches'):(result.total.toLocaleString()+' catalogue assets'):'Waiting for catalogue'}</span>
     <button className="outline" type="button" onClick={()=>setReload(value=>value+1)} disabled={loading}><RefreshCw size={13}/> Refresh results</button>
@@ -118,20 +119,20 @@ export default function GlobalCoinSearch({futuresSymbolByBase}:{futuresSymbolByB
   </section>
   <section className="panel">
    <h2>Source and data quality</h2>
-   <div className="source-row"><div><b>CoinLore API v2 · global catalogue</b><small>Aggregated provider market data; not an exchange-specific latest trade.</small></div><span className="source-state pending">API CORS PENDING · PUBLIC DISPLAY RIGHTS PENDING</span></div>
+   <div className="source-row"><div><b>CoinGecko public API · global catalogue</b><small>Aggregated provider market data; not an exchange-specific latest trade.</small></div><span className="source-state pending">API CORS PENDING · POWERED BY COINGECKO</span></div>
    <div className="source-meta">
     <div><span>Catalogue received</span><b>{sourceTime(result?.catalogue_received_at)}</b></div>
     <div><span>Search result limit</span><b>{result?.search_limited?'Up to 20 matches':'50 assets per browse page'}</b></div>
     <div><span>Price verification</span><b>Aggregated · not live-verified</b></div>
-    <div><span>Data source</span><b><a href="https://www.coinlore.com/" target="_blank" rel="noopener noreferrer">CoinLore</a></b></div>
+    <div><span>Data source</span><b><a href="https://www.coingecko.com/" target="_blank" rel="noopener noreferrer">CoinGecko</a></b></div>
    </div>
    <ul className="source-limitations">
-    <li>CoinLore catalogue coverage is provider-defined; an asset listing does not prove an active tradable market.</li>
+    <li>CoinGecko catalogue coverage is provider-defined; an asset listing does not prove an active tradable market.</li>
     <li>Prices, market caps and volume are aggregated observations, not Binance or other exchange latest trades.</li>
     <li>Missing provider timestamps or quote fields remain unavailable and are never filled with zero or the current time.</li>
-    <li>Open a profile to view available market, liquidity, social, history, technical and research sections. Each section may be partial or unavailable.</li>
+    <li>Open a profile to view the CoinGecko project profile, aggregated quote, daily OHLC and provider links. Community, developer, liquidity and exchange-ticker sections are not requested by this adapter.</li>
    </ul>
-   <p className="fine-print">API documentation: <a href="https://dev.coinlore.com/cryptocurrency-data-api" target="_blank" rel="noopener noreferrer">CoinLore API documentation</a>. Attribution is displayed, but CoinLore's separate Terms of Service restrict copying or redistribution without express written consent. Attribution alone does not confirm public-display rights. This non-commercial project must obtain written permission or replace this provider before public release. Futures signals remain a separate Binance USDⓈ-M research process.</p>
+   <p className="fine-print">API documentation: <a href="https://docs.coingecko.com/reference/introduction" target="_blank" rel="noopener noreferrer">CoinGecko API documentation</a>. This non-commercial project displays attributed aggregated research only; it does not offer raw-data downloads, resale or API sublicensing. Recheck current provider terms before changing this use or monetizing the project. Futures signals remain a separate Binance USDⓈ-M research process.</p>
   </section>
  </div>;
 }
