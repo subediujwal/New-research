@@ -321,3 +321,12 @@ PR #5: https://github.com/subediujwal/New-research/pull/5, branch `feat/market-m
 - Latest documentation/handoff head `e7c5e3559d54d5a52aedfc38aeccf05ba763d540` passed run `51722709087` with the same three steps.
 - Production homepage/audit-catalogue smoke and Binance Futures API availability probe were skipped for PR events. This is not live deployment or connectivity verification.
 - PR #5 remains draft/unmerged. Do not merge or deploy until provider rights, API deployment/CORS, production release authorization, and live desktop/iPhone smoke checks are cleared.
+
+
+## 2026-12-25 — Cross-repository release gate recheck
+- Frontend run `51723128568` passed `npm install`, `npm test`, and `npm run build` on the latest frontend docs/handoff head. PR-event production smoke and Binance provider probe were skipped.
+- Backend API PR #90 remains draft. Latest push run `51723397788` failed before job steps; GitHub returned `steps: null`, an empty steps list and no logs (`BlobNotFound`). No pytest run occurred. Do not retry until private-repository Actions quota/overage cost is known; no spending is authorized.
+- Backend feature-branch source review confirms fail-closed exchange server time and same-venue trade/candle safeguards, but no runtime test pass and no deployed API/CORS verification.
+- Current CoinLore ToS §4 prohibits automated bots/data mining/scraping and §6 prohibits copying/redistribution without written consent. Binance API Market Data Terms dated 4 Dec 2026 restrict hosting datasets and derivative feeds. Non-commercial purpose does not itself clear public redistribution; direct-browser signal display needs scope assessment. Links are in WEBSITE_COMPLETION_CHECKLIST.md.
+- PR #4 is older standalone Global Coin Search work; PR #5 is the consolidated Home-first release candidate. A warning comment is on PR #4; do not merge it independently.
+- No provider outreach, bulk data collection, paid resources, Actions retry, merge or production deployment was performed.
