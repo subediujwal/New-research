@@ -2,6 +2,7 @@ import json
 from pathlib import Path
 import tempfile
 import unittest
+from datetime import datetime, timedelta, timezone
 
 from scripts.publish_hourly_snapshot import (
     HISTORY_LIMIT,
@@ -48,10 +49,10 @@ class HourlySnapshotArchiveTests(unittest.TestCase):
         self.assertEqual(prepared["errors"][0]["data_status"], "excluded_non_binance_source")
 
     def test_no_binance_rows_preserves_last_good_archive(self):
+        bybit_only = report()
+        bybit_only["reports"] = [bybit_only["reports"][1]]
         self.assertIsNone(
-            prepare_public_report(report(include_bybit=True)["reports"][1:] and {
-                **report(), "reports": report()["reports"][1:]
-            }, "2026-12-25T00:01:00+00:00")
+            prepare_public_report(bybit_only, "2026-12-25T00:01:00+00:00")
         )
 
     def test_publish_persists_latest_history_and_status(self):
@@ -76,7 +77,7 @@ class HourlySnapshotArchiveTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             for index in range(HISTORY_LIMIT + 3):
-                stamp = f"2026-12-{(index % 28) + 1:02d}T{index:02d}:00:00+00:00"
+                stamp = (datetime(2026, 12, 1, tzinfo=timezone.utc) + timedelta(hours=index)).isoformat()
                 prepared = prepare_public_report(report(stamp, include_bybit=False), stamp)
                 publish(prepared, root, stamp)
             history = read_json(root / "docs" / "research" / "hourly" / "history.json", {})
