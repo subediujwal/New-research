@@ -287,3 +287,11 @@ PR #5: https://github.com/subediujwal/New-research/pull/5, branch `feat/market-m
 - This run includes the styled mobile navigation controls and audit checks, CoinLore API/Terms links, automated-access rights warning and updated source-disclosure assertions.
 - Production homepage smoke and Binance API availability probes were skipped for the PR event. Later documentation commits only record this result and the provider terms review.
 - No Top 10,000 refresh, provider data download, API deployment, website deployment or paid resource was performed.
+
+
+## 2026-12-25 — ChatGPT data connector contract
+
+- Added docs/CHATGPT_MARKET_DATA_INTEGRATION.md defining a read-only MCP/JSON tool surface for global overview, paginated search, on-demand profiles, Futures snapshots, completed candles and data-health checks.
+- The contract requires per-field source/venue/event/receipt timestamps, freshness and missing-data flags, bounded pagination/caching, server-side credentials, read-only access and strict provider licensing.
+- This is a design document only. No MCP server, custom connector, API route or deployment was created. The current conversation does not have a connected custom connector for this API.
+- Next: after written provider-rights clearance and confirmed connector capability, implement the smallest read-only tool set and verify it from ChatGPT. Do not build a 10k detailed-data stream.
