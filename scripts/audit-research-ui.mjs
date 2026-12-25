@@ -53,3 +53,14 @@ assert.match(tradingViewPanel, /Market view provided by/, 'TradingView attributi
 assert.match(tradingViewPanel, /delayed data may be shown/, 'The UI must disclose feed-dependent quote delays');
 assert.match(tradingViewPanel, /not used to calculate New Research BUY\/SELL\/HOLD signals/, 'Third-party market data must not be mixed into the Binance Futures signal engine');
 assert.match(tradingViewPanel, /prices-all\//, 'A full-market fallback link must be available');
+
+// Provider resilience regression checks.
+assert.match(app, /REQUEST_TIMEOUT_MS=15000/, 'Market-data requests must have a bounded timeout');
+assert.match(app, /new AbortController\(\)/, 'Timed-out network requests must be abortable');
+assert.match(app, /function providerFailure\(responses:Response\[\]\)/, 'Provider failure classification must be centralized');
+assert.match(app, /status===429/, 'HTTP 429 must be reported separately');
+assert.match(app, /Retry-After/, 'Rate-limit retry timing must be surfaced');
+assert.match(app, /status===451\|\|r.status===403/, 'Region/access restrictions must remain explicit');
+assert.match(app, /fundingRate=Number\(funding\?\.lastFundingRate\)/, 'Missing funding data must not silently become a fabricated zero');
+assert.match(app, /!Number\.isFinite\(change\)\|\|!Number\.isFinite\(volume\)\|\|volume<=0\|\|!Number\.isFinite\(fundingRate\)/, 'Invalid quote and funding fields must be rejected');
+assert.match(app, /Market-data request timed out after/, 'Timeouts must produce a recoverable user-facing error');
