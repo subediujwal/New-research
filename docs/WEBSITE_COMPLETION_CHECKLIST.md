@@ -237,3 +237,11 @@ A BUY/SELL label is a conditional research scenario, not a guaranteed prediction
 - Displayed spread in basis points, bid/ask, top-of-book bid/ask notional, exchange event time, browser receipt time and freshness status in the Market/detail views.
 - Added unit tests for fresh, stale, mismatched-symbol, crossed/invalid and unavailable book snapshots. Spread is contextual only and does not gate BUY/SELL until a threshold is validated by backtesting.
 - Full order-book depth, OI, basis and taker-flow remain unconnected.
+
+
+## 2026-12-25 — Hourly Analysis scope clarification
+
+- The current Hourly Analysis archive is explicitly Binance Spot 1-hour candle research. It is separate from the USDⓈ-M Futures Market dashboard and does not archive Futures BUY/SELL signal snapshots.
+- Its durable GitHub publisher PR #6 is merged, but the hourly schedule is paused (workflow_dispatch only) until the API returns exchange-server-time verified completed candles and a manual live archive run succeeds.
+- Do not describe the current Spot archive as a Futures hourly analysis feature. A separate Futures snapshot archive would require its own source/licence review and durable capture design; Binance public hosting terms remain unresolved.
+- PR #5's latest exact tested source/test head ff6b81724ec7aa2c40cc41815764f44c7e076f20 passed Actions run 51715560250 (npm install, tests and build). The current branch includes later documentation-only changes.
