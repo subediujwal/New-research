@@ -16,7 +16,7 @@ from scripts.publish_hourly_snapshot import (
 def report(generated_at="2026-12-25T00:00:00+00:00", include_bybit=True):
     rows = [{
         "request": {"symbol": "BTCUSDT", "exchange": "binance"},
-        "candle_window": {"symbol": "BTCUSDT", "exchange": "binance"},
+        "candle_window": {"symbol": "BTCUSDT", "exchange": "binance", "completion_time_reference": "exchange_server_time", "completed_candles_only": True, "completed_candle_count": 100, "last_completed_candle_close_time": "2026-12-25T00:00:00+00:00"},
         "technical_analysis": {"trend": "bullish", "rsi_14": 55},
         "data_quality": {"recent_trade_live_verified": False},
     }]
@@ -47,6 +47,25 @@ class HourlySnapshotArchiveTests(unittest.TestCase):
         self.assertEqual(prepared["status"], "partial")
         self.assertFalse(prepared["fallback_used"])
         self.assertEqual(prepared["errors"][0]["data_status"], "excluded_non_binance_source")
+
+    def test_local_receipt_time_candles_are_not_archived(self):
+        unverified = report(include_bybit=False)
+        unverified["reports"][0]["candle_window"]["completion_time_reference"] = "local_receipt_time"
+        self.assertIsNone(
+            prepare_public_report(unverified, "2026-12-25T00:01:00+00:00")
+        )
+
+    def test_incomplete_or_too_short_candle_windows_are_not_archived(self):
+        incomplete = report(include_bybit=False)
+        incomplete["reports"][0]["candle_window"]["completed_candles_only"] = False
+        self.assertIsNone(
+            prepare_public_report(incomplete, "2026-12-25T00:01:00+00:00")
+        )
+        short = report(include_bybit=False)
+        short["reports"][0]["candle_window"]["completed_candle_count"] = 20
+        self.assertIsNone(
+            prepare_public_report(short, "2026-12-25T00:01:00+00:00")
+        )
 
     def test_no_binance_rows_preserves_last_good_archive(self):
         bybit_only = report()
