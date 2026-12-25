@@ -93,7 +93,8 @@ assert.match(readme, /50 contiguous, aligned, completed candles on each of 1h, 4
 assert.match(readme, /no more than 30 seconds old by Binance server time/, 'README must document latest-trade freshness');
 assert.match(readme, /not Wilder smoothing/, 'README must disclose the RSI/ATR smoothing method');
 assert.match(readme, /walk-forward\/out-of-sample backtest/, 'README must disclose the missing out-of-sample validation');
-assert.match(readme, /Best-bid\/ask spread, order-book depth, open interest, basis and taker-flow are not yet inputs/, 'README must disclose missing liquidity/derivatives inputs');
+assert.match(readme, /Spread is displayed as context but is not a signal input/, 'README must disclose that spread is contextual only');
+assert.match(readme, /full order-book depth, open interest, basis and taker-flow are not connected/, 'README must disclose missing depth and derivatives inputs');
 assert.match(readme, /IP weight 5 when the symbol parameter is omitted/, 'README must document the all-symbol bookTicker request weight');
 assert.match(readme, /RPI orders are excluded/, 'README must disclose the Binance bookTicker RPI limitation');
 assert.match(readme, /Spread is context only and is not an unvalidated signal gate/, 'README must not imply an unvalidated spread threshold');
