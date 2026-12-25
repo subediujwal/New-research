@@ -6,8 +6,9 @@ const readme = readFileSync(new URL('../README.md', import.meta.url), 'utf8');
 const globalSearch = readFileSync(new URL('../src/GlobalCoinSearch.tsx', import.meta.url), 'utf8');
 const engine = readFileSync(new URL('../src/research-engine.js', import.meta.url), 'utf8');
 
-assert.match(app, /Global Coin Search/, 'Global Coin Search must be a top-level workspace');
-assert.match(app, /<GlobalCoinSearch futuresSymbolByBase=\{futuresSymbolByBase\}\/>/, 'Global Coin Search workspace must render with exact Futures contract mapping');
+assert.match(app, /tab==='Market'\?<>/, 'Market must be the main market workspace');
+assert.match(app, /<GlobalCoinSearch futuresSymbolByBase=\{futuresSymbolByBase\}\/>/, 'Global coin search must render with exact Futures contract mapping');
+assert.ok(app.indexOf('<GlobalCoinSearch') < app.indexOf('<MarketMoverList'), 'Global coin search must be placed inside Market before market mover lists');
 assert.match(globalSearch, /\/api\/v1\/coins/, 'Global search must call the global asset catalogue API');
 assert.match(globalSearch, /VITE_API_BASE_URL/, 'API base URL must be configurable for the static website');
 assert.match(globalSearch, /\/asset\//, 'Search results must link to dedicated full asset profiles');
