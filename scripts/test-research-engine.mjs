@@ -3,6 +3,7 @@ import {
   buildFuturesResearch,
   isValidFuturesSymbol,
   parseCompletedCandles,
+  rankMarketMovers,
 } from '../src/research-engine.js';
 
 assert.equal(isValidFuturesSymbol('BTCUSDT'), true);
@@ -133,3 +134,29 @@ const invalidRisk = build({
 assert.equal(invalidRisk.signal, 'HOLD', 'non-positive target must force HOLD');
 
 console.log('Research engine tests passed: candle finality, fresh trade verification, 1d confirmation, directional risk levels and fail-closed HOLD cases.');
+
+const moverResult = rankMarketMovers([
+  { symbol: 'AAAUSDT', lastPrice: '2', priceChangePercent: '18.5', quoteVolume: '500' },
+  { symbol: 'BBBUSDT', lastPrice: '4', priceChangePercent: '-22', quoteVolume: '700' },
+  { symbol: 'CCCUSDT', lastPrice: '3', priceChangePercent: '18.5', quoteVolume: '900' },
+  { symbol: 'DDDUSDT', lastPrice: '5', priceChangePercent: '0', quoteVolume: '1000' },
+  { symbol: 'BADUSDT', lastPrice: '0', priceChangePercent: '90', quoteVolume: '1000' },
+  { symbol: 'NANUSDT', lastPrice: '2', priceChangePercent: 'Infinity', quoteVolume: '1000' },
+  { symbol: 'MISSUSDT', lastPrice: '2', priceChangePercent: '5', quoteVolume: null },
+  { symbol: 'AAAUSDT', lastPrice: '2', priceChangePercent: '99', quoteVolume: '9999' },
+  { symbol: 'USDCUSDT', lastPrice: '1', priceChangePercent: '0.01', quoteVolume: '10000' },
+], new Set(['AAAUSDT', 'BBBUSDT', 'CCCUSDT', 'DDDUSDT', 'BADUSDT', 'NANUSDT', 'MISSUSDT']));
+assert.deepEqual(moverResult.gainers.map(row => row.symbol), ['CCCUSDT', 'AAAUSDT'],
+  'gainers sort by 24h percentage change and break ties by quote volume');
+assert.deepEqual(moverResult.losers.map(row => row.symbol), ['BBBUSDT'],
+  'losers sort from the most negative 24h percentage change');
+assert.equal(moverResult.gainers.some(row => row.change <= 0), false);
+assert.equal(moverResult.losers.some(row => row.change >= 0), false);
+assert.equal(rankMarketMovers([], new Set()).gainers.length, 0);
+assert.equal(rankMarketMovers(null, new Set()).losers.length, 0);
+assert.equal(rankMarketMovers([
+  ...Array.from({ length: 15 }, (_, i) => ({
+    symbol: 'C' + i + 'USDT', lastPrice: '1', priceChangePercent: String(i + 1), quoteVolume: '1',
+  })),
+], new Set(Array.from({ length: 15 }, (_, i) => 'C' + i + 'USDT')).gainers.length, 10,
+  'market mover lists are capped at ten');
