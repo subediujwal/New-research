@@ -9,6 +9,7 @@ Create a local JSON file (do not commit private or provider-restricted datasets)
 ```json
 {
   "exchange": "binance_futures",
+  "tradeTapeSource": "binance_futures_aggTrades",
   "symbol": "BTCUSDT",
   "dataAsOfTime": 1790000000000,
   "raw1h": [],
@@ -20,7 +21,7 @@ Create a local JSON file (do not commit private or provider-restricted datasets)
 }
 ```
 
-- `exchange` must be `binance_futures`; other venues are rejected to prevent cross-market mixing. Every trade event must carry the same exchange and exact symbol.
+- `exchange` must be `binance_futures` and `tradeTapeSource` must be `binance_futures_aggTrades`; other venues or candle-derived trade events are rejected. Every trade event must carry the same exchange and exact symbol. The local CLI refuses synthetic test fixtures.
 - `raw1h`, `raw4h`, and `raw1d` are Binance USD-M Futures kline rows: `[openTime, open, high, low, close, volume, closeTime]`; times are integer Unix milliseconds.
 - Each timeframe must be contiguous, correctly aligned, have valid OHLC ranges, and contain only completed candles. The input must include at least 100 hourly, 50 four-hour and 50 daily bars.
 - `dataAsOfTime` is the integer-millisecond timestamp of the source snapshot. It must be later than every supplied candle close and trade event. Forming/future candles are rejected.
