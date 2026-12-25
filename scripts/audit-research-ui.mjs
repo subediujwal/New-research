@@ -65,4 +65,11 @@ assert.match(readme, /Research data and provenance/, 'Research data limitations 
 assert.match(readme, /Data license and attribution/, 'Data license and attribution must be documented');
 assert.match(readme, /CC BY-NC-SA 4[.]0/, 'README must disclose the data license');
 
+
+assert.match(app, /<MarketMoverList title="Top 10 Gainers"/, 'Market must show a separate Top 10 Gainers list');
+assert.match(app, /<MarketMoverList title="Top 10 Losers"/, 'Market must show a separate Top 10 Losers list');
+assert.match(app, /rankMarketMovers\(tickers,allowed,10\)/, 'Market movers must rank the full eligible Futures ticker response');
+assert.match(app, /Binance USDⓈ-M Futures 24h ticker/, 'Market movers must disclose their venue and source');
+assert.match(engine, /export function rankMarketMovers/, 'Market mover ranking must be deterministic and independently testable');
+
 console.log('Research UI audit passed: global coin search, separate asset profiles, visible insights, provenance, source disclosure and no placeholder panel.');
