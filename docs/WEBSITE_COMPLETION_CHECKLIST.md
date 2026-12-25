@@ -371,3 +371,12 @@ A BUY/SELL label is a conditional research scenario, not a guaranteed prediction
 - This run includes the styled mobile navigation controls and audit checks, CoinLore API/Terms links, automated-access rights warning and updated source-disclosure assertions.
 - Production homepage smoke and Binance API availability probes were skipped for the PR event. Later documentation commits only record this result and the provider terms review.
 - No Top 10,000 refresh, provider data download, API deployment, website deployment or paid resource was performed.
+
+
+## 2026-12-25 — Home feed priority corrected
+
+- User clarified the desired first screen: a trading-research home feed with BUY/SELL/HOLD classifications, not the global 10,000-asset browser.
+- Updated `src/App.tsx` so the default selected workspace is `Research insights`, labelled **Home** in the sidebar. The **Global Market Coin** directory is now a separate secondary navigation destination and is not mounted on the Home feed.
+- Added a responsive live research signal feed to Home. Each loaded USDT perpetual card shows symbol, price, 24h move, BUY/SELL/HOLD, 1h/4h/1d trend, trade verification, relative volume, and a reason for HOLD where available. The feed uses the existing evidence-gated signal engine; missing/stale/conflicting evidence remains HOLD. No order execution was added.
+- Kept the global catalogue paginated/on-demand; no 10,000 detailed profiles or background collector was started.
+- Added CSS and audit assertions to require Home-first navigation and the live signal feed. The current code changes are on `feat/market-movers-and-search` and remain in draft PR #5; they are not in the deployed `website` branch yet. Exact-head CI, production release approval, provider rights, API CORS/deployment and live browser/device checks remain outstanding. Do not claim the live production homepage has changed until a permitted release is completed and verified.
