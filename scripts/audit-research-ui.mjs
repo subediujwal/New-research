@@ -13,6 +13,8 @@ assert.match(app, /value:'Market',label:'Global Market Coin'/, 'The global coin 
 assert.match(app, /tab==='Research insights'\?'Home':tab==='Market'\?'Global Market Coin':tab/, 'The workspace breadcrumb must distinguish Home from Global Market Coin');
 assert.match(app, /<h2>Live research signal feed<\/h2>/, 'The home feed must show live BUY/SELL/HOLD research signals');
 assert.match(app, /className="signal-feed-grid"/, 'The home feed must render a responsive per-market signal list');
+assert.match(app, /className="signal-feed-card"[^>]*role="link"[^>]*tabIndex=\{0\}/, 'Home signal cards must be keyboard-accessible links to full Futures research profiles');
+assert.match(app, /window\.open\("\/#\/coin\/"\+c\.symbol,"_blank","noopener,noreferrer"\)/, 'Selecting a Home signal card must open its full research profile in a separate tab');
 assert.match(app, /c\.signal==='HOLD'&&c\.signalReasons\.length>0/, 'HOLD cards must show why no directional scenario qualified');
 assert.match(app, /BUY · SELL · HOLD/, 'The home feed must explicitly identify its signal classifications');
 assert.match(app, /className=\{'sidebar'\+\(mobileNavOpen\?' open':''\)\}/, 'The mobile navigation drawer must have an explicit open state');
