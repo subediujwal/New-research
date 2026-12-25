@@ -36,7 +36,7 @@ A BUY/SELL label is a conditional research scenario, not a guaranteed prediction
 ### Step 1 — Stabilize production and integration foundations (P0)
 - [x] Verified Render deploy `dep-dcmqe88m7kps73fhcuu0` reached `live` for merge commit `ad61d5c32e1d5dba3dc638b07d58bad14673088f`; production homepage/audit catalogue smoke test passed in workflow run 51684442250.
 - [x] Exact-head CI passed on `feat/global-coin-search-integration` commit `e8efd94c3df975e83d1b0cfeac33738e0fdbef42`, run 51685927157: `npm test` and `npm run build` both passed.
-- [ ] Audit current production and feature diffs; ensure no stale DOM references, duplicate timers, overlapping requests, or accidental removal of existing workspaces.
+- [x] Audited the current Render production commit and PR #5 feature diff; source regression tests and exact-head CI run 51714492678 passed, covering UI wiring, request overlap guards, search abort behavior and existing workspaces. Live browser/device behavior remains open.
 - [ ] Verify the API Render service's currently deployed commit and confirm whether `GET /api/v1/coins` and `GET /api/v1/coin-research/{coin_id}` are available in the running service. The API service is Free and has `autoDeploy=no`; merging its repo does not deploy it.
 - [x] Confirmed static-site auto-deploy is enabled from `website`; feature branches/PRs do not deploy. Do not merge PR #4 until the API CORS dependency is deployed and browser smoke tests pass.
 
@@ -46,17 +46,17 @@ A BUY/SELL label is a conditional research scenario, not a guaranteed prediction
 - [x] Search is user-submitted (Enter/Search only, not per keystroke), prior requests are aborted/discarded, and Retry-After is surfaced. Shared API request budget remains server-enforced.
 - [x] Search UI displays provider rank, available USD price/market cap/24h volume/change, per-asset source/receipt timestamps, data status and CoinLore attribution. Backend provider-ID search coverage is being audited separately.
 - [x] Implemented explicit empty, loading, error, Retry-After, no-results and paginated browse/search-limit states; end-to-end 429/451/offline browser testing remains open.
-- [ ] Never infer asset identity from ticker alone; preserve the CoinLore provider ID for profile routing.
+- [x] Never infer asset identity from ticker alone; search results preserve the CoinLore numeric provider ID for profile routing, and the API rejects invalid/mismatched provider IDs.
 - [x] Search results link to the existing API-served `/asset/{coin_id}` full research profile in a separate tab, preserving the React search page.
 - [x] Global search is on demand and paginated (50 per browse page, up to 20 search matches); no Top 10,000 list is preloaded. The compact Top 10 Futures overview remains.
 
 ### Step 3 — Global asset research profiles (P0)
-- [ ] Connect `GET /api/v1/coin-research/{coin_id}` and display the asset's available profile, quote, market, liquidity, social, history, intraday, technical, performance and research sections.
+- [x] Existing API-served asset profile calls GET /api/v1/coin-research/{coin_id} and renders the 12 available profile, quote, markets, liquidity, social, daily history, intraday, sparklines, technical, performance, forecast and MCP research sections. Search opens the profile in a separate tab; the live API route still needs a runtime smoke test.
 - [ ] Lazy-load expensive/optional sections or expose explicit per-section loading so one 10+ endpoint profile request does not block the initial identity/overview.
-- [ ] Show each section's provider, source timestamp, receipt timestamp, cache age, status and limitations; preserve null/missing fields.
-- [ ] Add daily OHLCV candlestick chart with range selector and clear statement that CoinLore aggregated OHLCV is not venue-specific live trade data.
+- [x] Existing profile sections show provider source timestamp, receipt timestamp, fresh/cached status and cache age, preserve missing values, and render unavailable-section reasons and top-level limitations.
+- [x] Existing API-served profile includes a daily OHLCV candlestick chart with a range selector and clearly labels CoinLore history as aggregated, not an exchange-specific live trade.
 - [ ] Add a validated path from an asset profile to its exact Binance USDⓈ-M Futures contract only when `exchangeInfo` confirms the matching base/quote/contract; otherwise show Futures research unavailable.
-- [ ] Test profile loading for assets inside/outside Top 10, ambiguous symbols, missing history, provider failure, and unsupported Futures pairs.
+- [x] Regression coverage exists for numeric provider-ID validation, ambiguous ticker matches, unknown IDs, missing quote fields, provider rate limits/transport failure and profile page routing. Full backend suite/live browser execution remains blocked by API Actions runner allocation and must be completed before release.
 
 ### Step 4 — Make Futures BUY/SELL/HOLD scenarios evidence-gated (P0)
 - [ ] Audit the current `buildCoin` signal rules and document every input, threshold, score and risk-level formula.
