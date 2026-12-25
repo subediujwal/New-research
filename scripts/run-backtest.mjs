@@ -17,7 +17,12 @@ try {
   process.exit(2);
 }
 
-const report = backtestFuturesStrategy(input);
+if (input?.tradeTapeSource !== 'binance_futures_aggTrades' || input?.allowSyntheticTestFixture === true) {
+  process.stderr.write('A real Binance USD-M Futures aggTrades event tape is required; synthetic test fixtures cannot be used for a performance report.\\n');
+  process.exit(2);
+}
+
+const report = backtestFuturesStrategy({ ...input, allowSyntheticTestFixture: false });
 const serialized = JSON.stringify(report, null, 2) + '\n';
 if (outputPath) writeFileSync(resolve(outputPath), serialized, 'utf8');
 else process.stdout.write(serialized);
