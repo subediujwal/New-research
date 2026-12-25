@@ -9,6 +9,7 @@ A responsive React + TypeScript dashboard for Binance USDⓈ-M perpetual Futures
 - Shows last price, 24-hour change, traded quote volume, current funding rate and a rule-based research signal.
 - Refreshes market data every 60 seconds while the dashboard is open and retains the last successful snapshot if a later refresh fails.
 - Includes a visible Research insights workspace with 1h/4h/1d trend, RSI, relative volume, ATR/price, funding, market breadth and rule-based observations.
+- Includes a separate Hourly Analysis archive for Binance Spot 1-hour candle research. It is not the USDⓈ-M Futures signal engine; its durable GitHub publisher is currently manual-only until the API's exchange-server-time completed-candle verification is deployed and a live archive run passes.
 - Includes a Data sources workspace with endpoint coverage, browser receipt time, data-quality limitations and explicit disclosure of providers not yet connected.
 - Opens each contract in a separate research tab with an hourly Futures candlestick chart, RSI(14), EMA20, EMA50 and illustrative ATR references.
 
