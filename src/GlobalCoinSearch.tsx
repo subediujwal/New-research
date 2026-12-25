@@ -118,7 +118,7 @@ export default function GlobalCoinSearch({futuresSymbolByBase}:{futuresSymbolByB
   </section>
   <section className="panel">
    <h2>Source and data quality</h2>
-   <div className="source-row"><div><b>CoinLore API v2 · global catalogue</b><small>Aggregated provider market data; not an exchange-specific latest trade.</small></div><span className="source-state pending">API CORS PENDING</span></div>
+   <div className="source-row"><div><b>CoinLore API v2 · global catalogue</b><small>Aggregated provider market data; not an exchange-specific latest trade.</small></div><span className="source-state pending">API CORS PENDING · PUBLIC DISPLAY RIGHTS PENDING</span></div>
    <div className="source-meta">
     <div><span>Catalogue received</span><b>{sourceTime(result?.catalogue_received_at)}</b></div>
     <div><span>Search result limit</span><b>{result?.search_limited?'Up to 20 matches':'50 assets per browse page'}</b></div>
@@ -131,7 +131,7 @@ export default function GlobalCoinSearch({futuresSymbolByBase}:{futuresSymbolByB
     <li>Missing provider timestamps or quote fields remain unavailable and are never filled with zero or the current time.</li>
     <li>Open a profile to view available market, liquidity, social, history, technical and research sections. Each section may be partial or unavailable.</li>
    </ul>
-   <p className="fine-print">API usage and attribution: <a href="https://dev.coinlore.com/cryptocurrency-data-api" target="_blank" rel="noopener noreferrer">CoinLore API documentation</a>. CoinLore data is used under its API terms with visible attribution. Futures signals remain a separate Binance USDⓈ-M research process.</p>
+   <p className="fine-print">API documentation: <a href="https://dev.coinlore.com/cryptocurrency-data-api" target="_blank" rel="noopener noreferrer">CoinLore API documentation</a>. Attribution is displayed, but CoinLore's separate Terms of Service restrict copying or redistribution without express written consent. Attribution alone does not confirm public-display rights. This non-commercial project must obtain written permission or replace this provider before public release. Futures signals remain a separate Binance USDⓈ-M research process.</p>
   </section>
  </div>;
 }
