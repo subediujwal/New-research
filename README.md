@@ -29,7 +29,7 @@ A directional scenario requires at least 50 contiguous, aligned, completed candl
 - Funding rate is displayed as context and is not part of the directional rule or evidence score.
 - **Indicator implementation:** EMA uses an initial simple average followed by the standard recursive EMA update. RSI(14) uses the simple average of the latest 14 gains/losses (not Wilder smoothing). ATR(14) uses the simple mean of the latest 14 true ranges (not Wilder smoothing).
 - **Evidence score:** for BUY/SELL only, round and cap at 95: 60 + min(15, |RSI1h−50|/2) + min(10, |RSI4h−50|/3) + min(10, |RSI1d−50|/3). HOLD score is zero. This is a heuristic based only on RSI distance, not a probability, win rate or forecast.
-- **Validation gap:** the current rule has not passed a walk-forward/out-of-sample backtest. No profitability or predictive-quality claim is made. Best-bid/ask spread, order-book depth, open interest, basis and taker-flow are not yet inputs; low liquidity/spread is not fully gated.
+- **Validation gap:** the current rule has not passed a walk-forward/out-of-sample backtest. No profitability or predictive-quality claim is made. Spread is displayed as context but is not a signal input; full order-book depth, open interest, basis and taker-flow are not connected, and low-liquidity/spread gating remains open pending out-of-sample validation.
 
 Signals are research indicators, not investment advice, guaranteed outcomes, or exchange instructions. The dashboard uses public Binance USDⓈ-M perpetual Futures data. It does not read private account positions, balances or orders, and it never places trades. Public API rate limits, regional restrictions, outages and network access may interrupt updates.
 
