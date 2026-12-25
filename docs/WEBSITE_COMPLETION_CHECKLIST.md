@@ -59,16 +59,17 @@ A BUY/SELL label is a conditional research scenario, not a guaranteed prediction
 - [x] Regression coverage exists for numeric provider-ID validation, ambiguous ticker matches, unknown IDs, missing quote fields, provider rate limits/transport failure and profile page routing. Full backend suite/live browser execution remains blocked by API Actions runner allocation and must be completed before release.
 
 ### Step 4 — Make Futures BUY/SELL/HOLD scenarios evidence-gated (P0)
-- [ ] Audit the current `buildCoin` signal rules and document every input, threshold, score and risk-level formula.
-- [ ] Add a completed 1d candle series and higher-timeframe trend confirmation alongside 1h/4h.
-- [ ] Fetch a venue-native latest Futures trade event per selected contract; verify symbol, price, event timestamp, receipt timestamp and freshness against Binance server time.
-- [ ] A stale, missing, malformed, future-dated or mismatched trade must force HOLD/unavailable even if candle indicators align.
-- [ ] Keep all candle finality decisions on Binance server time; no local-clock fallback can authorize BUY/SELL.
-- [ ] Ensure BUY invalidation/stop is below live reference price and SELL invalidation/stop is above it; targets must be directionally valid and positive.
-- [ ] Add liquidity/spread and funding context where available; never mix Spot and Futures or quote currencies.
-- [ ] Add explicit HOLD reasons for insufficient candle history, conflicting timeframe trends, low liquidity, stale trade, restricted source and provider rate limit.
-- [ ] Show source, venue, quote, last completed candle times, latest trade event time, receipt time, age, scenario activation, invalidation and target levels.
-- [ ] Clearly label heuristic evidence score as neither probability nor win rate. Do not display a BUY/SELL result if any mandatory evidence is missing.
+- [x] Audited the current buildFuturesResearch rules and documented exact trend, RSI, relative-volume, trade freshness/alignment, risk-level and heuristic-score formulas in README.md.
+- [x] Added a completed 1d candle series and aligned 1d trend/RSI confirmation alongside 1h/4h.
+- [x] Fetch a venue-native latest Futures trade event per displayed contract; verify exact symbol, positive price, event timestamp, browser receipt timestamp and <=30s freshness against Binance server time.
+- [x] A stale, missing, malformed, future-dated or mismatched trade forces HOLD; material trade-to-last-1h-close displacement also forces HOLD.
+- [x] All 1h/4h/1d candle finality decisions use Binance server time; strict interval-width, close-boundary, ordering, gap and alignment checks reject invalid series. No local-clock fallback authorizes BUY/SELL.
+- [x] BUY stop is below verified trade price and SELL stop above it; target levels are positive and directionally valid. Current illustrative levels use 1.5x/3x 4h ATR.
+- [ ] Funding context is displayed; best-bid/ask spread, order-book depth and low-liquidity gating are not yet connected. Never mix Spot and Futures or quote currencies.
+- [ ] HOLD reasons cover insufficient candle history, conflicting trends, low relative volume, stale/missing/future trade, price gap, unavailable indicators and provider errors; add explicit spread/liquidity reasons once those inputs exist.
+- [x] Show source/venue, quote currency, last completed 1h/4h/1d candle times, latest trade event and browser receipt time, trade age, stop and target references. Live exchange reachability still needs browser verification.
+- [x] Evidence score is visibly disclosed as a heuristic, not probability or win rate. Directional signals fail closed when mandatory evidence is missing.
+- [ ] Historical out-of-sample performance is not validated; see Step 5.
 
 ### Step 5 — Historical backtesting and performance validation (P0)
 - [ ] Build a deterministic historical evaluator using timestamp-aligned completed Futures candles and historical trade/mark-price data where licensing permits.
@@ -218,3 +219,11 @@ A BUY/SELL label is a conditional research scenario, not a guaranteed prediction
 - UI only labels the last completed candle close and completed candle count when those exact metadata fields exist; it no longer substitutes a candle open time or total candle count.
 - Hourly archive remains manual-only and the cron is paused until API PR #90 passes full tests and is deployed with exchange-server-time verified completed candles.
 - No production browser smoke, provider probe, iPhone verification or Render deployment was performed.
+
+
+## 2026-12-25 — Signal methodology documentation audit
+
+- README was stale: it described only 1h/4h rules and did not mention the 1d trend, 30-second latest-trade gate, price-alignment threshold, 4h ATR risk levels or the actual RSI-based heuristic score. It now documents the current implementation, including the simple-average RSI/ATR smoothing (not Wilder), and explicitly states that no walk-forward/out-of-sample backtest has been completed.
+- Added source-audit assertions to keep the README methodology synchronized with the signal engine.
+- Current unimplemented Step 4 inputs: best-bid/ask spread, order-book depth and explicit low-liquidity gating. Funding rate is context only and is not part of the signal.
+- Do not treat current BUY/SELL conditions as validated predictions or profitable signals; Step 5 backtesting remains a P0 blocker.
