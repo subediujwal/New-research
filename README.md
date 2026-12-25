@@ -5,23 +5,31 @@ A responsive React + TypeScript dashboard for Binance USDⓈ-M perpetual Futures
 ## Live dashboard
 - Discovers eligible, trading USDT perpetual contracts from Binance Futures exchange metadata.
 - Ranks all eligible contracts dynamically by live 24-hour Futures quote volume and displays the top ten.
+- Shows separate Top 10 Gainers and Top 10 Losers, ranked by the full eligible universe's 24-hour Futures percentage change.
 - Shows last price, 24-hour change, traded quote volume, current funding rate and a rule-based research signal.
 - Refreshes market data every 60 seconds while the dashboard is open and retains the last successful snapshot if a later refresh fails.
-- Includes a visible Research insights workspace with 1h/4h trend, RSI, relative volume, ATR/price, funding, market breadth and rule-based observations.
+- Includes a visible Research insights workspace with 1h/4h/1d trend, RSI, relative volume, ATR/price, funding, market breadth and rule-based observations.
 - Includes a Data sources workspace with endpoint coverage, browser receipt time, data-quality limitations and explicit disclosure of providers not yet connected.
 - Opens each contract in a separate research tab with an hourly Futures candlestick chart, RSI(14), EMA20, EMA50 and illustrative ATR references.
 
 ## Research data and provenance
-The active frontend currently uses Binance USDⓈ-M Futures public REST data only: exchange metadata, 24-hour tickers, premium-index/funding observations, and 1-hour/4-hour OHLCV candles. Research indicators are calculated locally from the returned candle sets. The displayed receipt time is when the browser received a successful snapshot, not an exchange event timestamp. Historical candles, ticker snapshots and funding observations are not labelled as latest-trade verified.
+The Market uses Binance USDⓈ-M Futures public REST data: exchange metadata, 24-hour tickers, premium-index/funding observations, exchange server time, 1-hour/4-hour/1-day OHLCV candles and a latest same-symbol Futures trade per displayed contract. A separate best-bid/ask spread, order-book depth, open-interest, basis and taker-flow feed is not connected yet. The browser records its receipt time separately from Binance event time. Historical candles, ticker snapshots and funding observations are not themselves labelled as live-trade verified. The latest trade is verified separately against Binance server time before it can authorize a directional scenario.
 
 CoinGecko, DefiLlama, Coin Metrics, Glassnode and CryptoQuant are not connected to this website yet. Their data must not be represented as active until licensing, free-tier limits, attribution, timestamps and failure behavior are implemented and tested. No external provider data is fabricated or silently substituted.
 
 ## Signal methodology
-- **BUY:** latest 1-hour close above EMA20, EMA20 above EMA50, 4-hour trend also bullish (close above EMA20 above EMA50), 1-hour RSI(14) between 50 and 70, 4-hour RSI above 50, and latest hourly volume at least equal to the average of the prior 19 hourly candles.
-- **SELL:** inverse 1-hour and 4-hour EMA trends, 1-hour RSI(14) between 30 and 50, 4-hour RSI below 50, and the same volume confirmation.
-- **HOLD:** all other conditions.
-- Funding rate is displayed as market context but is not part of the signal score. Research profiles also show illustrative stop and target references at 1.5× and 3× hourly ATR; these are not account-specific trade sizes.
-- The score is a heuristic strength score, not a probability or forecast.
+A directional scenario requires at least 50 contiguous, aligned, completed candles on each of 1h, 4h and 1d. Binance server time determines candle finality. A gap, duplicate, malformed row, wrong interval boundary or insufficient series is rejected rather than silently shortened.
+
+- **Trend:** on each timeframe, BULLISH means the latest close is above EMA20 and EMA20 is above EMA50; BEARISH is the inverse; otherwise the trend is MIXED.
+- **BUY:** 1h, 4h and 1d trends must all be BULLISH; 1h RSI(14) must be 50–70 inclusive; 4h and 1d RSI(14) must both exceed 50; and the latest 1h volume must be at least the average volume of the preceding 19 completed 1h candles.
+- **SELL:** all three trends must be BEARISH; 1h RSI(14) must be 30–50 inclusive; 4h and 1d RSI(14) must both be below 50; and the same relative-volume confirmation is required.
+- **Latest-trade gate:** the most recent trade must match the exact Futures symbol, have a positive finite price and an event time no more than 30 seconds old by Binance server time. Future-dated, stale, missing or mismatched trades force HOLD. The trade price must also be within max(3 × 1h ATR, 1% of the last completed 1h close); otherwise HOLD.
+- **Risk references:** BUY stop/target are trade price −/+ 1.5×/3× 4h ATR; SELL stop/target are trade price +/− 1.5×/3× 4h ATR. Non-positive or directionally invalid levels force HOLD. These are illustrative research levels, not account-specific sizing.
+- **HOLD:** insufficient 1h/4h/1d history, mixed/conflicting trends, low relative volume, missing/stale/future/mismatched trade, material trade-to-candle price gap, unavailable indicators, provider restriction/error or invalid risk levels.
+- Funding rate is displayed as context and is not part of the directional rule or evidence score.
+- **Indicator implementation:** EMA uses an initial simple average followed by the standard recursive EMA update. RSI(14) uses the simple average of the latest 14 gains/losses (not Wilder smoothing). ATR(14) uses the simple mean of the latest 14 true ranges (not Wilder smoothing).
+- **Evidence score:** for BUY/SELL only, round and cap at 95: 60 + min(15, |RSI1h−50|/2) + min(10, |RSI4h−50|/3) + min(10, |RSI1d−50|/3). HOLD score is zero. This is a heuristic based only on RSI distance, not a probability, win rate or forecast.
+- **Validation gap:** the current rule has not passed a walk-forward/out-of-sample backtest. No profitability or predictive-quality claim is made. Best-bid/ask spread, order-book depth, open interest, basis and taker-flow are not yet inputs; low liquidity/spread is not fully gated.
 
 Signals are research indicators, not investment advice, guaranteed outcomes, or exchange instructions. The dashboard uses public Binance USDⓈ-M perpetual Futures data. It does not read private account positions, balances or orders, and it never places trades. Public API rate limits, regional restrictions, outages and network access may interrupt updates.
 
@@ -48,7 +56,7 @@ Audit reports distinguish repository/build verification from live market-data ve
 
 ## Candle finality and refresh safety
 
-The dashboard reads Binance server time from `/fapi/v1/time` and excludes still-forming 1-hour and 4-hour candles from indicator and signal calculations. The profile displays the close time of the last completed candles. If there is not enough completed candle history, that market is omitted rather than assigned a speculative signal. Automatic and manual refreshes share an in-flight guard so a slow request cannot overlap the next scheduled refresh.
+The dashboard reads Binance server time from `/fapi/v1/time` and excludes still-forming 1-hour, 4-hour and 1-day candles from indicator and signal calculations. Each series must be contiguous, interval-aligned and have Binance's expected inclusive close time. The profile displays the close time of the last completed candles and the latest Futures trade's event/receipt/freshness status. If there is not enough valid 1h/4h candle history, the market is omitted; missing 1d/trade evidence forces HOLD. Automatic and manual refreshes share an in-flight guard so a slow request cannot overlap the next scheduled refresh.
 
 
 ## Individual contract profiles
