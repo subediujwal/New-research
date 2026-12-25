@@ -28,7 +28,7 @@ A BUY/SELL label is a conditional research scenario, not a guaranteed prediction
 - [x] Last-good snapshot retention, separate attempt/success timestamps and an in-flight refresh guard are implemented.
 - [x] PR #3 added Binance attribution and CC BY-NC-SA 4.0 notice; it was merged as `ad61d5c32e1d5dba3dc638b07d58bad14673088f`. Render deploy triggered; verify its final state before treating it as live.
 - [x] Global Coin Search is implemented in the React feature branch and embedded in the Market workspace by website PR #5; it is not yet deployed. API CORS/deployment and live browser verification remain release blockers.
-- [ ] Existing Futures BUY/SELL scenarios do not yet require a fresh event-time-verified latest Futures trade, a completed 1d confirmation, or historical out-of-sample validation.
+- [x] Feature branch implements a fresh event-time-checked Futures trade and completed 1d confirmation alongside 1h/4h evidence. Exact-head automated tests pass; live venue verification remains open. Historical out-of-sample validation remains unimplemented.
 - [ ] No independent backtest/performance report certifies the current rule's predictive quality.
 
 ## Sequential implementation plan
@@ -153,3 +153,15 @@ A BUY/SELL label is a conditional research scenario, not a guaranteed prediction
 - Existing Global Coin Search is now rendered inside Market above the mover panels; it is no longer a separate top-level navigation item.
 - Automated tests cover ordering, ties, duplicates, empty responses, list cap, zero/invalid price, missing volume, non-finite change and eligible-symbol filtering.
 - Still open: API CORS code is not yet deployed to the Free Render API service; no live browser-origin search verification, iPhone layout verification or production deployment has occurred. PR #5 remains draft. Do not merge/deploy until API CORS and licensing/access gates are satisfied.
+
+
+## 2026-12-25 — Market movers, integrated search and technical-analysis candle integrity
+
+- PR #5: https://github.com/subediujwal/New-research/pull/5; branch `feat/market-movers-and-search`; exact tested head `eb8abe79276208466e4c03dfcb015a57f39f2d80`.
+- CI run `51711981758` passed npm install, npm test and npm run build. The first mover build run exposed a TypeScript Set inference issue; it was fixed before the passing run.
+- Top 10 Gainers/Losers are calculated from the full eligible Binance USDⓈ-M USDT perpetual ticker response using 24h percentage change. Invalid/missing/non-finite price/change/volume, zero prices, duplicates and non-eligible symbols are rejected; ties use quote volume then symbol; lists cap at ten. Source and receipt time are disclosed. Binance exchange metadata does not supply canonical coin names, so names are not invented.
+- Existing Global Coin Search is embedded inside Market; it is no longer a separate navigation workspace. API CORS and deployment remain prerequisites for live browser search.
+- Technical-analysis candle parser now requires interval milliseconds and rejects misaligned open times, incorrect Binance close boundaries, gaps, duplicates, out-of-order data and malformed rows. 1h/4h/1d paths pass their exact interval widths. Regression tests cover gap, alignment and close-time failures.
+- The existing feature branch also includes completed 1d confirmation and a fresh same-symbol Futures trade check; these still require live exchange/browser verification.
+- No production smoke test ran for the PR event. PR #5 remains draft and no production deployment occurred.
+- API PR #90 separately hardens the public Technical Analysis and Hourly Analysis routes; its private-repository Actions run failed before runner allocation. See API repo PR #90 and `docs/research/TECHNICAL_ANALYSIS_HOURLY_AUDIT_2026-12-25.md`.
