@@ -3,6 +3,7 @@ import {isValidFuturesSymbol,buildFuturesResearch,rankMarketMovers} from './rese
 import {RefreshCw,ExternalLink,Activity,AlertTriangle} from 'lucide-react';
 import GlobalCoinSearch from './GlobalCoinSearch';
 const api='https://fapi.binance.com/fapi/v1';
+const researchApiBase=(import.meta.env.VITE_API_BASE_URL||'https://crypto-live-data-network-api.onrender.com').replace(/\/+$/,'');
 const stable=new Set(['USDC','USDT','BUSD','FDUSD','TUSD','DAI','USDE','USTC','USDS','EUR','EURI']);
 type Bar={time:number;closeTime:number;open:number;high:number;low:number;close:number;volume:number};
 type Coin={symbol:string;base:string;price:number;change:number;volume:number;signal:string;score:number;rsi:number;rsi4h:number;rsi1d:number|null;ema20:number;ema50:number;funding:number;atr:number;stop:number;target:number;trend4h:string;trend1h:string;trend1d:string;relativeVolume:number;latest4hCloseTime:number;latest1dCloseTime:number|null;bars:Bar[];bars4h:Bar[];bars1d:Bar[];tradeVerified:boolean;tradePriceAligned:boolean;tradeAgeMs:number|null;tradeTime:number|null;tradeReceivedAt:number|null;tradeError:string|null;bidPrice:number|null;askPrice:number|null;bidQty:number|null;askQty:number|null;spreadBps:number|null;bidNotionalUsd:number|null;askNotionalUsd:number|null;bookTime:number|null;bookReceivedAt:number|null;bookAgeMs:number|null;bookFresh:boolean;bookError:string|null;signalReasons:string[]};
@@ -10,9 +11,9 @@ type AuditReport={id:string;title:string;date:string;summary:string;url:string};
 type Mover={symbol:string;base:string;price:number;change:number;quoteVolume:number};
 const fmt=(n:number)=>n>=1000?n.toLocaleString('en-US',{maximumFractionDigits:2}):n>=1?n.toFixed(3):n.toFixed(6);
 const cash=(n:number)=>n>=1e9?'USD '+(n/1e9).toFixed(2)+'B':n>=1e6?'USD '+(n/1e6).toFixed(1)+'M':n>=1e3?'USD '+(n/1e3).toFixed(1)+'K':'USD '+n.toFixed(2);
-async function fetchJsonResult(url:string):Promise<{response:Response|null;data:any;error:string}>{
+async function fetchJsonResult(url:string,timeoutMs=12_000):Promise<{response:Response|null;data:any;error:string}>{
  const controller=new AbortController();
- const timeout=window.setTimeout(()=>controller.abort(),12_000);
+ const timeout=window.setTimeout(()=>controller.abort(),timeoutMs);
  try{const response=await fetch(url,{signal:controller.signal});const data=response.ok?await response.json():null;return {response,data,error:''};}
  catch(error){return {response:null,data:null,error:error instanceof Error?(error.name==='AbortError'?'Request timed out after 12 seconds.':error.message):'Network request failed'};}
  finally{window.clearTimeout(timeout);}
@@ -153,10 +154,13 @@ function archiveNumber(value:any,digits=2){
 }
 function HourlyAnalysis(){
  const [report,setReport]=useState<any|null>(null);
+ const [reportSource,setReportSource]=useState<'archive'|'live'>('archive');
  const [history,setHistory]=useState<any[]>([]);
  const [status,setStatus]=useState<any|null>(null);
  const [loading,setLoading]=useState(true);
+ const [liveLoading,setLiveLoading]=useState(false);
  const [error,setError]=useState('');
+ const [liveError,setLiveError]=useState('');
  const [reload,setReload]=useState(0);
  useEffect(()=>{
   let active=true;
@@ -169,7 +173,7 @@ function HourlyAnalysis(){
   ]).then(([latest,historyResult,statusResult])=>{
    if(!active)return;
    const validLatest=latest.response?.ok&&latest.data?.report_type==='hourly_market_research';
-   setReport(validLatest?latest.data:null);
+   if(validLatest){setReport(latest.data);setReportSource('archive');}
    setHistory(historyResult.response?.ok&&Array.isArray(historyResult.data?.reports)?historyResult.data.reports:[]);
    setStatus(statusResult.response?.ok?statusResult.data:null);
    if(!validLatest&&latest.response&&latest.response.status!==404)setError('The hourly archive could not be loaded (HTTP '+latest.response.status+').');
@@ -179,24 +183,36 @@ function HourlyAnalysis(){
   }).finally(()=>{if(active)setLoading(false);});
   return ()=>{active=false;};
  },[reload]);
+ const generateLiveSnapshot=async()=>{
+  if(liveLoading)return;
+  setLiveLoading(true);setLiveError('');
+  try{
+   const result=await fetchJsonResult(researchApiBase+'/api/v1/research/hourly/latest',90_000);
+   if(!result.response)setLiveError(responseMessage('Live hourly research',result));
+   else if(!result.response.ok)setLiveError(responseMessage('Live hourly research',result));
+   else if(!result.data||result.data.report_type!=='hourly_market_research')setLiveError('Live hourly research returned an unsupported report.');
+   else{setReport(result.data);setReportSource('live');setLiveError('');}
+  }finally{setLiveLoading(false);}
+ };
  const generatedMs=report?.generated_at?Date.parse(report.generated_at):NaN;
  const ageMs=Number.isFinite(generatedMs)?Math.max(0,Date.now()-generatedMs):null;
  const ttlSeconds=Number(report?.cache_ttl_seconds)>0?Number(report.cache_ttl_seconds):3600;
  const stale=ageMs===null||ageMs>ttlSeconds*1000;
  const rows=Array.isArray(report?.reports)?report.reports:[];
- const lastAttemptFailed=status?.status==='unavailable';
+ const lastAttemptFailed=reportSource==='archive'&&status?.status==='unavailable';
  return <section className="hourly-archive">
   <div className="panel hourly-archive-head">
-   <div><div className="eyebrow">HOURLY RESEARCH · ARCHIVED SNAPSHOTS</div><h2>Hourly market analysis</h2><p className="fine-print">One-hour Spot candle research · Binance-only public archive · non-commercial research, not a trade instruction.</p></div>
-   <button className="outline" onClick={()=>setReload(value=>value+1)} disabled={loading}><RefreshCw size={13}/> {loading?'Loading…':'Reload archive'}</button>
+   <div><div className="eyebrow">HOURLY RESEARCH · ARCHIVE + ON-DEMAND</div><h2>Hourly market analysis</h2><p className="fine-print">One-hour Spot candle research · actual venue disclosed per market · cached on-demand report and durable archive · not a trade instruction.</p></div>
+   <div className="hourly-actions"><button className="outline" onClick={()=>setReload(value=>value+1)} disabled={loading}><RefreshCw size={13}/> {loading?'Loading…':'Reload archive'}</button><button className="outline" onClick={generateLiveSnapshot} disabled={liveLoading}>{liveLoading?'Generating live snapshot…':'Generate live snapshot'}</button></div>
   </div>
   {lastAttemptFailed&&<div className="warning-banner"><AlertTriangle size={15}/><span>Latest archive attempt failed: {status.last_error||'No eligible Binance Spot report was available.'} {status.last_success_generated_at?'The previous successful report is retained.':''}</span></div>}
   {error&&<div className="warning-banner"><AlertTriangle size={15}/><span>{error}</span></div>}
+  {liveError&&<div className="warning-banner"><AlertTriangle size={15}/><span>{liveError} The last available archive/report is retained.</span></div>}
   {report&&<><div className="stat-grid hourly-archive-stats">
    <Stat label="Snapshot status" value={String(report.status||'unknown').toUpperCase()} detail={stale?'Snapshot is older than its cache lifetime':'Within configured cache lifetime'}/>
    <Stat label="Generated at" value={archiveTime(report.generated_at)} detail="Source report timestamp"/>
    <Stat label="Archive published" value={archiveTime(report.archive?.published_at)} detail="GitHub archive commit time"/>
-   <Stat label="Market coverage" value={rows.length+'/'+(Array.isArray(report.coverage)?report.coverage.length:rows.length)} detail="Binance Spot rows only"/>
+   <Stat label="Market coverage" value={rows.length+'/'+(Array.isArray(report.coverage)?report.coverage.length:rows.length)} detail={reportSource==='archive'?'Binance Spot rows only':'On-demand · actual venue per market'}/>
   </div>
   <section className="panel"><div className="panel-head"><div><h3>Latest completed 1h research</h3><p>{report.source||'Binance Spot public market data'}</p></div><span className="tag">{stale?'STALE SNAPSHOT':'LATEST ARCHIVE'}</span></div>
    {rows.length?<div className="hourly-market-grid">{rows.map((item:any)=>{
@@ -212,7 +228,7 @@ function HourlyAnalysis(){
      <p className="fine-print">Latest trade check: {quality.recent_trade_live_verified===true?'verified':'not verified'} · Historical OHLCV is not live-trade verification.</p>
     </article>;
    })}</div>:<p className="market-mover-empty">No eligible Binance Spot markets are included in this archived snapshot.</p>}
-   <p className="fine-print">Attribution: {report.archive?.attribution||'Binance Spot public market data'}. Non-Binance fallback rows are excluded from this public archive. Report generated {ageMs===null?'at an unknown time':Math.floor(ageMs/60000)+' minutes ago'}.</p>
+   <p className="fine-print">Attribution: {report.archive?.attribution||'Binance Spot public market data'}. {reportSource==='archive'?'Non-Binance fallback rows are excluded from this public archive.':'The on-demand response preserves the actual candle venue per market; venues are not blended.'} Report generated {ageMs===null?'at an unknown time':Math.floor(ageMs/60000)+' minutes ago'}.</p>
   </section></>}
   {!report&&!loading&&<section className="panel"><h3>No hourly archive yet</h3><p className="fine-print">The archive schedule is paused until the API supplies exchange-server-time-verified completed candles. The archive is currently manual-only until that verification gate passes. A failed API request does not replace the last-good report.</p></section>}
   <section className="panel"><div className="panel-head"><div><h3>Recent archived history</h3><p>Last 24 distinct archived snapshots · durable Git history</p></div><span className="tag">{history.length} RECORDS</span></div>
