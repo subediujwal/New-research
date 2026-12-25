@@ -127,3 +127,12 @@ PR #5: https://github.com/subediujwal/New-research/pull/5, branch `feat/market-m
 - Hourly Analysis view now clearly states the archive is manual-only and hourly schedule is paused until the API provides exchange-server-time-verified completed candles.
 - PR #6 archive publisher is merged to default branch main; the publisher itself rejects local-receipt-time or incomplete candle windows. It does not overwrite last-good data on failure.
 - No API production deployment, live browser/API request, iPhone smoke or website deployment was performed.
+
+
+## 2026-12-25 — Existing asset-profile audit (no duplicate implementation)
+
+- Audited the existing API-served asset profile before adding anything new. The React Global Coin Search already opens /asset/{numeric_provider_id} in a separate tab; the backend profile calls GET /api/v1/coin-research/{coin_id}.
+- The existing profile renders 12 sections (quote, project profile, markets, liquidity, social, daily history, intraday, sparklines, technicals, performance, forecast and MCP research), per-section provider/source timestamp/receipt/cache status, unavailable states/limitations, and a daily OHLCV candlestick chart with range selector.
+- Regression tests already cover profile page routing, numeric provider ID validation, unknown IDs, ambiguous ticker matches, missing quote data, provider rate limits and transport failure. Do not build a second React profile or duplicate API endpoints.
+- Remaining profile gaps: no per-section lazy loading; no validated Futures-contract link from the profile page itself (search results do have an exchangeInfo-validated Futures link); live API route/browser smoke remains unverified.
+- Current Render API commit b59541ace443f72e92504773c18f96427c7bc421 includes the deployed profile route, but the exact runtime endpoint was not successfully reached from the web inspector. Full backend test suite remains unverified due private API Actions runner allocation.
