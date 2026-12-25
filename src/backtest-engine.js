@@ -66,6 +66,7 @@ function summarizeTrades(trades, evaluationBars, buySignals, sellSignals, suppre
       startIndex: options.evaluationStartIndex,
       startTime: first?.time ?? null,
       endTime: last?.closeTime ?? null,
+      sourceAsOfTime: options.dataAsOfTime,
       bars: evaluationBars,
       timeframe: '1h',
     },
@@ -186,6 +187,7 @@ export function backtestFuturesStrategy({
     slippageBpsPerSide,
     riskFraction,
     minimumTradesForInterpretation,
+    dataAsOfTime,
   };
   const evaluationBars = bars1h.length - options.evaluationStartIndex;
   const feeRate = feeBpsPerSide / 10_000;
