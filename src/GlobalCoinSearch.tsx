@@ -124,15 +124,16 @@ export default function GlobalCoinSearch({futuresSymbolByBase}:{futuresSymbolByB
     <div><span>Catalogue received</span><b>{sourceTime(result?.catalogue_received_at)}</b></div>
     <div><span>Search result limit</span><b>{result?.search_limited?'Up to 20 matches':'50 assets per browse page'}</b></div>
     <div><span>Price verification</span><b>Aggregated · not live-verified</b></div>
-    <div><span>Data source</span><b><a href="https://www.coingecko.com/" target="_blank" rel="noopener noreferrer">CoinGecko</a></b></div>
+    <div><span>Data source</span><b><a href="https://www.coingecko.com/en/api" target="_blank" rel="noopener noreferrer">Data provided by CoinGecko</a></b></div>
    </div>
    <ul className="source-limitations">
     <li>CoinGecko catalogue coverage is provider-defined; an asset listing does not prove an active tradable market.</li>
+     <li>Standard CoinGecko API terms do not grant redistribution or syndication of API access; third-party AI feed access requires separate written rights. This project has not cleared that use.</li>
     <li>Prices, market caps and volume are aggregated observations, not Binance or other exchange latest trades.</li>
     <li>Missing provider timestamps or quote fields remain unavailable and are never filled with zero or the current time.</li>
     <li>Open a profile to view the CoinGecko project profile, aggregated quote, daily OHLC and provider links. Community, developer, liquidity and exchange-ticker sections are not requested by this adapter.</li>
    </ul>
-   <p className="fine-print">API documentation: <a href="https://docs.coingecko.com/reference/introduction" target="_blank" rel="noopener noreferrer">CoinGecko API documentation</a> · <a href="https://www.coingecko.com/en/api_terms" target="_blank" rel="noopener noreferrer">CoinGecko API Terms</a>. Attribution is displayed, but CoinGecko attribution is required for public display. Catalogue and market values are aggregated observations, not exchange-specific trades; free public API rate limits apply, and a free Demo API key can be configured for higher quota. Futures signals remain a separate Binance USDⓈ-M research process.</p>
+   <p className="fine-print">API documentation: <a href="https://docs.coingecko.com/reference/introduction" target="_blank" rel="noopener noreferrer">CoinGecko API documentation</a> · <a href="https://www.coingecko.com/en/api_terms" target="_blank" rel="noopener noreferrer">CoinGecko API Terms</a>. Prominent attribution is required for public display. Standard API terms do not grant redistribution or syndication of API access; a public machine-readable feed for third-party AI retrieval requires separate written rights. Catalogue and market values are aggregated observations, not exchange-specific trades; free public API rate limits apply. Futures signals remain a separate Binance USDⓈ-M research process.</p>
   </section>
  </div>;
 }
