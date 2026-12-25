@@ -11,6 +11,15 @@ assert.match(app, /tab==='Market'\?<>/, 'Market must be the main market workspac
 assert.match(app, /value:'Market',label:'Global Market Coin'/, 'The primary Market navigation option must be presented as Global Market Coin');
 assert.match(app, /tab==='Market'\?'Global Market Coin':tab/, 'The workspace breadcrumb must use the Global Market Coin label');
 assert.match(app, /<h1>Global Market Coin\.<\/h1>/, 'The main workspace heading must use the Global Market Coin name');
+assert.match(app, /className=\{'sidebar'\+\(mobileNavOpen\?' open':''\)\}/, 'The mobile navigation drawer must have an explicit open state');
+assert.match(app, /className="menu-btn"[^>]*aria-controls="primary-navigation"[^>]*aria-expanded=\{mobileNavOpen\}/, 'The mobile menu trigger must expose accessible expanded state and its navigation target');
+assert.match(app, /className="close-nav"[^>]*aria-label="Close navigation"/, 'The mobile drawer must expose a labelled close control');
+assert.match(app, /className="nav-backdrop"/, 'The mobile navigation drawer must provide a dismissible backdrop');
+assert.match(app, /event.key==='Escape'/, 'Escape must close the mobile navigation drawer');
+const style = readFileSync(new URL('../src/style.css', import.meta.url), 'utf8');
+assert.match(style, /\.sidebar\{transform:translateX\(-100%\);visibility:hidden/, 'A closed mobile drawer must be hidden from focus and hit testing');
+assert.match(style, /\.sidebar\.open\{transform:translateX\(0\);visibility:visible\}/, 'The mobile drawer must become visible when opened');
+
 assert.match(app, /<GlobalCoinSearch futuresSymbolByBase=\{futuresSymbolByBase\}\/>/, 'Global coin search must render with exact Futures contract mapping');
 assert.ok(app.indexOf('<GlobalCoinSearch') < app.indexOf('<MarketMoverList'), 'Global coin search must be placed inside Market before market mover lists');
 assert.match(globalSearch, /\/api\/v1\/coins/, 'Global search must call the global asset catalogue API');
