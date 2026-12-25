@@ -96,6 +96,14 @@ The live dashboard uses public Binance USDⓈ-M Futures market data and displays
 CoinLore is a separate provider and is not covered by Binance's license. Its API documentation describes attribution-based access, but its separate Terms of Service restrict copying/redistribution without express written consent. The project has not established public-display permission; CoinLore-backed search/profile data must not be publicly released until written permission is obtained or the provider is replaced. Non-commercial intent and visible attribution alone do not clear this restriction.
 
 
+## Historical strategy validation
+
+- [Offline Futures backtest data contract and assumptions](docs/BACKTESTING.md)
+- `src/backtest-engine.js` replays the existing evidence-gated signal rules on completed historical 1h/4h/1d candles and a symbol-matched historical trade-event tape.
+- `node scripts/run-backtest.mjs <input.json> [output.json]` runs a local-only report. No data is downloaded or uploaded by this command.
+- Entries are simulated at the next hourly open; ambiguous same-bar stop/target hits are stop-first; fees, slippage, risk sizing, holding period, holdout split, win/loss, expectancy, drawdown, profit factor and uncertainty are recorded.
+- Synthetic fixtures test mechanics only. No empirical dataset is bundled, and no real performance or profitability result is available until a licensed, representative historical candle + trade-event dataset is supplied and audited.
+
 ## Website completion tracker
 
 - [Website Completion Master Checklist](docs/WEBSITE_COMPLETION_CHECKLIST.md) — the authoritative step-by-step plan for global coin search, asset profiles, research signals, historical validation, mobile reliability and production release.
