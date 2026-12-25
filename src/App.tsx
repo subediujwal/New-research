@@ -205,7 +205,7 @@ function HourlyAnalysis(){
    })}</div>:<p className="market-mover-empty">No eligible Binance Spot markets are included in this archived snapshot.</p>}
    <p className="fine-print">Attribution: {report.archive?.attribution||'Binance Spot public market data'}. Non-Binance fallback rows are excluded from this public archive. Report generated {ageMs===null?'at an unknown time':Math.floor(ageMs/60000)+' minutes ago'}.</p>
   </section></>}
-  {!report&&!loading&&<section className="panel"><h3>No hourly archive yet</h3><p className="fine-print">The first successful scheduled archive will appear here. A failed API request does not replace the last-good report.</p></section>}
+  {!report&&!loading&&<section className="panel"><h3>No hourly archive yet</h3><p className="fine-print">The archive schedule is paused until the API supplies exchange-server-time-verified completed candles. The archive is currently manual-only until that verification gate passes. A failed API request does not replace the last-good report.</p></section>}
   <section className="panel"><div className="panel-head"><div><h3>Recent archived history</h3><p>Last 24 distinct archived snapshots · durable Git history</p></div><span className="tag">{history.length} RECORDS</span></div>
    {history.length?<div className="hourly-history-list">{history.slice(-8).reverse().map((entry:any,index:number)=><div className="hourly-history-row" key={String(entry.generated_at||index)}><span>{archiveTime(entry.generated_at)}</span><b>{String(entry.status||'unknown').toUpperCase()}</b><span>{entry.symbols_completed??0} markets · {entry.symbols_failed??0} unavailable/excluded</span></div>)}</div>:<p className="market-mover-empty">No archived history records yet.</p>}
   </section>
