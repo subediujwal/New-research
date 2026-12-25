@@ -67,20 +67,39 @@ def prepare_public_report(report: dict, attempted_at: str) -> dict | None:
     for item in report.get("reports", []):
         request = item.get("request") if isinstance(item, dict) else None
         window = item.get("candle_window") if isinstance(item, dict) else None
-        if (
+        analysis = item.get("technical_analysis") if isinstance(item, dict) else None
+        if not isinstance(analysis, dict):
+            analysis = {}
+        eligible = (
             isinstance(request, dict)
             and isinstance(window, dict)
             and request.get("exchange") == "binance"
             and window.get("exchange") == "binance"
             and request.get("symbol") == window.get("symbol")
-        ):
+            and window.get("completion_time_reference") == "exchange_server_time"
+            and window.get("completed_candles_only") is True
+            and isinstance(window.get("completed_candle_count"), int)
+            and window.get("completed_candle_count", 0) >= 34
+            and bool(window.get("last_completed_candle_close_time"))
+            and bool(analysis)
+        )
+        if eligible:
             accepted.append(item)
         else:
             symbol = request.get("symbol") if isinstance(request, dict) else "unknown"
+            venue_matches = (
+                isinstance(request, dict) and isinstance(window, dict)
+                and request.get("exchange") == "binance"
+                and window.get("exchange") == "binance"
+                and request.get("symbol") == window.get("symbol")
+            )
             excluded.append({
                 "symbol": symbol,
-                "error": "Excluded from the public archive because the candle venue is not verified as Binance Spot.",
-                "data_status": "excluded_non_binance_source",
+                "error": (
+                    "Excluded because the candle window lacks exchange-server-time verification, "
+                    "completed-candle evidence, sufficient history or matching Binance Spot identity."
+                ),
+                "data_status": "excluded_unverified_candle_window" if venue_matches else "excluded_non_binance_source",
             })
 
     if not accepted:
