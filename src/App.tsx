@@ -199,7 +199,7 @@ function HourlyAnalysis(){
      <div className="hourly-market-card-head"><b>{symbol}</b><span className={'signal-pill '+String(tech.trend||'hold').toLowerCase()}>{String(tech.trend||'Unavailable').toUpperCase()}</span></div>
      <div className="hourly-metrics"><span>RSI (14)<b>{archiveNumber(tech.rsi_14,1)}</b></span><span>EMA 20<b>{archiveNumber(tech.ema_20,6)}</b></span><span>ATR (14)<b>{archiveNumber(tech.atr_14,6)}</b></span></div>
      <p className="fine-print">Venue: {candle.exchange||item?.request?.exchange||'Unknown'} · Source: {candle.source||'Unavailable'}</p>
-     <p className="fine-print">Last completed candle close: {archiveTime(candle.last_completed_candle_close_time||candle.last_candle_open)} · {candle.completed_candle_count??candle.candle_count??'—'} candles</p>
+     <p className="fine-print">Last completed candle close: {archiveTime(candle.last_completed_candle_close_time)} · {candle.completed_candle_count??'—'} candles</p>
      <p className="fine-print">Latest trade check: {quality.recent_trade_live_verified===true?'verified':'not verified'} · Historical OHLCV is not live-trade verification.</p>
     </article>;
    })}</div>:<p className="market-mover-empty">No eligible Binance Spot markets are included in this archived snapshot.</p>}
