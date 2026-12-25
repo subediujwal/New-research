@@ -90,6 +90,10 @@ export function buildFuturesResearch({
   tradeReceivedAt,
   tradeError = '',
   dailyError = '',
+  bookTicker = null,
+  bookServerTime,
+  bookReceivedAt,
+  bookError = '',
   maxTradeAgeMs = 30_000,
 }) {
   if (!ticker || !isValidFuturesSymbol(ticker.symbol)) return null;
@@ -119,6 +123,34 @@ export function buildFuturesResearch({
   const relativeVolume = averageVolume > 0 ? last.volume / averageVolume : 0;
 
   const trade = latestTrade(trades);
+  const bidPrice = Number(bookTicker?.bidPrice);
+  const askPrice = Number(bookTicker?.askPrice);
+  const bidQty = Number(bookTicker?.bidQty);
+  const askQty = Number(bookTicker?.askQty);
+  const bookTime = Number(bookTicker?.time);
+  const bookNow = Number(bookServerTime);
+  const bookSymbolMatches = bookTicker?.symbol === ticker.symbol;
+  const bookFieldsValid = bookSymbolMatches &&
+    Number.isFinite(bidPrice) && bidPrice > 0 &&
+    Number.isFinite(askPrice) && askPrice >= bidPrice &&
+    Number.isFinite(bidQty) && bidQty >= 0 &&
+    Number.isFinite(askQty) && askQty >= 0;
+  const midPrice = bookFieldsValid ? (bidPrice + askPrice) / 2 : NaN;
+  const spreadBps = bookFieldsValid && midPrice > 0
+    ? ((askPrice - bidPrice) / midPrice) * 10_000
+    : null;
+  const bookAgeMs = Number.isFinite(bookNow) && Number.isFinite(bookTime)
+    ? bookNow - bookTime
+    : null;
+  const bookFresh = bookFieldsValid && Number.isFinite(bookAgeMs) &&
+    bookAgeMs >= 0 && bookAgeMs <= 60_000;
+  const bookStatus = !bookFieldsValid
+    ? (bookError || 'Best bid/ask snapshot is missing, mismatched or invalid.')
+    : !bookFresh
+      ? 'Best bid/ask snapshot is stale or has no verifiable exchange timestamp.'
+      : '';
+  const bidNotionalUsd = bookFieldsValid ? bidPrice * bidQty : null;
+  const askNotionalUsd = bookFieldsValid ? askPrice * askQty : null;
   const tradePrice = Number(trade?.price);
   const tradeTime = Number(trade?.time);
   const exchangeNow = Number(tradeServerTime);
@@ -219,6 +251,18 @@ export function buildFuturesResearch({
     tradeTime: Number.isFinite(tradeTime) ? tradeTime : null,
     tradeReceivedAt: Number.isFinite(Number(tradeReceivedAt)) ? Number(tradeReceivedAt) : null,
     tradeError: tradeError || null,
+    bidPrice: bookFieldsValid ? bidPrice : null,
+    askPrice: bookFieldsValid ? askPrice : null,
+    bidQty: bookFieldsValid ? bidQty : null,
+    askQty: bookFieldsValid ? askQty : null,
+    spreadBps,
+    bidNotionalUsd,
+    askNotionalUsd,
+    bookTime: Number.isFinite(bookTime) ? bookTime : null,
+    bookReceivedAt: Number.isFinite(Number(bookReceivedAt)) ? Number(bookReceivedAt) : null,
+    bookAgeMs,
+    bookFresh,
+    bookError: bookStatus || null,
     signalReasons: signal === 'HOLD' ? reasons : [],
   };
 }
