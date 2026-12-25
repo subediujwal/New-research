@@ -75,3 +75,49 @@
 .tv-market-widget-credit a{color:#b9c5ff;text-decoration:none}
 .tv-market-widget-credit a:hover{text-decoration:underline}
 @media(max-width:700px){.tv-market-widget-host,.tv-market-widget-host tv-market-overview,.tv-market-widget-fallback{min-height:410px}}
+
+
+/* Global dark-mode contract: keep every route and native control in the same
+   dark workspace palette, including browser-rendered form surfaces. */
+:root{
+ color-scheme:dark;
+ --workspace-bg:#0b1020;
+ --workspace-surface:#111a2d;
+ --workspace-surface-raised:#172238;
+ --workspace-border:#293650;
+ --workspace-text:#e9ecf5;
+ --workspace-muted:#8793ab;
+}
+html,body,#root,.shell,.main,.content{background-color:var(--workspace-bg);color:var(--workspace-text)}
+button,input,textarea,select{color-scheme:dark}
+input,textarea,select{
+ background-color:#0e1729;
+ color:#e7eaf3;
+ border-color:#293650;
+}
+input::placeholder,textarea::placeholder{color:#74819a;opacity:1}
+select option,optgroup{background:#111a2d;color:#e7eaf3}
+a{color:#b9c3ff}
+a:visited{color:#b9c3ff}
+:focus-visible{
+ outline:2px solid #9295ff;
+ outline-offset:2px;
+}
+::selection{background:#555bb8;color:#fff}
+*{scrollbar-color:#3a4660 #0b1020}
+button:disabled,[aria-disabled="true"]{opacity:.55;cursor:not-allowed}
+dialog,.modal,.popover,[role="dialog"],[role="menu"]{
+ color:var(--workspace-text);
+ background:#111a2d;
+ border:1px solid var(--workspace-border);
+}
+pre,code,kbd{
+ color:#dce4f4;
+ background:#0e1729;
+}
+table{color:var(--workspace-text)}
+th{color:#aab5ca}
+td{border-color:#27334b}
+@media(prefers-color-scheme:light){
+ html,body,#root,.shell,.main,.content{color-scheme:dark;background-color:var(--workspace-bg);color:var(--workspace-text)}
+}
