@@ -153,3 +153,11 @@ PR #5: https://github.com/subediujwal/New-research/pull/5, branch `feat/market-m
 - Binance excludes RPI orders from bookTicker; this is not full depth. Spread is contextual only and does not gate BUY/SELL. Do not invent a threshold before out-of-sample evaluation.
 - Regression tests cover fresh/stale/mismatched/crossed/unavailable book snapshots. Exact source/test head ff6b81724ec7aa2c40cc41815764f44c7e076f20 passed Actions run 51715560250 (npm install, npm test, npm run build).
 - Subsequent commits update docs/audit catalogue only. PR #5 remains draft due licensing, API CORS deployment, API PR #90 tests/deployment and live browser/iPhone verification.
+
+
+## 2026-12-25 — Hourly Analysis scope clarification
+
+- The current Hourly Analysis archive is explicitly Binance Spot 1-hour candle research. It is separate from the USDⓈ-M Futures Market dashboard and does not archive Futures BUY/SELL signal snapshots.
+- Its durable GitHub publisher PR #6 is merged, but the hourly schedule is paused (workflow_dispatch only) until the API returns exchange-server-time verified completed candles and a manual live archive run succeeds.
+- Do not describe the current Spot archive as a Futures hourly analysis feature. A separate Futures snapshot archive would require its own source/licence review and durable capture design; Binance public hosting terms remain unresolved.
+- PR #5's latest exact tested source/test head ff6b81724ec7aa2c40cc41815764f44c7e076f20 passed Actions run 51715560250 (npm install, tests and build). The current branch includes later documentation-only changes.
