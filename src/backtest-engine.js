@@ -155,7 +155,7 @@ export function backtestFuturesStrategy({
   const bars1h = parseCompletedCandles(raw1h, Number.MAX_SAFE_INTEGER, HOUR_MS);
   const bars4h = parseCompletedCandles(raw4h, Number.MAX_SAFE_INTEGER, FOUR_HOURS_MS);
   const bars1d = parseCompletedCandles(raw1d, Number.MAX_SAFE_INTEGER, DAY_MS);
-  if (bars1h.length < 100 || bars4h.length < 50 || bars1d.length < 50) {
+  if (bars1h.some((bar) => bar.open <= 0 || bar.high <= 0 || bar.low <= 0 || bar.close <= 0) ||\n      bars4h.some((bar) => bar.open <= 0 || bar.high <= 0 || bar.low <= 0 || bar.close <= 0) ||\n      bars1d.some((bar) => bar.open <= 0 || bar.high <= 0 || bar.low <= 0 || bar.close <= 0)) {\n    return empty('invalid_data', 'Candle prices must all be positive.');\n  }\n  if (bars1h.length < 100 || bars4h.length < 50 || bars1d.length < 50) {
     return empty('insufficient_data', 'Require at least 100 contiguous 1h, 50 contiguous 4h and 50 contiguous 1d completed candles.');
   }
   if (!Array.isArray(raw1h) || !Array.isArray(raw4h) || !Array.isArray(raw1d) ||
@@ -163,7 +163,7 @@ export function backtestFuturesStrategy({
     return empty('invalid_data', 'One or more candle series contains malformed, gapped, duplicated or out-of-order rows.');
   }
 
-  const events = [...tradeEvents].map((event) => ({
+  if (tradeEvents.length === 0) return empty('insufficient_data', 'The historical trade-event tape is empty; latest-trade freshness cannot be reproduced.');\n  const events = [...tradeEvents].map((event) => ({
     symbol: event?.symbol,
     price: Number(event?.price),
     time: Number(event?.time),
@@ -212,7 +212,7 @@ export function backtestFuturesStrategy({
       target: position.target,
       exitReason: reason,
       holdingHours: index - position.entryIndex + 1,
-      plannedRewardRisk: Math.abs(position.target - position.entryPrice) / riskPerUnit,
+      plannedRewardRisk: riskPerUnit > 0 ? Math.abs(position.target - position.entryPrice) / riskPerUnit : null,
       grossReturnPct: direction * (rawExitPrice - position.rawEntryPrice) / position.rawEntryPrice * 100,
       netReturnPct: netPnlPerUnit / position.entryPrice * 100,
       netR,
