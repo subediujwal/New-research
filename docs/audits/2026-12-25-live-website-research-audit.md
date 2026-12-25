@@ -211,3 +211,12 @@ The feature branch also contains the Top 10 Gainers/Losers implementation and Gl
 - Hourly archive publisher PR #6 merged into New-research main at `691c2b7928a5e281e632045827a1f52626377dc0`. Its unit suite passed in run `51713652329`. A follow-up main-branch commit f6346c2a38aa9b7961b088c3597ec7f65549f819 explicitly paused the schedule (workflow_dispatch only) until the API deployment provides exchange-server-time verified completed candles. The archive workflow has not yet performed a live retrieval.
 - PR #5 exact-head CI run `51713851754` passed npm install, npm test and npm run build, including the Hourly Analysis view and archive UI audit checks. Production smoke was skipped.
 - PR #5 remains draft because Global Coin Search still needs API CORS deployment/browser verification, API PR #90 has no executed backend test suite, and no live website/iPhone smoke or production deployment has occurred.
+
+
+## 2026-12-25 — Hourly archive safety gate correction
+
+- PR #6 merged to New-research main, but the hourly cron is intentionally paused. The workflow remains manual-only until API PR #90 is fully tested and deployed with `completion_time_reference=exchange_server_time`, completed-candle-only confirmation, at least 34 completed candles and a last completed close boundary.
+- The current deployed Render API commit `b59541ace443f72e92504773c18f96427c7bc421` does not return exchange-server-time completion metadata. Publishing its hourly report as a verified archive would be misleading.
+- The archive publisher now rejects local-receipt-time candles, incomplete windows, insufficient candle history and missing last-completed-close metadata. It preserves the last-good report and records an unavailable attempt instead.
+- Main-branch archive unit run `51714271858` passed after adding these gates.
+- React Hourly Analysis UI now explicitly says the archive is manual-only and the hourly schedule is paused pending the API verification release gate.
