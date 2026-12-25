@@ -32,6 +32,11 @@ assert.match(app, /trend1d/, 'Daily trend must be available for directional conf
 assert.match(app, /tradeVerified/, 'Directional signals must require a verified latest Futures trade');
 assert.match(app, /tradeAgeMs/, 'Trade freshness must be measured and displayed');
 assert.match(app, /ticker\/bookTicker/, 'Market refresh must fetch one all-symbol Futures best-bid/ask snapshot');
+assert.match(app, /GET \/fapi\/v1\/ticker\/bookTicker/, 'Data sources view must disclose the best-bid/ask endpoint');
+assert.match(app, /RPI orders are excluded/, 'Data sources view must disclose the Binance RPI exclusion');
+assert.match(app, /Fresh book snapshots/, 'Data sources view must expose book snapshot freshness');
+assert.match(app, /Spread methodology/, 'Data sources view must explain that spread is contextual only');
+
 assert.match(app, /spreadBps/, 'Validated best-bid/ask spread must be calculated and displayed');
 assert.match(app, /bookFresh/, 'Book ticker freshness must be measured separately from trade freshness');
 assert.match(app, /bookAgeMs/, 'Book ticker event age must be measured against Binance server time');
