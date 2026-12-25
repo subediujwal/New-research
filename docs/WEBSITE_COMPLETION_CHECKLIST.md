@@ -94,7 +94,7 @@ A BUY/SELL label is a conditional research scenario, not a guaranteed prediction
 - [ ] Add provider adapters with bounded concurrency, cache, Retry-After and explicit partial/unavailable states.
 
 ### Step 7 — Reliability, mobile and accessibility (P1)
-- [x] Implement an accessible mobile navigation drawer with labelled open/close controls, aria-expanded/aria-controls, backdrop dismissal, Escape handling and focus return to the menu trigger.
+- [x] Implement an accessible mobile navigation drawer with labelled open/close controls, aria-expanded/aria-controls, backdrop dismissal, Escape handling and focus return to the menu trigger; add visible keyboard focus indicators for buttons, links and form controls.
 - [x] Add responsive Global Coin Search controls, horizontally scrollable coin tables contained within the panel, and single-column market movers on narrow screens.
 - [ ] Test desktop and actual iPhone/Safari at real device sizes, including keyboard/touch interactions and page-level overflow.
 - [ ] Test offline, 429, 451, 5xx, timeouts, stale data, partial profile sections and API cold starts.
@@ -341,3 +341,9 @@ A BUY/SELL label is a conditional research scenario, not a guaranteed prediction
 - Mobile navigation implementation and regression checks passed exact code-head Actions run 51719282542 on commit db9f229ffe14350f0569e6027e3398aabe8b1d48: npm install, npm test and npm run build succeeded.
 - The workflow skipped production homepage smoke and Binance API availability probes for this pull-request event. Later commits 16a95501c7ae42e62b883f8dd7e488af0e5d66a3 and 5e33e1a77641bf9817a4bf89397e66f509762d39 update checklist/handoff only.
 - The mobile drawer now has labelled open/close controls, expanded state, backdrop, Escape handling and focus return; physical iPhone/Safari and real-device overflow verification remain open.
+
+
+## 2026-12-25 — Keyboard focus visibility
+
+- Added a consistent :focus-visible outline for buttons, links, inputs and textareas, and added a UI audit assertion so keyboard focus remains visible across the Global Market Coin workspace.
+- Latest exact-head CI is pending for the mobile navigation + focus-visible changes; physical iPhone/Safari verification remains outstanding.
