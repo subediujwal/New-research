@@ -7,6 +7,9 @@ const globalSearch = readFileSync(new URL('../src/GlobalCoinSearch.tsx', import.
 const engine = readFileSync(new URL('../src/research-engine.js', import.meta.url), 'utf8');
 
 assert.match(app, /tab==='Market'\?<>/, 'Market must be the main market workspace');
+assert.match(app, /value:'Market',label:'Global Market Coin'/, 'The primary Market navigation option must be presented as Global Market Coin');
+assert.match(app, /tab==='Market'\?'Global Market Coin':tab/, 'The workspace breadcrumb must use the Global Market Coin label');
+assert.match(app, /<h1>Global Market Coin\.<\/h1>/, 'The main workspace heading must use the Global Market Coin name');
 assert.match(app, /<GlobalCoinSearch futuresSymbolByBase=\{futuresSymbolByBase\}\/>/, 'Global coin search must render with exact Futures contract mapping');
 assert.ok(app.indexOf('<GlobalCoinSearch') < app.indexOf('<MarketMoverList'), 'Global coin search must be placed inside Market before market mover lists');
 assert.match(globalSearch, /\/api\/v1\/coins/, 'Global search must call the global asset catalogue API');
