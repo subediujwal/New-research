@@ -193,3 +193,12 @@ A BUY/SELL label is a conditional research scenario, not a guaranteed prediction
 - Earlier runs 51714346752, 51714359585 and 51714413377 failed because the audit script expected a specific Hourly Analysis schedule-pause phrase that was absent from the UI copy. The UI disclosure/test was corrected; the latest exact-head run passed.
 - The hourly archive workflow is still manual-only; schedule paused until API PR #90 is tested, merged, separately deployed with authorization, and a manual archive run confirms eligible Binance Spot candles.
 - CoinLore public display, CoinPaprika public distribution, and Binance public live-feed hosting remain licensing release gates. No production deployment or browser/iPhone smoke test occurred.
+
+
+## 2026-12-25 — Latest Market/Analysis frontend verification and API CORS status
+
+- Latest PR #5 head `839433ac84e9a875736c6bc87f0941a32eabad85` passed GitHub Actions run `51714492678`: npm install, npm test and npm run build all succeeded. Earlier run `51714346752` failed npm test after a UI wording change; the regression was corrected before the latest passing run.
+- PR #5 contains the Market Top 10 Gainers/Losers, embedded Global Coin Search, Technical Analysis frontend validation, and Hourly Analysis archive view. The source/test workflow passed; production smoke, live browser and iPhone verification were skipped/not performed.
+- API CORS PR #85 is merged to API main at `094985a14ff4256ab362757a46ea6ae0f69b70df`; CORS is present in API main source. However, Render API service `srv-dcme15bl550s738dak50` has auto-deploy disabled and still runs `b59541ace443f72e92504773c18f96427c7bc421`. Browser-origin search cannot be considered live until a separately authorized API deployment and browser test.
+- API PR #90 contains the backend Technical Analysis/Hourly Analysis work and a follow-up multi-timeframe timestamp provenance fix. Its latest Actions run `51714374721` failed before any steps executed; backend tests remain unverified.
+- CoinLore public display/redistribution permission remains unresolved. Keep PR #5 draft and do not merge/deploy until provider rights, API deployment authorization, API tests and live verification are cleared.
