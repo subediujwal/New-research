@@ -3,6 +3,7 @@
 A responsive React + TypeScript dashboard for Binance USDⓈ-M perpetual Futures market research.
 
 ## Live dashboard
+- The primary navigation workspace is labeled **Global Market Coin**; it combines global asset discovery with the separate Binance Futures market-research panels.
 - Discovers eligible, trading USDT perpetual contracts from Binance Futures exchange metadata.
 - Ranks all eligible contracts dynamically by live 24-hour Futures quote volume and displays the top ten.
 - Shows separate Top 10 Gainers and Top 10 Losers, ranked by the full eligible universe's 24-hour Futures percentage change.
