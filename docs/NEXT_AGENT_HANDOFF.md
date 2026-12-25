@@ -67,3 +67,13 @@ Reports are authored/reviewed in GitHub and exposed through the read-only static
 - Source change is a feature branch only until PR exact-head Actions and production deployment are verified. No backend deployment, paid resource, API key, provider proxy, or trading feature is included.
 - TradingView sources: https://www.tradingview.com/widget-docs/widgets/watchlists/market-overview/ ; https://www.tradingview.com/widget-docs/whats-new/ ; https://www.tradingview.com/widget/
 - Remaining proof points: CI, merge/deploy result, live homepage HTTP and widget bootstrap/element upgrade check, and finally user-side visibility from the target device/network.
+
+
+## 2026-12-25 — Production resilience audit
+
+- Read-only Render review found no error-level logs or 5xx request logs in the available window; request metrics were empty, so traffic/error-rate conclusions remain unavailable.
+- API Free service metrics were sparse, with memory far below the 512 MiB limit and low sampled CPU. Free cold-start/process-local cache limitations are documented, but this API is not currently called by the frontend.
+- Confirmed frontend risks: unbounded fetch requests could hold the refresh guard forever; missing funding data defaulted to 0.0000%; overview did not clearly classify 429/Retry-After and transient upstream failures.
+- Candidate hardening on `fix/provider-timeouts-and-market-data-validation`: 15-second abortable requests in overview and profile; centralized 403/451, 429/Retry-After and generic HTTP failure messages; reject incomplete price/change/volume/funding values.
+- Source assertions added. Await exact-head CI and review. Production branch `website` is unchanged; no deploy performed.
+- No paid plan, keep-alive ping, paid storage, proxy, API key or exchange credential added.
