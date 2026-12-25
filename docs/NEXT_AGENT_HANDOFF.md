@@ -259,3 +259,8 @@ PR #5: https://github.com/subediujwal/New-research/pull/5, branch `feat/market-m
 - Mobile navigation implementation and regression checks passed exact code-head Actions run 51719282542 on commit db9f229ffe14350f0569e6027e3398aabe8b1d48: npm install, npm test and npm run build succeeded.
 - The workflow skipped production homepage smoke and Binance API availability probes for this pull-request event. Later commits 16a95501c7ae42e62b883f8dd7e488af0e5d66a3 and 5e33e1a77641bf9817a4bf89397e66f509762d39 update checklist/handoff only.
 - The mobile drawer now has labelled open/close controls, expanded state, backdrop, Escape handling and focus return; physical iPhone/Safari and real-device overflow verification remain open.
+
+
+## 2026-12-25 — Keyboard focus visibility
+
+- Added a consistent visible :focus-visible outline for buttons, links, inputs and textareas and a UI audit assertion. Re-run exact-head npm test/build before marking this addition verified. No real-device test has been performed.
