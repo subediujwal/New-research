@@ -136,3 +136,11 @@ PR #5: https://github.com/subediujwal/New-research/pull/5, branch `feat/market-m
 - Regression tests already cover profile page routing, numeric provider ID validation, unknown IDs, ambiguous ticker matches, missing quote data, provider rate limits and transport failure. Do not build a second React profile or duplicate API endpoints.
 - Remaining profile gaps: no per-section lazy loading; no validated Futures-contract link from the profile page itself (search results do have an exchangeInfo-validated Futures link); live API route/browser smoke remains unverified.
 - Current Render API commit b59541ace443f72e92504773c18f96427c7bc421 includes the deployed profile route, but the exact runtime endpoint was not successfully reached from the web inspector. Full backend test suite remains unverified due private API Actions runner allocation.
+
+
+## 2026-12-25 — Hourly Analysis final UI verification
+
+- Exact tested source/test head `c31754f63f7f092f80f901ec5a702e01c3f9cd9e`; GitHub Actions run `51714926807` passed npm install, npm test and npm run build.
+- UI only labels the last completed candle close and completed candle count when those exact metadata fields exist; it no longer substitutes a candle open time or total candle count.
+- Hourly archive remains manual-only and the cron is paused until API PR #90 passes full tests and is deployed with exchange-server-time verified completed candles.
+- No production browser smoke, provider probe, iPhone verification or Render deployment was performed.
