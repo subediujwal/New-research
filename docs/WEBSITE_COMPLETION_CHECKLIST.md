@@ -389,3 +389,11 @@ A BUY/SELL label is a conditional research scenario, not a guaranteed prediction
 - Exact source-level re-fetch checks passed 7/7 for Home default, secondary directory navigation, signal feed presence, keyboard-accessible cards, separate-tab profile navigation, audit coverage and focus styling.
 - These are source-level checks only. GitHub Actions has no pull-request workflow run associated with the latest code commit yet; npm test and npm run build are not verified on this exact head. Do not call this full CI success.
 - Changes remain on `feat/market-movers-and-search` in draft PR #5. No merge, production deployment, paid resource, provider data download or trading action was performed.
+
+
+## 2026-12-25 — Home feed navigation exact-head CI passed
+
+- GitHub Actions run `51722663753` completed successfully on the Home signal-card code commit `f0c5cbb119549cf74d62ffa472ab5cdda5c13ce3`. The build job completed `npm install`, `npm test` and `npm run build` successfully.
+- Follow-up documentation/handoff head `e7c5e3559d54d5a52aedfc38aeccf05ba763d540` also passed Actions run `51722709087`, including the same install, test and build steps.
+- The workflow skipped the production homepage/audit-catalogue smoke test and Binance Futures API availability probe for this pull-request event. This does not verify the deployed website or live provider connectivity.
+- PR #5 remains draft and unmerged. Provider redistribution/automation rights, API deployment/CORS, production release approval, and live desktop/iPhone browser verification remain release gates. No deployment, merge, paid resource or trading action was performed.
