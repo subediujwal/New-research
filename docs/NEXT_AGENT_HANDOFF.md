@@ -144,3 +144,12 @@ PR #5: https://github.com/subediujwal/New-research/pull/5, branch `feat/market-m
 - UI only labels the last completed candle close and completed candle count when those exact metadata fields exist; it no longer substitutes a candle open time or total candle count.
 - Hourly archive remains manual-only and the cron is paused until API PR #90 passes full tests and is deployed with exchange-server-time verified completed candles.
 - No production browser smoke, provider probe, iPhone verification or Render deployment was performed.
+
+
+## 2026-12-25 — Best bid/ask spread context completed in PR #5
+
+- Added one all-symbol Binance USD-M Futures bookTicker request per refresh (official documented IP weight 5 when symbol omitted).
+- Market and detail views display spread bps, bid/ask, top-of-book notional, exchange event time, browser receipt and freshness status. Exact symbol and valid bid/ask/quantity fields are required; snapshot freshness is 0–60 seconds by Binance server time.
+- Binance excludes RPI orders from bookTicker; this is not full depth. Spread is contextual only and does not gate BUY/SELL. Do not invent a threshold before out-of-sample evaluation.
+- Regression tests cover fresh/stale/mismatched/crossed/unavailable book snapshots. Exact source/test head ff6b81724ec7aa2c40cc41815764f44c7e076f20 passed Actions run 51715560250 (npm install, npm test, npm run build).
+- Subsequent commits update docs/audit catalogue only. PR #5 remains draft due licensing, API CORS deployment, API PR #90 tests/deployment and live browser/iPhone verification.
