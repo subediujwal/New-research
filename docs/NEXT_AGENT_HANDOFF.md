@@ -89,3 +89,10 @@ Reports are authored/reviewed in GitHub and exposed through the read-only static
 - GitHub Actions exact-head run for `559da30f775a3b85486d3217c4dff2745cd7af19` was in progress during the audit; final CI status still needs confirmation.
 - Desktop/iPhone Safari browser screenshots/visual QA were not available here. Ask user to inspect the deployed pages on their device after verifying deployment, or use a browser-capable test environment.
 - No market-data logic, paid service, credential, or trading/order behavior changed.
+
+
+## Final verification update — 2026-12-25
+
+- Exact-head GitHub Actions run `51785547449` on `0c645855552b44fa6461aefaaac0263dbdbfdb5e` passed: dependency install, `npm test`, `npm run build`, deployed homepage smoke test, audit catalogue validation and provider availability probe.
+- Render deployment `dep-dcn64fjep20s73f80l3g` for the same commit is `live`.
+- The browser smoke test fetched the homepage and report manifest successfully. It does not substitute for visual testing in desktop and iPhone Safari.
