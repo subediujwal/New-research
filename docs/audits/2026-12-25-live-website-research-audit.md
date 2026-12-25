@@ -187,3 +187,10 @@ The current `buildCoin` uses completed 1h/4h candles and Binance server time, bu
 ### Cross-repository deployment dependency
 
 The Render API service is Free and has `autoDeploy=no`; its code must be manually deployed after the API repository PR is merged. The static site auto-deploys from the `website` branch. The API deployment and static-site deployment must be verified separately.
+
+
+## 2026-12-25 — Follow-up implementation: Market movers and integrated search
+
+PR #5 in `subediujwal/New-research` adds a deterministic, tested market-mover ranking helper and embeds the existing Global Coin Search component in the Market workspace. The lists are explicitly Binance USDⓈ-M USDT perpetual Futures (not Spot), use 24-hour percentage change, and display the latest successful browser receipt time. Invalid price/change/volume, duplicates and non-eligible contracts are rejected; stablecoin bases remain excluded by the exchangeInfo eligibility set. The UI preserves the last successful snapshot and discloses when the latest refresh reports a warning. Asset names are not inferred from exchange metadata.
+
+Exact-head CI run `51711595373` passed `npm test` and `npm run build` at `8ee45d719404feb82d512b7618c70817e19f52b6`. Production smoke was skipped for the PR event. API CORS is not deployed, so live Global Coin Search browser access remains unverified. PR #5 is draft; no deployment.
