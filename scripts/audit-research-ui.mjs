@@ -64,3 +64,14 @@ assert.match(app, /status===451\|\|r.status===403/, 'Region/access restrictions 
 assert.match(app, /fundingRate=Number\(funding\?\.lastFundingRate\)/, 'Missing funding data must not silently become a fabricated zero');
 assert.match(app, /!Number\.isFinite\(change\)\|\|!Number\.isFinite\(volume\)\|\|volume<=0\|\|!Number\.isFinite\(fundingRate\)/, 'Invalid quote and funding fields must be rejected');
 assert.match(app, /Market-data request timed out after/, 'Timeouts must produce a recoverable user-facing error');
+
+// Responsive exchange-style market homepage must use verified market data only.
+assert.match(app, /Crypto market overview/, 'The Overview page must use the market-first homepage heading');
+assert.match(app, /market-hero-grid/, 'Home must render dedicated BTC/ETH market snapshot cards');
+assert.match(app, /coins\.find\(c=>c\.base==='BTC'\)/, 'BTC card must be sourced from the live Futures snapshot');
+assert.match(app, /coins\.find\(c=>c\.base==='ETH'\)/, 'ETH card must be sourced from the live Futures snapshot');
+assert.match(app, /Waiting for data/, 'Missing live prices must not be replaced with sample values');
+assert.match(app, /market-movers-grid/, 'Home must show gainers and decliners from the returned market snapshot');
+assert.match(app, /mobile-market-nav/, 'Mobile users must have persistent bottom navigation');
+assert.match(app, /received \{lastSuccess\?new Date\(lastSuccess\)/, 'Homepage price cards must show browser receipt time');
+assert.match(readFileSync(new URL('../src/style.css', import.meta.url), 'utf8'), /@media\(max-width:700px\)[\s\S]*?\.mobile-market-nav\{position:fixed/, 'Mobile market navigation must be fixed and responsive');
