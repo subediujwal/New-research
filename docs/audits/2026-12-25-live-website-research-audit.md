@@ -237,3 +237,14 @@ The feature branch also contains the Top 10 Gainers/Losers implementation and Gl
 - Hourly Analysis view now clearly states the archive is manual-only and hourly schedule is paused until the API provides exchange-server-time-verified completed candles.
 - PR #6 archive publisher is merged to default branch main; the publisher itself rejects local-receipt-time or incomplete candle windows. It does not overwrite last-good data on failure.
 - No API production deployment, live browser/API request, iPhone smoke or website deployment was performed.
+
+
+## 2026-12-25 — Best-bid/ask spread and top-of-book audit extension
+
+- Added one all-symbol Binance USD-M Futures GET /fapi/v1/ticker/bookTicker request per 60-second market refresh. Binance documents IP weight 5 when the symbol parameter is omitted, versus weight 2 for each single-symbol request; one all-symbol call avoids ten separate requests.
+- Validates exact contract symbol, finite positive bid, ask not below bid, non-negative bid/ask quantities, and event-time freshness of 0–60 seconds against Binance server time.
+- Displays spread in basis points, bid/ask prices, top-of-book bid/ask notional, exchange event time, browser receipt time and snapshot freshness in Market and individual Futures profiles.
+- Binance documentation states RPI orders are excluded from bookTicker. This is best-price/top-of-book context, not full order-book depth.
+- Spread is context only and is not currently used to authorize/reject BUY/SELL. No spread threshold was invented; low-liquidity gating remains open pending documented threshold selection and out-of-sample evaluation.
+- Regression tests cover fresh, stale, mismatched-symbol, crossed/invalid and unavailable book snapshots. Exact PR #5 head 68d29fd5177c0439125ac0356dafbb751c86041d passed Actions run 51715519383 (npm install, npm test, npm run build).
+- These changes remain in draft PR #5; no production deployment, live browser smoke or iPhone verification has occurred.
