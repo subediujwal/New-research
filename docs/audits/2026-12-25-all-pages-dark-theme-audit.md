@@ -37,14 +37,13 @@ The stylesheet already contained dark surfaces for the main workspace, sidebar, 
   - `57c3e06872a5ed49f9acea79bda1b71dc82b4fea` — shared all-pages dark theme.
   - `c47235e50869c24dead7326207cd7eeaf01c95c1` — initial theme regression checks.
   - `559da30f775a3b85486d3217c4dff2745cd7af19` — simplified regression assertions.
-- Render confirmed the CSS commit `57c3e068...` reached `live`.
-- Exact-head GitHub Actions run for `559da30f...` was still running at the time of this audit. Do not report CI as passed until it completes successfully.
-- Browser-level visual inspection on desktop/iPhone Safari was not available in this execution environment. The live deploy state is verified from Render; pixel-level rendering is not independently certified.
+- Exact-head GitHub Actions run `51785547449` for commit `0c645855552b44fa6461aefaaac0263dbdbfdb5e` completed successfully. The `npm test`, `npm run build`, deployed homepage smoke test, and published audit catalogue validation steps all passed.
+- Render deployment `dep-dcn64fjep20s73f80l3g` for the same exact commit reached `live`.
+- The smoke test successfully fetched the deployed homepage and audit catalogue, and validated the report manifest schema, unique IDs, required metadata and GitHub report links.
+- Browser-level visual inspection on desktop/iPhone Safari was not available in this execution environment. The live deploy and HTTP smoke checks are verified; pixel-level rendering and device-specific appearance are not independently certified.
 
 ## Remaining verification
-1. Confirm exact-head GitHub Actions `Website build audit` passes (`npm test` and `npm run build`).
-2. Confirm the final queued Render deploy for the exact tested commit reaches `live`.
-3. Open the live website on desktop and iPhone/Safari and visually inspect Overview, Research insights, Data sources, Audit reports and a coin profile, including native select/menu states if present.
+1. Perform a visual review on desktop and iPhone/Safari of Overview, Research insights, Data sources, Audit reports and a coin profile, including native select/menu states if present.
 
 ## Scope and safety
 No spending, paid infrastructure, production API changes, secrets, or exchange-order functionality were introduced. The Render static site was already configured for automatic deployment from the `website` branch; this task changed only the frontend theme and its regression audit.
