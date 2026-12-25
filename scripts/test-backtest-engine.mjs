@@ -53,6 +53,10 @@ assert.equal(report.strategyVersion, 'futures-evidence-v1');
 assert.equal(report.source.exchange, 'binance_futures');
 assert.equal(report.source.tradeTape, 'binance_futures_aggTrades');
 assert.equal(report.evaluation.method, 'chronological_holdout');
+assert.equal(report.market.exchange, 'binance_futures');
+assert.equal(report.market.symbol, 'BTCUSDT');
+assert.ok(report.input.sourceAsOfTime === dataAsOfTime);
+assert.equal(report.input.candleCounts['1h'], raw1h.length);
 assert.ok(report.evaluation.startIndex > 0, 'the evaluation period must follow a chronological warmup segment');
 assert.ok(report.signals.buy > 0, 'synthetic bullish fixtures should exercise the BUY signal path');
 assert.equal(report.signals.sell, 0);
@@ -67,6 +71,41 @@ assert.match(report.assumptions.exit, /stop is assumed first/i);
 assert.match(report.assumptions.tradeTape, /Binance USD-M Futures aggTrades event tape is required/i);
 assert.equal(report.baselines.holdReturnPct, 0);
 assert.match(report.baselines.comparisonNote, /not exposure-matched/i);
+
+const withCosts = backtestFuturesStrategy({
+  exchange: 'binance_futures', symbol: 'BTCUSDT', raw1h, raw4h, raw1d, tradeEvents, dataAsOfTime,
+  maximumHoldingBars: 12, feeBpsPerSide: 5, slippageBpsPerSide: 2,
+});
+assert.ok(withCosts.trades.netReturnPct < report.trades.netReturnPct,
+  'fees and slippage must reduce the net return relative to the zero-cost fixture');
+
+const bothHitBars = raw1h.map((row) => [...row]);
+bothHitBars[1_200][2] = '100000';
+bothHitBars[1_200][3] = '0.01';
+const bothHitTrades = bothHitBars.map((row) => ({
+  exchange: 'binance_futures', symbol: 'BTCUSDT', price: Number(row[4]), time: Number(row[6]),
+}));
+const stopFirst = backtestFuturesStrategy({
+  exchange: 'binance_futures', symbol: 'BTCUSDT', raw1h: bothHitBars, raw4h, raw1d,
+  tradeEvents: bothHitTrades, dataAsOfTime, maximumHoldingBars: 12, feeBpsPerSide: 0, slippageBpsPerSide: 0,
+});
+assert.equal(stopFirst.trades.details[0]?.exitReason, 'stop_and_target_same_bar_stop_first',
+  'when one hourly bar touches both levels, the backtest must assume the stop was hit first');
+
+const gapBars = raw1h.map((row) => [...row]);
+gapBars[1_200][1] = '100000';
+gapBars[1_200][2] = '100001';
+gapBars[1_200][3] = '99999';
+gapBars[1_200][4] = '100000';
+const gapEvents = gapBars.map((row) => ({
+  exchange: 'binance_futures', symbol: 'BTCUSDT', price: Number(row[4]), time: Number(row[6]),
+}));
+const gapReport = backtestFuturesStrategy({
+  exchange: 'binance_futures', symbol: 'BTCUSDT', raw1h: gapBars, raw4h, raw1d,
+  tradeEvents: gapEvents, dataAsOfTime, maximumHoldingBars: 12, feeBpsPerSide: 0, slippageBpsPerSide: 0,
+});
+assert.ok(gapReport.signals.skippedAfterGap > 0, 'entries invalidated by a next-open gap must be skipped rather than filled at an unrealistic price');
+
 
 const missingTapeSource = backtestFuturesStrategy({
   exchange: 'binance_futures',
