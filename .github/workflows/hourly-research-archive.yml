@@ -1,8 +1,6 @@
-name: Hourly research archive
+name: Hourly research archive (manual until API verification)
 
 on:
-  schedule:
-    - cron: "23 * * * *"
   workflow_dispatch:
 
 permissions:
