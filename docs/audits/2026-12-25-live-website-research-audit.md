@@ -248,3 +248,8 @@ The feature branch also contains the Top 10 Gainers/Losers implementation and Gl
 - Spread is context only and is not currently used to authorize/reject BUY/SELL. No spread threshold was invented; low-liquidity gating remains open pending documented threshold selection and out-of-sample evaluation.
 - Regression tests cover fresh, stale, mismatched-symbol, crossed/invalid and unavailable book snapshots. Exact PR #5 head ff6b81724ec7aa2c40cc41815764f44c7e076f20 passed Actions run 51715560250 (npm install, npm test, npm run build).
 - These changes remain in draft PR #5; no production deployment, live browser smoke or iPhone verification has occurred.
+
+
+## 2026-12-25 — Hourly Analysis scope clarification
+
+The archived Hourly Analysis view is specifically Binance Spot 1-hour candle research. It is not the USDⓈ-M Futures signal engine and does not archive Futures BUY/SELL snapshots. The archive publisher is merged in PR #6 but the hourly schedule is currently paused (manual workflow_dispatch only) until the API's exchange-server-time completed-candle gate is deployed and a manual live archive run succeeds. A separate Futures archive would require a new data-capture and licensing review; it is not claimed as implemented.
