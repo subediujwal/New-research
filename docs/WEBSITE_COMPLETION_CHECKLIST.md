@@ -334,3 +334,10 @@ A BUY/SELL label is a conditional research scenario, not a guaranteed prediction
 - Added a stateful mobile drawer, labelled menu and close controls, aria-expanded/aria-controls, backdrop dismissal, Escape-to-close, focus return to the menu trigger and CSS visibility handling while closed.
 - Added source-contract assertions for the mobile controls, Escape handling and hidden/visible CSS states. The Global Coin Search table remains horizontally scrollable within its own panel and market movers stack on narrow screens.
 - Physical iPhone/Safari testing is still outstanding; do not claim mobile verification until performed.
+
+
+## 2026-12-25 — Mobile navigation exact-head CI checkpoint
+
+- Mobile navigation implementation and regression checks passed exact code-head Actions run 51719282542 on commit db9f229ffe14350f0569e6027e3398aabe8b1d48: npm install, npm test and npm run build succeeded.
+- The workflow skipped production homepage smoke and Binance API availability probes for this pull-request event. Later commits 16a95501c7ae42e62b883f8dd7e488af0e5d66a3 and 5e33e1a77641bf9817a4bf89397e66f509762d39 update checklist/handoff only.
+- The mobile drawer now has labelled open/close controls, expanded state, backdrop, Escape handling and focus return; physical iPhone/Safari and real-device overflow verification remain open.
