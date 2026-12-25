@@ -1,0 +1,42 @@
+name: Hourly research archive
+
+on:
+  schedule:
+    - cron: "23 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: hourly-research-archive
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out the default branch
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Fetch and archive the latest eligible hourly research
+        run: python scripts/publish_hourly_snapshot.py
+      - name: Commit latest snapshot, history and attempt status
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/research/hourly/latest.json docs/research/hourly/history.json docs/research/hourly/status.json
+          if git diff --cached --quiet; then
+            echo "Hourly archive is unchanged; nothing to commit."
+          else
+            git commit -m "chore: archive hourly market research"
+            git pull --rebase origin main
+            git push origin HEAD:main
+          fi
