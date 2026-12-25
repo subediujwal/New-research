@@ -116,6 +116,7 @@
 .hourly-archive-head{display:flex;align-items:flex-start;justify-content:space-between;gap:18px}
 .hourly-archive-head h2{margin:5px 0 4px;color:#edf1fb;font-size:18px}
 .hourly-archive-head .outline{display:flex;align-items:center;gap:7px;white-space:nowrap}
+.hourly-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .hourly-archive-stats{margin:0}
 .hourly-market-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:14px}
 .hourly-market-card{min-width:0;border:1px solid #202c42;border-radius:10px;background:#0b1322;padding:14px}
