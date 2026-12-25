@@ -97,6 +97,7 @@ CoinLore is a separate provider and is not covered by Binance's license. Its API
 
 
 ## Global Market Coin data architecture
+- [Read-only ChatGPT market-data integration contract](docs/CHATGPT_MARKET_DATA_INTEGRATION.md) — proposed MCP/JSON tool surface, provenance envelope, cache policy and release gates; not yet implemented or connected.
 
 - [Global market data, existing Top 10,000 collector and licensing decision](docs/GLOBAL_MARKET_DATA_ARCHITECTURE.md)
 - The existing API already supports paginated global asset discovery and an optional manual Top 10,000 snapshot refresh. The 10,000 snapshot is process-local, five-minute cached and not a durable background database. It is intentionally not started while provider redistribution rights remain unresolved.
