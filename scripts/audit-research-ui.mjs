@@ -154,6 +154,14 @@ assert.match(backtestEngine, /exchange !== 'binance_futures'/, 'Backtests must r
 assert.match(backtestEngine, /event.exchange !== 'binance_futures'/, 'Backtests must reject cross-venue trade events');
 assert.match(backtestEngine, /sourceAsOfTime: options.dataAsOfTime/, 'Backtest reports must record source snapshot provenance');
 assert.match(backtestEngine, /event.time >= dataAsOfTime/, 'Backtests must reject events at or after the declared source snapshot time');
+assert.match(backtestEngine, /allowSyntheticTestFixture = false/, 'Synthetic event fixtures must be disabled by default');
+assert.match(backtestEngine, /syntheticTestTape/, 'Synthetic fixtures must be explicitly test-only');
+const backtestCli = readFileSync(new URL('../scripts/run-backtest.mjs', import.meta.url), 'utf8');
+assert.match(backtestCli, /tradeTapeSource !== 'binance_futures_aggTrades'/, 'The user-facing CLI must require a real Binance Futures aggTrades tape');
+assert.match(backtestCli, /allowSyntheticTestFixture === true/, 'The CLI must reject synthetic test fixtures');
+const backtestDocs = readFileSync(new URL('../docs/BACKTESTING.md', import.meta.url), 'utf8');
+assert.match(backtestDocs, /tradeTapeSource.*binance_futures_aggTrades/, 'The backtest data contract must document historical aggTrades provenance');
+
 
 
 
