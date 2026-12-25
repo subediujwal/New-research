@@ -36,7 +36,7 @@ A BUY/SELL label is a conditional research scenario, not a guaranteed prediction
 ### Step 1 — Stabilize production and integration foundations (P0)
 - [x] Verified Render deploy `dep-dcmqe88m7kps73fhcuu0` reached `live` for merge commit `ad61d5c32e1d5dba3dc638b07d58bad14673088f`; production homepage/audit catalogue smoke test passed in workflow run 51684442250.
 - [x] Exact-head CI passed on `feat/global-coin-search-integration` commit `e8efd94c3df975e83d1b0cfeac33738e0fdbef42`, run 51685927157: `npm test` and `npm run build` both passed.
-- [x] Audited the current Render production commit and PR #5 feature diff; source regression tests and exact-head CI run 51714492678 passed, covering UI wiring, request overlap guards, search abort behavior and existing workspaces. Live browser/device behavior remains open.
+- [x] Audited the current Render production commit and PR #5 feature diff; source regression tests and exact-head CI run 51715560250 passed, covering UI wiring, request overlap guards, search abort behavior and existing workspaces. Live browser/device behavior remains open.
 - [ ] Verify the API Render service's currently deployed commit and confirm whether `GET /api/v1/coins` and `GET /api/v1/coin-research/{coin_id}` are available in the running service. The API service is Free and has `autoDeploy=no`; merging its repo does not deploy it.
 - [x] Confirmed static-site auto-deploy is enabled from `website`; feature branches/PRs do not deploy. Do not merge PR #4 until the API CORS dependency is deployed and browser smoke tests pass.
 
@@ -191,7 +191,7 @@ A BUY/SELL label is a conditional research scenario, not a guaranteed prediction
 
 ## 2026-12-25 — PR #5 latest exact-head verification and licensing status
 
-- Current PR #5 head: 839433ac84e9a875736c6bc87f0941a32eabad85. Exact-head GitHub Actions run 51714492678 passed npm install, npm test and npm run build.
+- Current PR #5 head: ff6b81724ec7aa2c40cc41815764f44c7e076f20. Exact-head GitHub Actions run 51715560250 passed npm install, npm test and npm run build.
 - Earlier runs 51714346752, 51714359585 and 51714413377 failed because the audit script expected a specific Hourly Analysis schedule-pause phrase that was absent from the UI copy. The UI disclosure/test was corrected; the latest exact-head run passed.
 - The hourly archive workflow is still manual-only; schedule paused until API PR #90 is tested, merged, separately deployed with authorization, and a manual archive run confirms eligible Binance Spot candles.
 - CoinLore public display, CoinPaprika public distribution, and Binance public live-feed hosting remain licensing release gates. No production deployment or browser/iPhone smoke test occurred.
@@ -199,7 +199,7 @@ A BUY/SELL label is a conditional research scenario, not a guaranteed prediction
 
 ## 2026-12-25 — Latest Market/Analysis frontend verification and API CORS status
 
-- Latest PR #5 head `839433ac84e9a875736c6bc87f0941a32eabad85` passed GitHub Actions run `51714492678`: npm install, npm test and npm run build all succeeded. Earlier run `51714346752` failed npm test after a UI wording change; the regression was corrected before the latest passing run.
+- Latest PR #5 head `ff6b81724ec7aa2c40cc41815764f44c7e076f20` passed GitHub Actions run `51715560250`: npm install, npm test and npm run build all succeeded. Earlier run `51714346752` failed npm test after a UI wording change; the regression was corrected before the latest passing run.
 - PR #5 contains the Market Top 10 Gainers/Losers, embedded Global Coin Search, Technical Analysis frontend validation, and Hourly Analysis archive view. The source/test workflow passed; production smoke, live browser and iPhone verification were skipped/not performed.
 - API CORS PR #85 is merged to API main at `094985a14ff4256ab362757a46ea6ae0f69b70df`; CORS is present in API main source. However, Render API service `srv-dcme15bl550s738dak50` has auto-deploy disabled and still runs `b59541ace443f72e92504773c18f96427c7bc421`. Browser-origin search cannot be considered live until a separately authorized API deployment and browser test.
 - API PR #90 contains the backend Technical Analysis/Hourly Analysis work and a follow-up multi-timeframe timestamp provenance fix. Its latest Actions run `51714374721` failed before any steps executed; backend tests remain unverified.
@@ -208,7 +208,7 @@ A BUY/SELL label is a conditional research scenario, not a guaranteed prediction
 
 ## 2026-12-25 — Final Hourly Analysis UI verification checkpoint
 
-- Latest source/test head `839433ac84e9a875736c6bc87f0941a32eabad85`; Actions run `51714492678` passed npm install, npm test and npm run build.
+- Latest source/test head `ff6b81724ec7aa2c40cc41815764f44c7e076f20`; Actions run `51715560250` passed npm install, npm test and npm run build.
 - Hourly Analysis view now clearly states the archive is manual-only and hourly schedule is paused until the API provides exchange-server-time-verified completed candles.
 - PR #6 archive publisher is merged to default branch main; the publisher itself rejects local-receipt-time or incomplete candle windows. It does not overwrite last-good data on failure.
 - No API production deployment, live browser/API request, iPhone smoke or website deployment was performed.
