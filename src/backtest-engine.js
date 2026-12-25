@@ -27,7 +27,7 @@ function sampleStdDev(values) {
   return Math.sqrt(values.reduce((sum, value) => sum + ((value - average) ** 2), 0) / (values.length - 1));
 }
 
-function summarizeTrades(trades, evaluationBars, buySignals, sellSignals, suppressedSignals, gapSkipped, options, bars1h) {
+function summarizeTrades(trades, evaluationBars, buySignals, sellSignals, suppressedSignals, gapSkipped, options, bars1h, symbol, candleCounts, tradeEventCount) {
   const wins = trades.filter((trade) => trade.netR > 1e-12);
   const losses = trades.filter((trade) => trade.netR < -1e-12);
   const breakeven = trades.length - wins.length - losses.length;
@@ -59,6 +59,8 @@ function summarizeTrades(trades, evaluationBars, buySignals, sellSignals, suppre
   return {
     schemaVersion: '1.0',
     strategyVersion: STRATEGY_VERSION,
+    market: { exchange: 'binance_futures', symbol },
+    input: { sourceAsOfTime: options.dataAsOfTime, candleCounts, tradeEventCount },
     source: { exchange: 'binance_futures', tradeTape: 'binance_futures_aggTrades' },
     status: tradeCount === 0 ? 'no_trades' : tradeCount < options.minimumTradesForInterpretation ? 'insufficient_sample' : 'evaluated',
     evaluation: {
@@ -181,7 +183,7 @@ export function backtestFuturesStrategy({
     price: Number(event?.price),
     time: Number(event?.time),
   })).sort((a, b) => a.time - b.time);
-  if (events.some((event) => event.exchange !== 'binance_futures' || event.symbol !== symbol || !Number.isFinite(event.price) || event.price <= 0 || !Number.isSafeInteger(event.time) || event.time > dataAsOfTime)) {
+  if (events.some((event) => event.exchange !== 'binance_futures' || event.symbol !== symbol || !Number.isFinite(event.price) || event.price <= 0 || !Number.isSafeInteger(event.time) || event.time >= dataAsOfTime)) {
     return empty('invalid_data', 'Trade events must be Binance USD-M Futures events with positive prices, integer millisecond timestamps and the exact requested symbol only.');
   }
 
@@ -318,5 +320,5 @@ export function backtestFuturesStrategy({
 
   if (position) closePosition(bars1h.at(-1), bars1h.at(-1).close, 'end_of_data', bars1h.length - 1);
 
-  return summarizeTrades(trades, evaluationBars, buySignals, sellSignals, suppressedSignals, gapSkipped, options, bars1h);
+  return summarizeTrades(trades, evaluationBars, buySignals, sellSignals, suppressedSignals, gapSkipped, options, bars1h, symbol, { '1h': bars1h.length, '4h': bars4h.length, '1d': bars1d.length }, events.length);
 }
