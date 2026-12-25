@@ -10,7 +10,7 @@ assert.match(app, /relativeVolume/, 'Relative-volume data must be calculated and
 assert.match(app, /trend1h/, 'One-hour trend must be available');
 assert.match(app, /trend4h/, 'Four-hour trend must be available');
 assert.match(app, /parseCompletedCandles/, 'Indicators must use validated completed candles');
-assert.match(app, /fetch\(api\+'\/time'\)/, 'Binance server time must be used for candle finality');
+assert.match(app, /fetchJson\(api\+'\/time'\)/, 'Binance server time must be used for candle finality through the bounded request helper');
 assert.match(app, /refreshInFlight\.current/, 'Periodic refreshes must not overlap');
 assert.match(app, /isValidFuturesSymbol/, 'Direct profile symbols must be validated');
 assert.match(app, /ticker\/24hr\?symbol=/, 'Coin profiles must fetch their selected symbol directly');
