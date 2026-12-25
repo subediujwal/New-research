@@ -3,7 +3,7 @@
 **Last updated:** 2026-12-25  
 **Repository:** `subediujwal/New-research`  
 **Production branch:** `website`  
-**Active development branch:** `feat/global-coin-search-integration`  
+**Active development branch:** `feat/market-movers-and-search`  
 **Live site:** https://new-research-market-dashboard.onrender.com  
 **Render static service:** `new-research-market-dashboard` (`srv-dcmlnjjrjlhs73cb4870`)  
 **Related API repository:** [subediujwal/crypto-live-data-network](https://github.com/subediujwal/crypto-live-data-network)  
@@ -27,7 +27,7 @@ A BUY/SELL label is a conditional research scenario, not a guaranteed prediction
 - [x] Existing rule-based BUY/SELL/HOLD calculation uses 1h/4h EMA, RSI, ATR and relative volume; methodology and heuristic-score disclosures exist.
 - [x] Last-good snapshot retention, separate attempt/success timestamps and an in-flight refresh guard are implemented.
 - [x] PR #3 added Binance attribution and CC BY-NC-SA 4.0 notice; it was merged as `ad61d5c32e1d5dba3dc638b07d58bad14673088f`. Render deploy triggered; verify its final state before treating it as live.
-- [ ] Global Coin Search is not yet present in this React website. The separate API repository has global search/profile endpoints, but this static site does not call them yet.
+- [x] Global Coin Search is implemented in the React feature branch and embedded in the Market workspace by website PR #5; it is not yet deployed. API CORS/deployment and live browser verification remain release blockers.
 - [ ] Existing Futures BUY/SELL scenarios do not yet require a fresh event-time-verified latest Futures trade, a completed 1d confirmation, or historical out-of-sample validation.
 - [ ] No independent backtest/performance report certifies the current rule's predictive quality.
 
@@ -41,11 +41,11 @@ A BUY/SELL label is a conditional research scenario, not a guaranteed prediction
 - [x] Confirmed static-site auto-deploy is enabled from `website`; feature branches/PRs do not deploy. Do not merge PR #4 until the API CORS dependency is deployed and browser smoke tests pass.
 
 ### Step 2 — Integrate Global Coin Search into the live website (P0)
-- [x] Added the Global Coin Search workspace to the dashboard navigation in PR #4; homepage prominence and mobile layout remain to be reviewed.
+- [x] Reused the existing Global Coin Search component inside the Market workspace in PR #5; no separate top-level search workspace remains. Mobile layout and live API/browser access remain to be verified.
 - [x] Connected the component to `GET /api/v1/coins` with configurable `VITE_API_BASE_URL` and the Render API URL as default. Runtime browser access awaits the separate CORS PR and API deploy.
 - [x] Search is user-submitted (Enter/Search only, not per keystroke), prior requests are aborted/discarded, and Retry-After is surfaced. Shared API request budget remains server-enforced.
 - [x] Search UI displays provider rank, available USD price/market cap/24h volume/change, per-asset source/receipt timestamps, data status and CoinLore attribution. Backend provider-ID search coverage is being audited separately.
-- [ ] Support ambiguous ticker results, no results, pagination/limits, loading, offline, 429, 451 and API-unavailable states.
+- [x] Implemented explicit empty, loading, error, Retry-After, no-results and paginated browse/search-limit states; end-to-end 429/451/offline browser testing remains open.
 - [ ] Never infer asset identity from ticker alone; preserve the CoinLore provider ID for profile routing.
 - [x] Search results link to the existing API-served `/asset/{coin_id}` full research profile in a separate tab, preserving the React search page.
 - [x] Global search is on demand and paginated (50 per browse page, up to 20 search matches); no Top 10,000 list is preloaded. The compact Top 10 Futures overview remains.
@@ -138,3 +138,18 @@ A BUY/SELL label is a conditional research scenario, not a guaranteed prediction
 - CI run [51685927157](https://github.com/subediujwal/New-research/actions/runs/51685927157) passed: UI audit passed, research-engine tests passed, TypeScript/Vite production build passed.
 - The React search UI calls the existing global catalogue API and opens the existing API-served full asset profile. The API service currently lacks CORS for the static-site origin.
 - API CORS PR #85 is open. GitHub Actions on the private API repository has repeatedly failed before runner allocation (`runner_id=0`, no steps/logs), including retries; no CORS test execution is claimed yet. Keep PR #4 unmerged until CORS is merged/deployed and browser smoke tests succeed.
+
+
+## 2026-12-25 — Market movers and Market search integration (PR #5)
+
+- PR: https://github.com/subediujwal/New-research/pull/5
+- Branch: `feat/market-movers-and-search`, based on the Global Coin Search implementation branch and retargeted to `website` for the repository's required CI workflow.
+- Exact tested head: `8ee45d719404feb82d512b7618c70817e19f52b6`.
+- First CI run `51711515216`: `npm test` passed; `npm run build` caught a TypeScript inference error for the eligible-symbol Set. Corrected by explicitly typing `Set<string>`.
+- Second exact-head CI run `51711595373`: **passed**. npm install, `npm test`, and `npm run build` all passed. No production smoke was run because this was a pull-request event.
+- Added pure `rankMarketMovers` helper. It ranks the full exchangeInfo-eligible USDT perpetual ticker set by 24h percentage change, separates positive and negative moves, rejects malformed/non-finite/zero-price/missing-volume records, deduplicates symbols, excludes non-eligible contracts/stablecoin bases, uses deterministic tie-breaks and caps each list at ten.
+- Market now displays separate Top 10 Gainers and Top 10 Losers panels with base/contract symbol, price, 24h change, quote volume, Binance Futures source, latest successful receipt time, and a retained-snapshot warning after refresh failure.
+- Binance Futures exchangeInfo supplies asset symbols, not canonical display names; the UI explicitly discloses that it does not guess coin names.
+- Existing Global Coin Search is now rendered inside Market above the mover panels; it is no longer a separate top-level navigation item.
+- Automated tests cover ordering, ties, duplicates, empty responses, list cap, zero/invalid price, missing volume, non-finite change and eligible-symbol filtering.
+- Still open: API CORS code is not yet deployed to the Free Render API service; no live browser-origin search verification, iPhone layout verification or production deployment has occurred. PR #5 remains draft. Do not merge/deploy until API CORS and licensing/access gates are satisfied.
