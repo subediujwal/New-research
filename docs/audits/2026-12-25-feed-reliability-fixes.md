@@ -21,3 +21,7 @@ Also: `npm test` passes, with new cases for gaps, staleness, cooldown and price 
 - `render.yaml` defines a `new-research-api` stub that always returns UNAVAILABLE.
 - RSI uses a simple 14-period average, not Wilder smoothing, so it can differ from exchange charts. Not changed: it would change signals.
 - Live connectivity and Render settings are NOT VERIFIED.
+
+## Optional API connection panel
+`src/ApiStatusPanel.tsx` appears under Data sources only when `VITE_API_BASE_URL` is set at build time.
+It calls the API's `/api/v1/ai/snapshot` endpoint, which exists only after that API branch is deployed.
