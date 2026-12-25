@@ -1,4 +1,9 @@
 import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
+import { mkdtempSync, writeFileSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { backtestFuturesStrategy } from '../src/backtest-engine.js';
 
 const HOUR = 3_600_000;
@@ -59,6 +64,26 @@ assert.equal(report.market.exchange, 'binance_futures');
 assert.equal(report.market.symbol, 'BTCUSDT');
 assert.ok(report.input.sourceAsOfTime === dataAsOfTime);
 assert.equal(report.input.candleCounts['1h'], raw1h.length);
+
+const tempDir = mkdtempSync(join(tmpdir(), 'futures-backtest-cli-'));
+try {
+  const inputPath = join(tempDir, 'synthetic-input.json');
+  writeFileSync(inputPath, JSON.stringify({
+    exchange: 'binance_futures',
+    symbol: 'BTCUSDT',
+    tradeTapeSource: 'synthetic_test_fixture',
+    allowSyntheticTestFixture: true,
+  }));
+  const cliPath = fileURLToPath(new URL('./run-backtest.mjs', import.meta.url));
+  const cliSyntax = spawnSync(process.execPath, ['--check', cliPath], { encoding: 'utf8' });
+  assert.equal(cliSyntax.status, 0, 'the local backtest CLI must be valid JavaScript');
+  const cliResult = spawnSync(process.execPath, [cliPath, inputPath], { encoding: 'utf8' });
+  assert.equal(cliResult.status, 2, 'the CLI must reject synthetic test data as a performance input');
+  assert.match(cliResult.stderr, /real Binance USD-M Futures aggTrades event tape is required/i);
+} finally {
+  rmSync(tempDir, { recursive: true, force: true });
+}
+
 assert.ok(report.evaluation.startIndex > 0, 'the evaluation period must follow a chronological warmup segment');
 assert.ok(report.signals.buy > 0, 'synthetic bullish fixtures should exercise the BUY signal path');
 assert.equal(report.signals.sell, 0);
