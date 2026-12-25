@@ -124,14 +124,18 @@ def prepare_public_report(report: dict, attempted_at: str) -> dict | None:
 def history_entry(report: dict) -> dict:
     symbols = []
     for item in report.get("reports", []):
-        request = item.get("request", {})
-        analysis = item.get("technical_analysis", {})
+        request = item.get("request") if isinstance(item, dict) else {}
+        analysis = item.get("technical_analysis") if isinstance(item, dict) else {}
+        quality = item.get("data_quality") if isinstance(item, dict) else {}
+        request = request if isinstance(request, dict) else {}
+        analysis = analysis if isinstance(analysis, dict) else {}
+        quality = quality if isinstance(quality, dict) else {}
         symbols.append({
             "symbol": request.get("symbol"),
             "exchange": request.get("exchange"),
             "trend": analysis.get("trend"),
             "rsi_14": analysis.get("rsi_14"),
-            "recent_trade_live_verified": item.get("data_quality", {}).get("recent_trade_live_verified", False),
+            "recent_trade_live_verified": quality.get("recent_trade_live_verified") is True,
         })
     return {
         "generated_at": report.get("generated_at"),
