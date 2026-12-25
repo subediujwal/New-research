@@ -85,7 +85,7 @@ assert.equal(bullish.tradeReceivedAt, 1_800_000_000_000);
 assert.equal(bullish.bookFresh, true);
 assert.ok(Math.abs(bullish.spreadBps - 15.3846153846) < 0.0001);
 assert.equal(bullish.bidNotionalUsd, 259.8);
-assert.equal(bullish.askNotionalUsd, 390.3);
+assert.ok(Math.abs(bullish.askNotionalUsd - 390.3) < 1e-9, 'ask notional should match the decimal fixture within floating-point precision');
 assert.equal(bullish.bookAgeMs, 1_000);
 
 const bearish = build({
