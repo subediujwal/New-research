@@ -73,13 +73,14 @@ A BUY/SELL label is a conditional research scenario, not a guaranteed prediction
 - [ ] Historical out-of-sample performance is not validated; see Step 5.
 
 ### Step 5 — Historical backtesting and performance validation (P0)
-- [ ] Build a deterministic historical evaluator using timestamp-aligned completed Futures candles and historical trade/mark-price data where licensing permits.
-- [ ] Prevent look-ahead bias, survivorship bias, leakage, duplicate bars and ambiguous same-bar stop/target ordering.
-- [ ] Model maker/taker fees, spread, slippage, funding and realistic entry/exit delay; do not assume zero costs.
-- [ ] Use walk-forward and out-of-sample periods across bull, bear and sideways regimes.
-- [ ] Report sample count, signal frequency, win/loss distribution, expectancy, drawdown, profit factor, holding time, risk/reward and uncertainty.
-- [ ] Compare against HOLD and simple baselines; retain losing periods and failed symbols.
-- [ ] Version the strategy, inputs, outputs and results. Do not claim profitability or calibrated probability without independent evidence.
+- [x] Add a local-only deterministic evaluator for Binance USD-M Futures using contiguous completed 1h/4h/1d candles and exact-symbol historical Futures trade events; reject other venues and incomplete/future inputs. No market data is fetched or uploaded by the harness.
+- [x] Prevent look-ahead in the evaluator with a chronological 70% warmup / 30% holdout, event-time cutoffs, next-hour-open entries, gap-invalidated entry skips, duplicate/gap/alignment rejection and stop-first same-bar ambiguity handling. Historical exchangeInfo/delisted-contract data is still needed to address survivorship bias.
+- [x] Add configurable per-side fees/slippage, fixed risk sizing, non-overlapping positions and maximum holding period. [ ] Funding, exchange fee tiers, spread/depth impact and liquidation/margin effects are not yet modeled; do not interpret the defaults as actual account costs.
+- [ ] Extend the single chronological holdout to walk-forward tests across bull, bear and sideways regimes and multiple historically eligible symbols.
+- [x] Produce a versioned report schema with sample count, signal frequency, win/loss distribution, win-rate and expectancy uncertainty intervals, expectancy, drawdown, profit factor, holding time, planned reward/risk and trade details. No empirical performance report exists yet.
+- [x] Compare with HOLD and an unlevered price-only buy-and-hold reference; the baseline is explicitly not exposure-matched to the risk-sized strategy.
+- [x] Version the strategy (futures-evidence-v1), report schema, exchange/symbol, candle counts, trade-event count and source as-of timestamp. Do not claim profitability or calibrated probability.
+- [ ] Obtain a legally usable, representative historical Futures candle + aggTrade dataset, run the evaluator, review data coverage/survivorship and publish the first empirical report. Synthetic fixtures are test mechanics only, not market performance.
 
 ### Step 6 — Research data expansion and provenance (P1)
 - [ ] Inventory free/public market-fundamental, derivatives, DeFi and on-chain sources; document license, attribution, quotas, timestamps, coverage, caching and persistence before integration.
@@ -290,3 +291,15 @@ A BUY/SELL label is a conditional research scenario, not a guaranteed prediction
 - The durable archive remains manual-only; scheduled publication is still paused pending backend exact-head tests, authorized API deployment, and provider-rights clearance.
 - Global Coin Search is correctly labelled CoinLore because API `GET /api/v1/coins` and profile routes still use CoinLore. The separate CoinGecko adapter in the API repository is not wired into the active route and requires `COINGECKO_DEMO_API_KEY`; do not present it as the active source until migration and testing are complete.
 - API CORS is merged in source but Render API is not deployed to that commit. CoinLore public redistribution and Binance public feed hosting remain licensing blockers. No production deployment or paid resource was used.
+
+
+## 2026-12-25 — Offline Futures backtest harness (Step 5 partial)
+
+- Added src/backtest-engine.js, a local-only chronological holdout evaluator that calls the existing buildFuturesResearch rules on completed 1h/4h/1d Binance USD-M Futures candles and exact-symbol historical Futures trade events. It requires exchange=binance_futures; cross-venue and cross-symbol inputs are rejected.
+- Added strict source dataAsOfTime handling: unfinished/future candles and events at/after the snapshot cutoff are rejected. A candle-only dataset cannot pass the live latest-trade gate; no synthetic trade is fabricated by the production evaluator.
+- Entry is at the next 1h open. Gap-invalidated entries are skipped. If stop and target are both touched in one 1h bar, the stop is assumed first. The harness supports configurable per-side fees/slippage, fixed fractional risk, no overlapping positions and a maximum holding period.
+- Reports include exchange/symbol, source as-of time, input candle/trade counts, strategy/schema version, buy/sell frequency, trade count, win/loss/breakeven, Wilson win-rate interval, expectancy and approximate interval, profit factor, drawdown, holding time, planned reward/risk, trade details, HOLD and unlevered buy-and-hold baselines. The buy-and-hold reference is explicitly not exposure-matched.
+- Added scripts/run-backtest.mjs and docs/BACKTESTING.md. Inputs/outputs stay local; the CLI does not fetch or upload market data. npm test now includes a synthetic mechanics suite.
+- CI run 51718045461 passed npm install, all npm tests and the TypeScript/Vite build on commit 38bf766ff585e360ae7aa37c9814cc24e4581026. Later extended tests for source-cutoff provenance, fee/slippage sensitivity, stop-first handling and gap skips are queued in run 51718228886 on a newer commit; do not mark the newest head green until it finishes.
+- Step 5 remains partial: no licensed historical trade tape or representative candle dataset is bundled, so no empirical metrics, walk-forward regime comparison, survivorship audit or profitability conclusion has been produced. Funding, exchange fee tiers, spread/depth impact, liquidation and margin effects are not modeled.
+- No production deployment, API deployment, paid resource, data download or trading action occurred.
