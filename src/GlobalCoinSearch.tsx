@@ -91,7 +91,7 @@ export default function GlobalCoinSearch({futuresSymbolByBase}:{futuresSymbolByB
     <p className="fine-print">Search is submitted only when you press Enter or Search, to respect provider request limits. Search matches are limited to 20 per query; browse mode is paginated.</p>
    </form>
    {error&&<div className="warning-banner"><AlertTriangle size={15}/>{error}</div>}
-   {(result?.price_data_status==='unavailable'||result?.price_data_error)&&<div className="warning-banner"><AlertTriangle size={15}/> Aggregated price data is unavailable. {result.limitations?.join(' ')||'Coin names and tickers may still be searchable.'}</div>}
+   {(result?.price_data_status==='unavailable'||result?.price_data_error)&&<div className="warning-banner"><AlertTriangle size={15}/> Aggregated price data is unavailable. {result.price_data_error||result.limitations?.join(' ')||'Coin names and tickers may still be searchable.'}</div>}
    <div className="global-search-meta">
     <span>{loading?'Loading provider catalogue…':result?result.search?('Search results for “'+result.search+'” · '+result.total+' matches'):(result.total.toLocaleString()+' catalogue assets'):'Waiting for catalogue'}</span>
     <button className="outline" type="button" onClick={()=>setReload(value=>value+1)} disabled={loading}><RefreshCw size={13}/> Refresh results</button>
