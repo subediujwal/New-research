@@ -40,6 +40,7 @@ assert.match(globalSearch, /onSubmit/, 'Search requests must be user-submitted, 
 assert.match(globalSearch, /search_result_limit|Search matches are limited to 20/, 'Provider search result limits must be disclosed');
 assert.match(globalSearch, /Retry-After/, 'Provider retry guidance must be surfaced');
 assert.match(globalSearch, /PUBLIC DISPLAY RIGHTS PENDING/, 'CoinLore public-display permission must remain visibly gated');
+assert.match(globalSearch, /Terms §4 restricts automated bots\/data mining\/scraping/, 'CoinLore automated-access terms conflict must be disclosed');
 assert.match(globalSearch, /express written consent/, 'Attribution must not be represented as redistribution permission');
 assert.doesNotMatch(globalSearch, /CoinLore data is used under its API terms with visible attribution/, 'Do not claim public redistribution rights are cleared');
 assert.match(app, /function ResearchInsights\(/, 'Research insights view must exist');
