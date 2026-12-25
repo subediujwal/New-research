@@ -68,6 +68,11 @@ assert.match(app, /isValidFuturesSymbol/, 'Direct profile symbols must be valida
 assert.match(app, /ticker\/24hr\?symbol=/, 'Coin profiles must fetch their selected symbol directly');
 assert.match(app, /setDetailCoin/, 'Direct profile responses must have independent state');
 assert.match(app, /detailReload/, 'Profile refresh must reload the selected symbol');
+assert.match(app, /function HourlyAnalysis\(/, 'Hourly Analysis view must exist');
+assert.match(app, /\/api\/v1\/research\/hourly\/latest/, 'Hourly Analysis must expose the existing on-demand API report');
+assert.match(app, /Generate live snapshot/, 'Hourly Analysis must provide a user-triggered live snapshot action');
+assert.match(app, /fetchJsonResult\(researchApiBase\+'\/api\/v1\/research\/hourly\/latest',90_000\)/, 'Live hourly report request must have a bounded wake-up/network timeout');
+assert.match(app, /reportSource==='live'/, 'Live on-demand reports must preserve their distinct provenance from the archive');
 assert.match(app, /function AuditReports\(/, 'Published audit reports view must exist');
 assert.match(app, /reports\/index\.json/, 'Audit report catalogue must load its versioned manifest');
 assert.match(app, /Read full audit on GitHub/, 'Published reports must link to the versioned source report');
