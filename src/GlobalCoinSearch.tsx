@@ -10,7 +10,7 @@ type GlobalCoin={
 type GlobalDirectory={
  source:string;source_url:string;catalogue_received_at:string|null;catalogue_count:number|null;
  search:string;page:number;limit:number;total:number;pages:number;search_limited:boolean;
- search_result_limit:number;live_verified:boolean;coins:GlobalCoin[];price_data_status:string;limitations:string[];
+ search_result_limit:number;live_verified:boolean;coins:GlobalCoin[];price_data_status:string;price_data_error?:string|null;attribution?:string;attribution_url?:string;limitations:string[];
 };
 
 const API_BASE=(import.meta.env.VITE_API_BASE_URL||'https://crypto-live-data-network-api.onrender.com').replace(/\/+$/,'');
@@ -91,7 +91,7 @@ export default function GlobalCoinSearch({futuresSymbolByBase}:{futuresSymbolByB
     <p className="fine-print">Search is submitted only when you press Enter or Search, to respect provider request limits. Search matches are limited to 20 per query; browse mode is paginated.</p>
    </form>
    {error&&<div className="warning-banner"><AlertTriangle size={15}/>{error}</div>}
-   {result?.price_data_status==='price_unavailable'&&<div className="warning-banner"><AlertTriangle size={15}/> Aggregated price data is unavailable. {result.limitations?.join(' ')||'Coin names and tickers may still be searchable.'}</div>}
+   {(result?.price_data_status==='unavailable'||result?.price_data_error)&&<div className="warning-banner"><AlertTriangle size={15}/> Aggregated price data is unavailable. {result.limitations?.join(' ')||'Coin names and tickers may still be searchable.'}</div>}
    <div className="global-search-meta">
     <span>{loading?'Loading provider catalogue…':result?result.search?('Search results for “'+result.search+'” · '+result.total+' matches'):(result.total.toLocaleString()+' catalogue assets'):'Waiting for catalogue'}</span>
     <button className="outline" type="button" onClick={()=>setReload(value=>value+1)} disabled={loading}><RefreshCw size={13}/> Refresh results</button>
@@ -119,7 +119,7 @@ export default function GlobalCoinSearch({futuresSymbolByBase}:{futuresSymbolByB
   </section>
   <section className="panel">
    <h2>Source and data quality</h2>
-   <div className="source-row"><div><b>CoinGecko API · global catalogue</b><small>Aggregated provider market data; not an exchange-specific latest trade.</small></div><span className="source-state pending">COINGECKO ATTRIBUTION REQUIRED</span></div>
+   <div className="source-row"><div><b>CoinGecko API · global catalogue</b><small>Aggregated provider market data; not an exchange-specific latest trade.</small></div><span className="source-state pending">ATTRIBUTION DISPLAYED · RIGHTS REVIEW PENDING</span></div>
    <div className="source-meta">
     <div><span>Catalogue received</span><b>{sourceTime(result?.catalogue_received_at)}</b></div>
     <div><span>Search result limit</span><b>{result?.search_limited?'Up to 20 matches':'50 assets per browse page'}</b></div>
