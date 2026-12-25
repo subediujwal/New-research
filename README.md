@@ -85,3 +85,8 @@ The production branch's GitHub Actions smoke check validates both the deployed h
 ## Data license and attribution
 
 The live dashboard uses public Binance USDⓈ-M Futures market data and displays derived research indicators. Binance's API Market Data Terms (version 1.0, updated 4 December 2026) state that covered datasets are licensed under CC BY-NC-SA 4.0 for non-commercial use, and that redistributed derivative work must attribute Binance and retain the same license. Commercial use requires a separate written Binance data license. If this website is monetized or used commercially, the Binance data source must be disabled until an appropriate written license is obtained. See the [Binance API Market Data Terms](https://bin.bnbstatic.com/static/cms/cg08ou2ak0tn7mcplvfg/file/357e770240217327e18cb0709bffb5012253c00efaa7b52eb96add4d2fdb99c9.pdf) and [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/). The site is not affiliated with or endorsed by Binance. The data license applies to the market data and derivative research, not automatically to the website's source code.
+
+
+## Production resilience
+
+The dashboard hardening candidate applies 15-second timeouts to public market-data requests, distinguishes region restrictions, rate limits and transient HTTP failures, and rejects incomplete quote/funding fields instead of substituting zero. It is under review in PR #8 and is not live until approved and deployed.
