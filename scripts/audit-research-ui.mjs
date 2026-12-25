@@ -72,6 +72,11 @@ assert.doesNotMatch(app, /Research notes module remains available for future per
 assert.match(readme, /Research data and provenance/, 'Research data limitations must be documented');
 assert.match(readme, /Data license and attribution/, 'Data license and attribution must be documented');
 assert.match(readme, /CC BY-NC-SA 4[.]0/, 'README must disclose the data license');
+assert.match(readme, /50 contiguous, aligned, completed candles on each of 1h, 4h and 1d/, 'README must document multi-timeframe candle requirements');
+assert.match(readme, /no more than 30 seconds old by Binance server time/, 'README must document latest-trade freshness');
+assert.match(readme, /not Wilder smoothing/, 'README must disclose the RSI/ATR smoothing method');
+assert.match(readme, /walk-forward\/out-of-sample backtest/, 'README must disclose the missing out-of-sample validation');
+assert.match(readme, /Best-bid\/ask spread, order-book depth, open interest, basis and taker-flow are not yet inputs/, 'README must disclose missing liquidity/derivatives inputs');
 
 
 assert.match(app, /<MarketMoverList title="Top 10 Gainers"/, 'Market must show a separate Top 10 Gainers list');
