@@ -96,10 +96,11 @@ A BUY/SELL label is a conditional research scenario, not a guaranteed prediction
 - [ ] Bound request concurrency and avoid per-minute refresh storms; validate against the existing load/capacity audit.
 
 ### Step 8 — Licensing, security and operations (P0 release gate)
-- [ ] Keep the site non-commercial while using Binance datasets under CC BY-NC-SA 4.0; no ads, sponsorship, paid signals, affiliate compensation or resale without a separate written enterprise license.
-- [ ] Preserve Binance attribution and the same CC BY-NC-SA 4.0 license on redistributed derivatives.
-- [ ] Preserve CoinLore API attribution and comply with its documented fair-use pacing/cache guidance.
-- [ ] Confirm whether the intended public display of Binance-derived chart/candle and signal outputs is covered by the current terms; seek written clarification if uncertain.
+- [ ] Keep the project strictly non-commercial: no ads, sponsorship, paid signals, affiliate compensation, monetization or resale.
+- [ ] Binance API Market Data Terms grant CC BY-NC-SA 4.0 non-commercial use and require attribution/share-alike for redistributed derivatives, but also restrict hosting of datasets or derivative real-time/historical feeds. Written clarification is required for public live website hosting and the precise USD-M Futures endpoint scope.
+- [ ] Preserve visible Binance attribution and the same CC BY-NC-SA 4.0 license on any redistributed derivative work; never imply Binance endorsement.
+- [ ] CoinLore's API documentation allows website use with attribution, but its separate Terms of Service prohibit copying/redistributing content without express written consent. Obtain written clarification before exposing CoinLore-backed search/profile data publicly.
+- [ ] CoinPaprika Free is personal-use only; customer-facing redistribution requires Enterprise. No paid plan is authorized. Do not assume non-commercial intent alone clears public display.
 - [ ] Verify API CORS, route budgets, cache isolation, input validation and that no API keys/secrets are embedded in browser code.
 - [ ] No exchange account endpoints, credentials, order placement or automated execution.
 
@@ -184,3 +185,11 @@ A BUY/SELL label is a conditional research scenario, not a guaranteed prediction
 - The archive publisher now rejects local-receipt-time candles, incomplete windows, insufficient candle history and missing last-completed-close metadata. It preserves the last-good report and records an unavailable attempt instead.
 - Main-branch archive unit run `51714271858` passed after adding these gates.
 - React Hourly Analysis UI now explicitly says the archive is manual-only and the hourly schedule is paused pending the API verification release gate.
+
+
+## 2026-12-25 — PR #5 latest exact-head verification and licensing status
+
+- Current PR #5 head: 839433ac84e9a875736c6bc87f0941a32eabad85. Exact-head GitHub Actions run 51714492678 passed npm install, npm test and npm run build.
+- Earlier runs 51714346752, 51714359585 and 51714413377 failed because the audit script expected a specific Hourly Analysis schedule-pause phrase that was absent from the UI copy. The UI disclosure/test was corrected; the latest exact-head run passed.
+- The hourly archive workflow is still manual-only; schedule paused until API PR #90 is tested, merged, separately deployed with authorization, and a manual archive run confirms eligible Binance Spot candles.
+- CoinLore public display, CoinPaprika public distribution, and Binance public live-feed hosting remain licensing release gates. No production deployment or browser/iPhone smoke test occurred.
