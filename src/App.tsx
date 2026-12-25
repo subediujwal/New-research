@@ -9,6 +9,29 @@ type Coin={symbol:string;base:string;price:number;change:number;volume:number;si
 type AuditReport={id:string;title:string;date:string;summary:string;url:string};
 const fmt=(n:number)=>n>=1000?n.toLocaleString('en-US',{maximumFractionDigits:2}):n>=1?n.toFixed(3):n.toFixed(6);
 const cash=(n:number)=>n>=1e9?'USD '+(n/1e9).toFixed(2)+'B':'USD '+(n/1e6).toFixed(1)+'M';
+const REQUEST_TIMEOUT_MS=15000;
+async function fetchJson(url:string,timeoutMs=REQUEST_TIMEOUT_MS){
+ const controller=new AbortController();
+ const timer=window.setTimeout(()=>controller.abort(),timeoutMs);
+ try{
+  const response=await fetch(url,{signal:controller.signal});
+  let data:any=null;
+  try{data=await response.json()}catch{}
+  return {response,data};
+ }catch(error){
+  if(error instanceof Error&&error.name==='AbortError')throw new Error('Market-data request timed out after '+Math.round(timeoutMs/1000)+' seconds. Check your network and retry.');
+  throw error;
+ }finally{window.clearTimeout(timer);}
+}
+function providerFailure(responses:Response[]){
+ const restricted=responses.find(r=>r.status===451||r.status===403);
+ if(restricted)return 'Binance Futures market data is restricted from this network or region (HTTP '+restricted.status+').';
+ const limited=responses.find(r=>r.status===429);
+ if(limited){const wait=limited.headers.get('Retry-After');return 'Binance Futures rate limit reached.'+(wait?' Retry after '+wait+' seconds.':' Respect provider backoff before retrying.');}
+ const failed=responses.find(r=>!r.ok);
+ if(failed)return 'Binance USDⓈ-M Futures API returned HTTP '+failed.status+'. Retry later; no new signal is calculated from this failed refresh.';
+ return '';
+}
 function ema(a:number[],p:number){let v=a.slice(0,p).reduce((x,y)=>x+y,0)/Math.min(p,a.length),k=2/(p+1);for(let i=p;i<a.length;i++)v=a[i]*k+v*(1-k);return v}
 function calcRsi(a:number[]){let g=0,l=0;for(let i=a.length-14;i<a.length;i++){const d=a[i]-a[i-1];if(d>0)g+=d;else l-=d}return l===0?100:100-100/(1+g/l)}
 function calcAtr(b:Bar[]){let sum=0;for(let i=b.length-14;i<b.length;i++){const p=b[i-1].close;sum+=Math.max(b[i].high-b[i].low,Math.abs(b[i].high-p),Math.abs(b[i].low-p))}return sum/14}
@@ -26,18 +49,18 @@ function buildCoin(t:any,raw:any[],funding:any,raw4:any[],serverTime:number):Coi
  const trend1h=latest1h.close>e20&&e20>e50?'BULLISH':latest1h.close<e20&&e20<e50?'BEARISH':'MIXED';
  const up=latest1h.close>e20&&e20>e50&&trend4h==='BULLISH'&&rsi>=50&&rsi<=70&&rsi4h>50&&ratio>=1;
  const down=latest1h.close<e20&&e20<e50&&trend4h==='BEARISH'&&rsi<=50&&rsi>=30&&rsi4h<50&&ratio>=1;
- const signal=up?'BUY':down?'SELL':'HOLD',price=Number(t.lastPrice);
- if(!Number.isFinite(price)||price<=0)return null;
+ const signal=up?'BUY':down?'SELL':'HOLD',price=Number(t.lastPrice),change=Number(t.priceChangePercent),volume=Number(t.quoteVolume),fundingRate=Number(funding?.lastFundingRate);
+ if(!Number.isFinite(price)||price<=0||!Number.isFinite(change)||!Number.isFinite(volume)||volume<=0||!Number.isFinite(fundingRate))return null;
  const score=Math.round(Math.min(99,Math.max(1,signal==='HOLD'?35+Math.abs(rsi-50)*.3:65+Math.abs(rsi-50)*.8+Math.min(15,ratio*5))));
  const stop=signal==='BUY'?price-1.5*atr:signal==='SELL'?price+1.5*atr:0;
  const target=signal==='BUY'?price+3*atr:signal==='SELL'?price-3*atr:0;
- return {symbol:t.symbol,base:t.symbol.replace('USDT',''),price,change:Number(t.priceChangePercent),volume:Number(t.quoteVolume),signal,score,rsi,ema20:e20,ema50:e50,funding:Number(funding?.lastFundingRate||0),rsi4h,atr,stop,target,trend4h,trend1h,relativeVolume:ratio,latest4hCloseTime:latest4h.closeTime,bars};
+ return {symbol:t.symbol,base:t.symbol.replace('USDT',''),price,change,volume,signal,score,rsi,ema20:e20,ema50:e50,funding:fundingRate,rsi4h,atr,stop,target,trend4h,trend1h,relativeVolume:ratio,latest4hCloseTime:latest4h.closeTime,bars};
 }
 export default function App(){const [coins,setCoins]=useState<Coin[]>([]),[err,setErr]=useState(''),[busy,setBusy]=useState(false),[updated,setUpdated]=useState(0),[lastSuccess,setLastSuccess]=useState(0),[tab,setTab]=useState('Overview');
 const detail=window.location.hash.startsWith('#/coin/'),symbol=(window.location.hash.split('/').pop()||'').toUpperCase();
 const [detailCoin,setDetailCoin]=useState<Coin|null>(null),[detailError,setDetailError]=useState(''),[detailBusy,setDetailBusy]=useState(false),[detailReload,setDetailReload]=useState(0);
 const refreshInFlight=useRef(false);
-const refresh=useCallback(async()=>{if(refreshInFlight.current)return;refreshInFlight.current=true;setBusy(true);setErr('');try{const [exr,tr,pr,trm]=await Promise.all([fetch(api+'/exchangeInfo'),fetch(api+'/ticker/24hr'),fetch(api+'/premiumIndex'),fetch(api+'/time')]);if(!exr.ok||!tr.ok||!pr.ok||!trm.ok){const code=[exr.status,tr.status,pr.status,trm.status].find(x=>x===451||x===403);throw Error(code?'Binance Futures market data is restricted from this network or region (HTTP '+code+').':'Binance USDⓈ-M Futures API unavailable.');}const ex=await exr.json(),tickers=await tr.json(),premiums=await pr.json(),clock=await trm.json(),serverTime=Number(clock.serverTime);if(!Number.isFinite(serverTime))throw Error('Binance server time unavailable; completed candles cannot be verified.');const allowed=new Set(ex.symbols.filter((s:any)=>s.status==='TRADING'&&s.contractType==='PERPETUAL'&&s.quoteAsset==='USDT'&&!stable.has(s.baseAsset)).map((s:any)=>s.symbol));const premiumMap=new Map(premiums.map((p:any)=>[p.symbol,p]));const ranked=tickers.filter((t:any)=>allowed.has(t.symbol)&&Number(t.quoteVolume)>0).sort((a:any,b:any)=>Number(b.quoteVolume)-Number(a.quoteVolume)).slice(0,10);const rows=await Promise.all(ranked.map(async(t:any)=>{const [k,k4]=await Promise.all([fetch(api+'/klines?symbol='+t.symbol+'&interval=1h&limit=100'),fetch(api+'/klines?symbol='+t.symbol+'&interval=4h&limit=100')]);if(!k.ok||!k4.ok)return null;return buildCoin(t,await k.json(),premiumMap.get(t.symbol),await k4.json(),serverTime)}));const valid=rows.filter((x):x is Coin=>!!x);if(!valid.length)throw Error('No eligible USDT perpetual Futures markets returned valid hourly candles.');setCoins(valid);setLastSuccess(Date.now());if(valid.length<10)setErr('Partial snapshot: some Futures candle requests failed; only markets with valid 1h and 4h candles are displayed.')}catch(e){setErr(e instanceof Error?e.message:'Unable to load Futures data. The last successful snapshot, if any, is retained.')}finally{setUpdated(Date.now());setBusy(false);refreshInFlight.current=false}},[]);
+const refresh=useCallback(async()=>{if(refreshInFlight.current)return;refreshInFlight.current=true;setBusy(true);setErr('');try{const [exr,tr,pr,trm]=await Promise.all([fetchJson(api+'/exchangeInfo'),fetchJson(api+'/ticker/24hr'),fetchJson(api+'/premiumIndex'),fetchJson(api+'/time')]);const initialResponses=[exr.response,tr.response,pr.response,trm.response];const failure=providerFailure(initialResponses);if(failure)throw Error(failure);const ex=exr.data,tickers=tr.data,premiums=pr.data,clock=trm.data,serverTime=Number(clock?.serverTime);if(!Number.isFinite(serverTime))throw Error('Binance server time unavailable; completed candles cannot be verified.');const allowed=new Set(ex.symbols.filter((s:any)=>s.status==='TRADING'&&s.contractType==='PERPETUAL'&&s.quoteAsset==='USDT'&&!stable.has(s.baseAsset)).map((s:any)=>s.symbol));const premiumMap=new Map(premiums.map((p:any)=>[p.symbol,p]));const ranked=tickers.filter((t:any)=>allowed.has(t.symbol)&&Number(t.quoteVolume)>0).sort((a:any,b:any)=>Number(b.quoteVolume)-Number(a.quoteVolume)).slice(0,10);const rows=await Promise.all(ranked.map(async(t:any)=>{const [k,k4]=await Promise.all([fetchJson(api+'/klines?symbol='+t.symbol+'&interval=1h&limit=100'),fetchJson(api+'/klines?symbol='+t.symbol+'&interval=4h&limit=100')]);if(!k.response.ok||!k4.response.ok)return null;return buildCoin(t,k.data,premiumMap.get(t.symbol),k4.data,serverTime)}));const valid=rows.filter((x):x is Coin=>!!x);if(!valid.length)throw Error('No eligible USDT perpetual Futures markets returned valid hourly candles.');setCoins(valid);setLastSuccess(Date.now());if(valid.length<10)setErr('Partial snapshot: some Futures candle requests failed; only markets with valid 1h and 4h candles are displayed.')}catch(e){setErr(e instanceof Error?e.message:'Unable to load Futures data. The last successful snapshot, if any, is retained.')}finally{setUpdated(Date.now());setBusy(false);refreshInFlight.current=false}},[]);
 useEffect(()=>{if(detail)return;refresh();const id=window.setInterval(refresh,60000);return()=>window.clearInterval(id)},[refresh,detail]);
 useEffect(()=>{
  if(!detail){setDetailCoin(null);setDetailError('');setDetailBusy(false);return;}
@@ -48,14 +71,10 @@ useEffect(()=>{
   try{
    const q=encodeURIComponent(symbol);
    const urls=[api+'/time',api+'/ticker/24hr?symbol='+q,api+'/premiumIndex?symbol='+q,api+'/klines?symbol='+q+'&interval=1h&limit=100',api+'/klines?symbol='+q+'&interval=4h&limit=100'];
-   const responses=await Promise.all(urls.map(url=>fetch(url)));
-   const failed=responses.find(response=>!response.ok);
-   if(failed){
-    if(failed.status===451||failed.status===403)throw new Error('Binance Futures market data is restricted from this network or region (HTTP '+failed.status+').');
-    if(failed.status===429){const wait=failed.headers.get('Retry-After');throw new Error('Binance Futures rate limit reached.'+(wait?' Retry after '+wait+' seconds.':''));}
-    throw new Error('Unable to load the selected Futures contract (HTTP '+failed.status+').');
-   }
-   const [clock,ticker,premium,raw,raw4]=await Promise.all(responses.map(response=>response.json()));
+   const results=await Promise.all(urls.map(url=>fetchJson(url)));
+   const failure=providerFailure(results.map(result=>result.response));
+   if(failure)throw new Error(failure);
+   const [clock,ticker,premium,raw,raw4]=results.map(result=>result.data);
    const serverTime=Number(clock.serverTime);
    if(!Number.isFinite(serverTime))throw new Error('Binance server time unavailable; completed candles cannot be verified.');
    const result=buildCoin(ticker,raw,premium,raw4,serverTime);
