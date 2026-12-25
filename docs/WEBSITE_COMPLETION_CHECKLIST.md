@@ -355,3 +355,10 @@ A BUY/SELL label is a conditional research scenario, not a guaranteed prediction
 - The run includes the accessible mobile navigation drawer, Escape/backdrop close behavior, focus return, responsive search layout, and global :focus-visible outlines with audit assertions.
 - Production homepage smoke and Binance API probe were skipped for the PR event. Physical iPhone/Safari testing and actual device viewport overflow checks remain open.
 - Subsequent commits 75ba2451873bc264d810afa09e0e3a49aa5aaa4e and c353f2342baf9bba26171ef011a4c2807b76c85b update documentation only.
+
+
+## 2026-12-25 — CoinLore automation terms conflict disclosure
+
+- Opened the current CoinLore Terms of Use page. In addition to §6 restricting copying/redistribution without express written consent, §4 prohibits automated bots, data mining and scraping. The official API docs separately invite API use and advise roughly one request/second, so these documents conflict for an automated backend collector.
+- Updated Global Coin Search to display both the API documentation and Terms of Use links and to label display/automation rights as pending. UI audit now asserts the legal warning and direct terms link.
+- Do not start the Top 10,000 collector or keep automated CoinLore polling active until CoinLore confirms in writing that this official API usage, caching and intended public/ChatGPT use are permitted.
