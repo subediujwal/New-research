@@ -380,3 +380,12 @@ A BUY/SELL label is a conditional research scenario, not a guaranteed prediction
 - Added a responsive live research signal feed to Home. Each loaded USDT perpetual card shows symbol, price, 24h move, BUY/SELL/HOLD, 1h/4h/1d trend, trade verification, relative volume, and a reason for HOLD where available. The feed uses the existing evidence-gated signal engine; missing/stale/conflicting evidence remains HOLD. No order execution was added.
 - Kept the global catalogue paginated/on-demand; no 10,000 detailed profiles or background collector was started.
 - Added CSS and audit assertions to require Home-first navigation and the live signal feed. The current code changes are on `feat/market-movers-and-search` and remain in draft PR #5; they are not in the deployed `website` branch yet. Exact-head CI, production release approval, provider rights, API CORS/deployment and live browser/device checks remain outstanding. Do not claim the live production homepage has changed until a permitted release is completed and verified.
+
+
+## 2026-12-25 — Home signal-card navigation
+
+- Made each Home BUY/SELL/HOLD signal card keyboard-accessible and selectable. Activating a card opens that contract's full Futures research profile in a separate tab, preserving the Home feed.
+- Added hover and keyboard-focus styling and audit assertions for the profile-opening behavior.
+- Exact source-level re-fetch checks passed 7/7 for Home default, secondary directory navigation, signal feed presence, keyboard-accessible cards, separate-tab profile navigation, audit coverage and focus styling.
+- These are source-level checks only. GitHub Actions has no pull-request workflow run associated with the latest code commit yet; npm test and npm run build are not verified on this exact head. Do not call this full CI success.
+- Changes remain on `feat/market-movers-and-search` in draft PR #5. No merge, production deployment, paid resource, provider data download or trading action was performed.
