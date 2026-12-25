@@ -119,7 +119,7 @@ export default function GlobalCoinSearch({futuresSymbolByBase}:{futuresSymbolByB
   </section>
   <section className="panel">
    <h2>Source and data quality</h2>
-   <div className="source-row"><div><b>CoinLore API v2 · global catalogue</b><small>Aggregated provider market data; not an exchange-specific latest trade.</small></div><span className="source-state pending">API CORS PENDING · PUBLIC DISPLAY RIGHTS PENDING</span></div>
+   <div className="source-row"><div><b>CoinLore API v2 · global catalogue</b><small>Aggregated provider market data; not an exchange-specific latest trade.</small></div><span className="source-state pending">API CORS PENDING · DISPLAY / AUTOMATION RIGHTS PENDING</span></div>
    <div className="source-meta">
     <div><span>Catalogue received</span><b>{sourceTime(result?.catalogue_received_at)}</b></div>
     <div><span>Search result limit</span><b>{result?.search_limited?'Up to 20 matches':'50 assets per browse page'}</b></div>
@@ -132,7 +132,7 @@ export default function GlobalCoinSearch({futuresSymbolByBase}:{futuresSymbolByB
     <li>Missing provider timestamps or quote fields remain unavailable and are never filled with zero or the current time.</li>
     <li>Open a profile to view the CoinLore project profile, aggregated quote, daily OHLC and provider links. Community, developer, liquidity and exchange-ticker sections are not requested by this adapter.</li>
    </ul>
-   <p className="fine-print">API documentation: <a href="https://dev.coinlore.com/cryptocurrency-data-api" target="_blank" rel="noopener noreferrer">CoinLore API documentation</a>. Attribution is displayed, but CoinLore's API documentation and separate Terms of Use conflict: the API docs describe developer use with attribution and about one request per second, while Terms §4 restricts automated bots/data mining/scraping and §6 restricts copying or redistribution without express written consent. Attribution alone does not clear automated refresh or public display. This non-commercial project must obtain written clarification or replace this provider before public release. Futures signals remain a separate Binance USDⓈ-M research process.</p>
+   <p className="fine-print">API documentation: <a href="https://dev.coinlore.com/cryptocurrency-data-api" target="_blank" rel="noopener noreferrer">CoinLore API documentation</a> · <a href="https://dev.coinlore.com/terms-of-use" target="_blank" rel="noopener noreferrer">CoinLore Terms of Use</a>. Attribution is displayed, but CoinLore's API documentation and separate Terms of Use conflict: the API docs describe developer use with attribution and about one request per second, while Terms §4 restricts automated bots/data mining/scraping and §6 restricts copying or redistribution without express written consent. Attribution alone does not clear automated refresh or public display. This non-commercial project must obtain written clarification or replace this provider before public release. Futures signals remain a separate Binance USDⓈ-M research process.</p>
   </section>
  </div>;
 }
