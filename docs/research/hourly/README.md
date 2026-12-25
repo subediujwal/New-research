@@ -1,6 +1,6 @@
 # Hourly research archive
 
-This directory contains the latest scheduled research snapshot, a bounded 24-entry history, and the latest archive-attempt status.
+This directory contains the latest eligible research snapshot, a bounded 24-entry history, and the latest archive-attempt status.
 
 - `latest.json`: most recent eligible Binance Spot-only research snapshot.
 - `history.json`: last 24 distinct successful/partial snapshots (newest last).
