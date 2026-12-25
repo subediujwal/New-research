@@ -142,4 +142,7 @@ assert.match(backtestEngine, /slippageBpsPerSide = 2/, 'Backtests must disclose 
 assert.match(backtestEngine, /minimumTradesForInterpretation = 30/, 'Backtests must warn when the trade sample is small');
 
 
+assert.match(app, /role="link" tabIndex={0}/, 'Market profile rows must be keyboard focusable links');
+assert.match(app, /event\.key==='Enter'\|\|event\.key===' '/, 'Market profile rows must support Enter and Space activation');
+
 console.log('Research UI audit passed: global coin search, separate asset profiles, visible insights, provenance, source disclosure and no placeholder panel.');
