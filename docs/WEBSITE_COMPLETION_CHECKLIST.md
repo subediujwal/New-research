@@ -210,3 +210,11 @@ A BUY/SELL label is a conditional research scenario, not a guaranteed prediction
 - Hourly Analysis view now clearly states the archive is manual-only and hourly schedule is paused until the API provides exchange-server-time-verified completed candles.
 - PR #6 archive publisher is merged to default branch main; the publisher itself rejects local-receipt-time or incomplete candle windows. It does not overwrite last-good data on failure.
 - No API production deployment, live browser/API request, iPhone smoke or website deployment was performed.
+
+
+## 2026-12-25 — Hourly Analysis final UI verification
+
+- Exact tested source/test head `c31754f63f7f092f80f901ec5a702e01c3f9cd9e`; GitHub Actions run `51714926807` passed npm install, npm test and npm run build.
+- UI only labels the last completed candle close and completed candle count when those exact metadata fields exist; it no longer substitutes a candle open time or total candle count.
+- Hourly archive remains manual-only and the cron is paused until API PR #90 passes full tests and is deployed with exchange-server-time verified completed candles.
+- No production browser smoke, provider probe, iPhone verification or Render deployment was performed.
