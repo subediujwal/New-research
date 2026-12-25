@@ -86,7 +86,7 @@ A BUY/SELL label is a conditional research scenario, not a guaranteed prediction
 - [x] Inventory existing API coverage: paginated CoinLore global catalogue/search, on-demand asset profiles, CoinPaprika Top 100 with labelled CoinLore fallback, and separate Binance/Coinbase/Bybit/Kraken venue adapters. See docs/GLOBAL_MARKET_DATA_ARCHITECTURE.md.
 - [x] Audit the existing optional Top 10,000 collector: 100 sequential pages, about 1 request/second, daemon-thread refresh, process-local five-minute cache, no durable storage or automatic schedule. Do not start it until data rights and a persistence design are approved.
 - [ ] Establish a dedicated ChatGPT/MCP integration with explicit schema, source/venue/time/freshness metadata, access controls and verified deployment. Current API routes are not an always-connected ChatGPT data source.
-- [ ] Inventory free/public market-fundamental, derivatives, DeFi and on-chain sources; document license, attribution, quotas, timestamps, coverage, caching and persistence before integration.
+- [x] Inventory the current free/public global-asset, derivatives, DeFi and on-chain provider options, quotas, timestamps, coverage, cache/persistence behavior and licensing conflicts in docs/GLOBAL_MARKET_DATA_ARCHITECTURE.md. No reviewed zero-cost provider currently clears broad coverage plus public/ChatGPT redistribution rights.
 - [ ] Keep CoinLore aggregate profile data separate from Binance Futures venue data.
 - [ ] Add derivatives metrics (funding, open interest, basis, taker flow and order-book context) only with explicit venue, quote, event time and freshness.
 - [ ] Evaluate DeFi TVL/protocol and on-chain metrics as separate evidence families; document chain/asset mapping and methodology.
@@ -103,10 +103,10 @@ A BUY/SELL label is a conditional research scenario, not a guaranteed prediction
 
 ### Step 8 — Licensing, security and operations (P0 release gate)
 - [ ] Keep the project strictly non-commercial: no ads, sponsorship, paid signals, affiliate compensation, monetization or resale.
-- [ ] Binance API Market Data Terms grant CC BY-NC-SA 4.0 non-commercial use and require attribution/share-alike for redistributed derivatives, but also restrict hosting of datasets or derivative real-time/historical feeds. Written clarification is required for public live website hosting and the precise USD-M Futures endpoint scope.
+- [ ] Binance API Market Data Terms v1.0 (updated 2026-12-04) grant CC BY-NC-SA 4.0 non-commercial use; §4.1 permits personal non-production historical backtesting, while §4.3 prohibits hosting datasets or derivative real-time/historical feeds. This supports the local-only backtest harness, not a public hosted ChatGPT feed. Written clarification is required for any broader hosted use.
 - [ ] Preserve visible Binance attribution and the same CC BY-NC-SA 4.0 license on any redistributed derivative work; never imply Binance endorsement.
-- [ ] CoinLore's API documentation allows website use with attribution, but its separate Terms of Service prohibit copying/redistributing content without express written consent. Obtain written clarification before exposing CoinLore-backed search/profile data publicly.
-- [ ] CoinPaprika Free is personal-use only; customer-facing redistribution requires Enterprise. No paid plan is authorized. Do not assume non-commercial intent alone clears public display.
+- [ ] CoinLore's current API documentation says personal/commercial website use with attribution is allowed, but its separate Terms of Use §6 prohibit copying, redistribution or commercial use without express written consent. Treat the conflict as unresolved and obtain written clarification before exposing CoinLore-backed search/profile data publicly.
+- [ ] CoinPaprika Free is personal-use only (20,000 calls/month per IP, up to 2,000 assets, roughly 10-minute refresh); customer-facing redistribution requires Enterprise. No paid plan is authorized. Do not assume non-commercial intent alone clears public display.
 - [ ] Verify API CORS, route budgets, cache isolation, input validation and that no API keys/secrets are embedded in browser code.
 - [ ] No exchange account endpoints, credentials, order placement or automated execution.
 
