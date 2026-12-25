@@ -31,6 +31,13 @@ assert.match(app, /trend4h/, 'Four-hour trend must be available');
 assert.match(app, /trend1d/, 'Daily trend must be available for directional confirmation');
 assert.match(app, /tradeVerified/, 'Directional signals must require a verified latest Futures trade');
 assert.match(app, /tradeAgeMs/, 'Trade freshness must be measured and displayed');
+assert.match(app, /ticker\/bookTicker/, 'Market refresh must fetch one all-symbol Futures best-bid/ask snapshot');
+assert.match(app, /spreadBps/, 'Validated best-bid/ask spread must be calculated and displayed');
+assert.match(app, /bookFresh/, 'Book ticker freshness must be measured separately from trade freshness');
+assert.match(app, /bookAgeMs/, 'Book ticker event age must be measured against Binance server time');
+assert.match(engine, /askPrice >= bidPrice/, 'Crossed or invalid best-bid/ask snapshots must be rejected');
+assert.match(engine, /bookAgeMs <= 60_000/, 'Book ticker context must have a bounded freshness window');
+
 assert.match(app, /interval=1d/, 'Daily Futures candles must be requested');
 assert.match(app, /\/trades\?symbol=/, 'Latest venue-native Futures trades must be requested');
 assert.match(app, /buildFuturesResearch/, 'The tested multi-timeframe signal engine must be used by the dashboard');
