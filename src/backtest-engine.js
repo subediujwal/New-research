@@ -137,6 +137,7 @@ export function backtestFuturesStrategy({
   slippageBpsPerSide = 2,
   riskFraction = 0.01,
   minimumTradesForInterpretation = 30,
+  dataAsOfTime,
 } = {}) {
   const empty = (status, reason) => ({ schemaVersion: '1.0', strategyVersion: STRATEGY_VERSION, status, reason, trades: { count: 0, details: [] } });
   if (!isValidFuturesSymbol(symbol)) return empty('invalid_input', 'A valid USDT perpetual contract symbol is required.');
