@@ -75,7 +75,7 @@ assert.equal(report.baselines.holdReturnPct, 0);
 assert.match(report.baselines.comparisonNote, /not exposure-matched/i);
 
 const withCosts = backtestFuturesStrategy({
-  exchange: 'binance_futures', symbol: 'BTCUSDT', raw1h, raw4h, raw1d, tradeEvents, tradeTapeSource: 'binance_futures_aggTrades', dataAsOfTime,
+  exchange: 'binance_futures', symbol: 'BTCUSDT', raw1h, raw4h, raw1d, tradeEvents, tradeTapeSource: 'synthetic_test_fixture', allowSyntheticTestFixture: true, dataAsOfTime,
   maximumHoldingBars: 12, feeBpsPerSide: 5, slippageBpsPerSide: 2,
 });
 assert.ok(withCosts.trades.netReturnPct < report.trades.netReturnPct,
@@ -89,7 +89,7 @@ const bothHitTrades = bothHitBars.map((row) => ({
 }));
 const stopFirst = backtestFuturesStrategy({
   exchange: 'binance_futures', symbol: 'BTCUSDT', raw1h: bothHitBars, raw4h, raw1d,
-  tradeEvents: bothHitTrades, tradeTapeSource: 'binance_futures_aggTrades', dataAsOfTime, maximumHoldingBars: 12, feeBpsPerSide: 0, slippageBpsPerSide: 0,
+  tradeEvents: bothHitTrades, tradeTapeSource: 'synthetic_test_fixture', allowSyntheticTestFixture: true, dataAsOfTime, maximumHoldingBars: 12, feeBpsPerSide: 0, slippageBpsPerSide: 0,
 });
 assert.equal(stopFirst.trades.details[0]?.exitReason, 'stop_and_target_same_bar_stop_first',
   'when one hourly bar touches both levels, the backtest must assume the stop was hit first');
@@ -104,7 +104,7 @@ const gapEvents = gapBars.map((row) => ({
 }));
 const gapReport = backtestFuturesStrategy({
   exchange: 'binance_futures', symbol: 'BTCUSDT', raw1h: gapBars, raw4h, raw1d,
-  tradeEvents: gapEvents, dataAsOfTime, maximumHoldingBars: 12, feeBpsPerSide: 0, slippageBpsPerSide: 0,
+  tradeEvents: gapEvents, tradeTapeSource: 'synthetic_test_fixture', allowSyntheticTestFixture: true, dataAsOfTime, maximumHoldingBars: 12, feeBpsPerSide: 0, slippageBpsPerSide: 0,
 });
 assert.ok(gapReport.signals.skippedAfterGap > 0, 'entries invalidated by a next-open gap must be skipped rather than filled at an unrealistic price');
 
