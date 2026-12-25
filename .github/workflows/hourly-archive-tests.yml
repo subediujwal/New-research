@@ -7,13 +7,6 @@ on:
       - "tests/test_hourly_snapshot.py"
       - ".github/workflows/hourly-research-archive.yml"
       - ".github/workflows/hourly-archive-tests.yml"
-  push:
-    branches: ["main"]
-    paths:
-      - "scripts/publish_hourly_snapshot.py"
-      - "tests/test_hourly_snapshot.py"
-      - ".github/workflows/hourly-research-archive.yml"
-      - ".github/workflows/hourly-archive-tests.yml"
 
 permissions:
   contents: read
