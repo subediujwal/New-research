@@ -77,7 +77,7 @@ export default function GlobalCoinSearch({futuresSymbolByBase}:{futuresSymbolByB
 
  return <div className="research-page global-search-page">
   <section className="panel research-intro">
-   <div><h2>Global Coin Search</h2><p>Search the CoinGecko global asset catalogue by name, ticker or CoinGecko ID. Open any result in a separate tab for its full research profile and daily candlestick chart. If the asset has an exact eligible USDT perpetual contract, a second link opens its Futures research.</p></div>
+   <div><h2>Global Coin Search</h2><p>Search the CoinLore global asset catalogue by name, ticker or CoinLore ID. Open any result in a separate tab for its full research profile and daily candlestick chart. If the asset has an exact eligible USDT perpetual contract, a second link opens its Futures research.</p></div>
    <div className="research-snapshot"><span>Catalogue coverage</span><b>{result?.catalogue_count?result.catalogue_count.toLocaleString()+' assets':'Provider catalogue'}</b></div>
   </section>
   <section className="panel global-search-panel">
@@ -100,7 +100,7 @@ export default function GlobalCoinSearch({futuresSymbolByBase}:{futuresSymbolByB
     result?.coins.length?<div className="global-coin-table-wrap"><table className="global-coin-table">
      <thead><tr><th>ASSET</th><th>MARKET CAP RANK</th><th>PRICE · USD</th><th>24H CHANGE</th><th>24H VOLUME</th><th>MARKET CAP</th><th>RESEARCH</th></tr></thead>
      <tbody>{result.coins.map(coin=><tr key={coin.id}>
-      <td><b>{coin.name}</b><small>{coin.symbol} · CoinGecko ID {coin.id}</small></td>
+      <td><b>{coin.name}</b><small>{coin.symbol} · CoinLore ID {coin.id}</small></td>
       <td>{coin.provider_rank?'#'+coin.provider_rank:'Not ranked'}</td>
       <td>{usd(coin.price_usd)}</td>
       <td className={coin.change_24h_pct===null?'':coin.change_24h_pct>=0?'positive':'negative'}>{coin.change_24h_pct===null?'—':(coin.change_24h_pct>0?'+':'')+coin.change_24h_pct.toFixed(2)+'%'}</td>
@@ -119,20 +119,20 @@ export default function GlobalCoinSearch({futuresSymbolByBase}:{futuresSymbolByB
   </section>
   <section className="panel">
    <h2>Source and data quality</h2>
-   <div className="source-row"><div><b>CoinGecko public API · global catalogue</b><small>Aggregated provider market data; not an exchange-specific latest trade.</small></div><span className="source-state pending">API CORS PENDING · POWERED BY COINGECKO</span></div>
+   <div className="source-row"><div><b>CoinLore public API · global catalogue</b><small>Aggregated provider market data; not an exchange-specific latest trade.</small></div><span className="source-state pending">API CORS PENDING · POWERED BY COINGECKO</span></div>
    <div className="source-meta">
     <div><span>Catalogue received</span><b>{sourceTime(result?.catalogue_received_at)}</b></div>
     <div><span>Search result limit</span><b>{result?.search_limited?'Up to 20 matches':'50 assets per browse page'}</b></div>
     <div><span>Price verification</span><b>Aggregated · not live-verified</b></div>
-    <div><span>Data source</span><b><a href="https://www.coingecko.com/" target="_blank" rel="noopener noreferrer">CoinGecko</a></b></div>
+    <div><span>Data source</span><b><a href="https://www.coinlore.com/" target="_blank" rel="noopener noreferrer">CoinLore</a></b></div>
    </div>
    <ul className="source-limitations">
-    <li>CoinGecko catalogue coverage is provider-defined; an asset listing does not prove an active tradable market.</li>
+    <li>CoinLore catalogue coverage is provider-defined; an asset listing does not prove an active tradable market.</li>
     <li>Prices, market caps and volume are aggregated observations, not Binance or other exchange latest trades.</li>
     <li>Missing provider timestamps or quote fields remain unavailable and are never filled with zero or the current time.</li>
-    <li>Open a profile to view the CoinGecko project profile, aggregated quote, daily OHLC and provider links. Community, developer, liquidity and exchange-ticker sections are not requested by this adapter.</li>
+    <li>Open a profile to view the CoinLore project profile, aggregated quote, daily OHLC and provider links. Community, developer, liquidity and exchange-ticker sections are not requested by this adapter.</li>
    </ul>
-   <p className="fine-print">API documentation: <a href="https://docs.coingecko.com/reference/introduction" target="_blank" rel="noopener noreferrer">CoinGecko API documentation</a>. This non-commercial project displays attributed aggregated research only; it does not offer raw-data downloads, resale or API sublicensing. Recheck current provider terms before changing this use or monetizing the project. Futures signals remain a separate Binance USDⓈ-M research process.</p>
+   <p className="fine-print">API documentation: <a href="https://dev.coinlore.com/cryptocurrency-data-api" target="_blank" rel="noopener noreferrer">CoinLore API documentation</a>. Attribution is displayed, but CoinLore's separate Terms of Service restrict copying or redistribution without express written consent. Attribution alone does not confirm public-display rights. This non-commercial project must obtain written permission or replace this provider before public release. Futures signals remain a separate Binance USDⓈ-M research process.</p>
   </section>
  </div>;
 }
