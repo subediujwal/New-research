@@ -140,7 +140,8 @@ export function backtestFuturesStrategy({
 } = {}) {
   const empty = (status, reason) => ({ schemaVersion: '1.0', strategyVersion: STRATEGY_VERSION, status, reason, trades: { count: 0, details: [] } });
   if (!isValidFuturesSymbol(symbol)) return empty('invalid_input', 'A valid USDT perpetual contract symbol is required.');
-  if (!Array.isArray(tradeEvents)) return empty('insufficient_data', 'A historical symbol-matched trade-event tape is required; candle-only data cannot reproduce the latest-trade freshness gate.');\n  if (!Number.isSafeInteger(dataAsOfTime) || dataAsOfTime <= 0) return empty('invalid_input', 'A source as-of timestamp in integer milliseconds is required to exclude unfinished or future candles and trades.');
+  if (!Array.isArray(tradeEvents)) return empty('insufficient_data', 'A historical symbol-matched trade-event tape is required; candle-only data cannot reproduce the latest-trade freshness gate.');
+  if (!Number.isSafeInteger(dataAsOfTime) || dataAsOfTime <= 0) return empty('invalid_input', 'A source as-of timestamp in integer milliseconds is required to exclude unfinished or future candles and trades.');
   if (!Number.isFinite(evaluationStartFraction) || evaluationStartFraction < 0.5 || evaluationStartFraction >= 0.95 ||
       !Number.isSafeInteger(maximumHoldingBars) || maximumHoldingBars < 1 || maximumHoldingBars > 168 ||
       !Number.isFinite(feeBpsPerSide) || feeBpsPerSide < 0 || feeBpsPerSide > 100 ||
