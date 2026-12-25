@@ -2,6 +2,15 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
 const app = readFileSync(new URL('../src/App.tsx', import.meta.url), 'utf8');
+
+const stylesheet = readFileSync(new URL('../src/style.css', import.meta.url), 'utf8');
+assert.match(stylesheet, /color-scheme:dark/, 'All routes must force native browser controls into dark mode');
+assert.match(stylesheet, /html,body,#root,.shell,.main,.content\\{background-color:var\\(--workspace-bg\\)/, 'Every page shell must use the shared dark workspace background');
+assert.match(stylesheet, /select option,optgroup\\{background:#111a2d;color:#e7eaf3\\}/, 'Native select menus must retain readable dark surfaces');
+assert.match(stylesheet, /:focus-visible\\{[\\s\\S]*outline:2px solid #9295ff/, 'Dark controls must keep visible keyboard focus');
+assert.match(stylesheet, /@media\\(prefers-color-scheme:light\\)/, 'A light OS preference must not switch the website to light mode');
+assert.match(stylesheet, /dialog,.modal,.popover,\\[role="dialog"\\],\\[role="menu"\\]/, 'Overlays and menus must use dark surfaces');
+
 const readme = readFileSync(new URL('../README.md', import.meta.url), 'utf8');
 
 assert.match(app, /function ResearchInsights\(/, 'Research insights view must exist');
