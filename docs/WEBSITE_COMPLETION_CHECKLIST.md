@@ -83,6 +83,7 @@ A BUY/SELL label is a conditional research scenario, not a guaranteed prediction
 - [ ] Obtain a legally usable, representative historical Futures candle + aggTrade dataset, run the evaluator, review data coverage/survivorship and publish the first empirical report. Synthetic fixtures are test mechanics only, not market performance.
 
 ### Step 6 — Research data expansion and provenance (P1)
+- [x] Define the read-only ChatGPT/MCP data contract, tool shapes, source/freshness envelope, cache rules and access controls in docs/CHATGPT_MARKET_DATA_INTEGRATION.md. [ ] Implement/connect it only after provider rights and connector availability are cleared.
 - [x] Inventory existing API coverage: paginated CoinLore global catalogue/search, on-demand asset profiles, CoinPaprika Top 100 with labelled CoinLore fallback, and separate Binance/Coinbase/Bybit/Kraken venue adapters. See docs/GLOBAL_MARKET_DATA_ARCHITECTURE.md.
 - [x] Audit the existing optional Top 10,000 collector: 100 sequential pages, about 1 request/second, daemon-thread refresh, process-local five-minute cache, no durable storage or automatic schedule. Do not start it until data rights and a persistence design are approved.
 - [ ] Establish a dedicated ChatGPT/MCP integration with explicit schema, source/venue/time/freshness metadata, access controls and verified deployment. Current API routes are not an always-connected ChatGPT data source.
