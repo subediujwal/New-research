@@ -252,3 +252,10 @@ PR #5: https://github.com/subediujwal/New-research/pull/5, branch `feat/market-m
 - Source review found the mobile CSS hid the fixed sidebar below 700px while App.tsx rendered no menu trigger or close button. The sidebar was therefore unreachable on iPhone-sized screens.
 - Added mobileNavOpen state, accessible menu/close buttons, aria-expanded/aria-controls, backdrop dismissal, Escape handling, focus return to the menu trigger, and visibility:hidden for the closed mobile drawer. The Global Coin Search table remains panel-scrollable and movers stack on narrow screens.
 - Added UI audit assertions for mobile navigation and responsive CSS. Re-run exact-head npm test/build after this code change. Physical iPhone/Safari smoke remains mandatory and has not been performed.
+
+
+## 2026-12-25 — Mobile navigation exact-head CI checkpoint
+
+- Mobile navigation implementation and regression checks passed exact code-head Actions run 51719282542 on commit db9f229ffe14350f0569e6027e3398aabe8b1d48: npm install, npm test and npm run build succeeded.
+- The workflow skipped production homepage smoke and Binance API availability probes for this pull-request event. Later commits 16a95501c7ae42e62b883f8dd7e488af0e5d66a3 and 5e33e1a77641bf9817a4bf89397e66f509762d39 update checklist/handoff only.
+- The mobile drawer now has labelled open/close controls, expanded state, backdrop, Escape handling and focus return; physical iPhone/Safari and real-device overflow verification remain open.
