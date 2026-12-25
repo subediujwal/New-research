@@ -27,7 +27,7 @@ function sampleStdDev(values) {
   return Math.sqrt(values.reduce((sum, value) => sum + ((value - average) ** 2), 0) / (values.length - 1));
 }
 
-function summarizeTrades(trades, evaluationBars, buySignals, sellSignals, suppressedSignals, gapSkipped, options, bars1h, symbol, candleCounts, tradeEventCount) {
+function summarizeTrades(trades, evaluationBars, buySignals, sellSignals, suppressedSignals, gapSkipped, options, bars1h, symbol, candleCounts, tradeEventCount, tradeTapeSource) {
   const wins = trades.filter((trade) => trade.netR > 1e-12);
   const losses = trades.filter((trade) => trade.netR < -1e-12);
   const breakeven = trades.length - wins.length - losses.length;
@@ -322,5 +322,5 @@ export function backtestFuturesStrategy({
 
   if (position) closePosition(bars1h.at(-1), bars1h.at(-1).close, 'end_of_data', bars1h.length - 1);
 
-  return summarizeTrades(trades, evaluationBars, buySignals, sellSignals, suppressedSignals, gapSkipped, options, bars1h, symbol, { '1h': bars1h.length, '4h': bars4h.length, '1d': bars1d.length }, events.length);
+  return summarizeTrades(trades, evaluationBars, buySignals, sellSignals, suppressedSignals, gapSkipped, options, bars1h, symbol, { '1h': bars1h.length, '4h': bars4h.length, '1d': bars1d.length }, events.length, tradeTapeSource);
 }
