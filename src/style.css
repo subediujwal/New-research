@@ -99,3 +99,15 @@
  .global-search-pagination>div{width:100%}
  .global-search-pagination button{flex:1;justify-content:center}
 }
+
+.market-movers-grid{grid-template-columns:repeat(2,minmax(0,1fr));margin:0 0 16px}
+.market-mover-panel{min-width:0}
+.market-mover-list{display:grid;margin-top:13px}
+.market-mover-row{display:grid;grid-template-columns:22px minmax(0,1fr) auto auto;align-items:center;gap:10px;padding:10px 0;border-top:1px solid #202c42}
+.market-mover-rank{color:#7887a1;font-size:9px;font-variant-numeric:tabular-nums}
+.market-mover-asset b,.market-mover-price b{display:block;color:#edf1fb;font-size:10px}
+.market-mover-asset small,.market-mover-price small{display:block;margin-top:4px;color:#7887a1;font-size:8px}
+.market-mover-price{text-align:right}
+.market-mover-row>strong{min-width:62px;text-align:right;font-size:10px;font-variant-numeric:tabular-nums}
+.market-mover-empty{padding:18px 0;color:#8997af;font-size:10px}
+@media(max-width:700px){.market-movers-grid{grid-template-columns:1fr}.market-mover-row{gap:7px}.market-mover-row>strong{min-width:55px}}
