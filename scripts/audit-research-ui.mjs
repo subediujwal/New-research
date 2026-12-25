@@ -7,10 +7,14 @@ const globalSearch = readFileSync(new URL('../src/GlobalCoinSearch.tsx', import.
 const engine = readFileSync(new URL('../src/research-engine.js', import.meta.url), 'utf8');
 const backtest = readFileSync(new URL('../src/backtest-engine.js', import.meta.url), 'utf8');
 
-assert.match(app, /tab==='Market'\?<>/, 'Market must be the main market workspace');
-assert.match(app, /value:'Market',label:'Global Market Coin'/, 'The primary Market navigation option must be presented as Global Market Coin');
-assert.match(app, /tab==='Market'\?'Global Market Coin':tab/, 'The workspace breadcrumb must use the Global Market Coin label');
-assert.match(app, /<h1>Global Market Coin\.<\/h1>/, 'The main workspace heading must use the Global Market Coin name');
+assert.match(app, /\[tab,setTab\]=useState\('Research insights'\)/, 'The website must open on the research home feed by default');
+assert.match(app, /value:'Research insights',label:'Home'/, 'The primary navigation must identify the research feed as Home');
+assert.match(app, /value:'Market',label:'Global Market Coin'/, 'The global coin directory must remain a separately named secondary workspace');
+assert.match(app, /tab==='Research insights'\?'Home':tab==='Market'\?'Global Market Coin':tab/, 'The workspace breadcrumb must distinguish Home from Global Market Coin');
+assert.match(app, /<h2>Live research signal feed<\/h2>/, 'The home feed must show live BUY/SELL/HOLD research signals');
+assert.match(app, /className="signal-feed-grid"/, 'The home feed must render a responsive per-market signal list');
+assert.match(app, /c\.signal==='HOLD'&&c\.signalReasons\.length>0/, 'HOLD cards must show why no directional scenario qualified');
+assert.match(app, /BUY · SELL · HOLD/, 'The home feed must explicitly identify its signal classifications');
 assert.match(app, /className=\{'sidebar'\+\(mobileNavOpen\?' open':''\)\}/, 'The mobile navigation drawer must have an explicit open state');
 assert.match(app, /className="menu-btn"[^>]*aria-controls="primary-navigation"[^>]*aria-expanded=\{mobileNavOpen\}/, 'The mobile menu trigger must expose accessible expanded state and its navigation target');
 assert.match(app, /className="close-nav"[^>]*aria-label="Close navigation"/, 'The mobile drawer must expose a labelled close control');
