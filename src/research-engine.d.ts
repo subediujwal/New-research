@@ -20,3 +20,16 @@ export interface FuturesResearchInput {
   tradeReceivedAt: number;
 }
 export function buildFuturesResearch(input: Record<string, unknown>): any;
+
+export interface MarketMover {
+  symbol: string;
+  base: string;
+  price: number;
+  change: number;
+  quoteVolume: number;
+}
+export function rankMarketMovers(
+  tickers: unknown,
+  allowedSymbols: Set<string>,
+  limit?: number,
+): { gainers: MarketMover[]; losers: MarketMover[] };
