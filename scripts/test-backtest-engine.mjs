@@ -33,13 +33,16 @@ const tradeEvents = raw1h.map((row) => ({
 }));
 const dataAsOfTime = Number(raw1h.at(-1)[6]) + 1;
 
+// Synthetic fixtures exercise the engine only; production must supply real aggTrades, not candle-derived events.
 const report = backtestFuturesStrategy({
   exchange: 'binance_futures',
+  tradeTapeSource: 'binance_futures_aggTrades',
   symbol: 'BTCUSDT',
   raw1h,
   raw4h,
   raw1d,
   tradeEvents,
+  tradeTapeSource: 'binance_futures_aggTrades',
   dataAsOfTime,
   maximumHoldingBars: 12,
   feeBpsPerSide: 0,
@@ -64,6 +67,17 @@ assert.match(report.assumptions.tradeTape, /historical symbol-matched trade even
 assert.equal(report.baselines.holdReturnPct, 0);
 assert.match(report.baselines.comparisonNote, /not exposure-matched/i);
 
+const missingTapeSource = backtestFuturesStrategy({
+  exchange: 'binance_futures',
+  symbol: 'BTCUSDT',
+  raw1h,
+  raw4h,
+  raw1d,
+  tradeEvents,
+  dataAsOfTime,
+});
+assert.equal(missingTapeSource.status, 'invalid_input', 'historical trade tape provenance must be explicit');
+
 const candleOnly = backtestFuturesStrategy({
   exchange: 'binance_futures',
   symbol: 'BTCUSDT', raw1h, raw4h, raw1d, dataAsOfTime,
@@ -77,6 +91,7 @@ const noFreshTrades = backtestFuturesStrategy({
   raw4h,
   raw1d,
   tradeEvents: [tradeEvents.at(-1)],
+  tradeTapeSource: 'binance_futures_aggTrades',
   dataAsOfTime,
   feeBpsPerSide: 0,
   slippageBpsPerSide: 0,
@@ -90,6 +105,7 @@ const wrongSymbol = backtestFuturesStrategy({
   raw4h,
   raw1d,
   tradeEvents: [{ ...tradeEvents[0], symbol: 'ETHUSDT' }],
+  tradeTapeSource: 'binance_futures_aggTrades',
   dataAsOfTime,
 });
 assert.equal(wrongSymbol.status, 'invalid_data', 'cross-symbol trade data must be rejected');
@@ -123,6 +139,7 @@ const futureTrade = backtestFuturesStrategy({
   raw4h,
   raw1d,
   tradeEvents: [{ exchange: 'binance_futures', symbol: 'BTCUSDT', price: 100, time: dataAsOfTime + 1 }],
+  tradeTapeSource: 'binance_futures_aggTrades',
   dataAsOfTime,
 });
 assert.equal(futureTrade.status, 'invalid_data', 'future-dated events beyond the declared data snapshot must be rejected');
@@ -134,9 +151,22 @@ const formingCandle = backtestFuturesStrategy({
   raw4h,
   raw1d,
   tradeEvents,
+  tradeTapeSource: 'binance_futures_aggTrades',
   dataAsOfTime,
 });
 assert.equal(formingCandle.status, 'invalid_data', 'unfinished candles must not enter the historical dataset');
+
+const futureHigherTimeframeCandle = backtestFuturesStrategy({
+  exchange: 'binance_futures',
+  symbol: 'BTCUSDT',
+  raw1h,
+  raw4h: [...raw4h, [dataAsOfTime, '1', '2', '1', '2', '1', dataAsOfTime + 4 * HOUR - 1]],
+  raw1d,
+  tradeEvents,
+  tradeTapeSource: 'binance_futures_aggTrades',
+  dataAsOfTime,
+});
+assert.equal(futureHigherTimeframeCandle.status, 'invalid_data', 'future-dated 4h candles must be excluded from the historical snapshot');
 
 const invalidAssumptions = backtestFuturesStrategy({
   exchange: 'binance_futures',
@@ -146,7 +176,7 @@ assert.equal(invalidAssumptions.status, 'invalid_input', 'risk sizing must remai
 
 const invalidSymbol = backtestFuturesStrategy({
   exchange: 'binance_futures',
-  symbol: 'BTC', raw1h, raw4h, raw1d, tradeEvents, dataAsOfTime,
+  symbol: 'BTC', raw1h, raw4h, raw1d, tradeEvents, tradeTapeSource: 'binance_futures_aggTrades', dataAsOfTime,
 });
 assert.equal(invalidSymbol.status, 'invalid_input');
 
@@ -157,6 +187,7 @@ const insufficient = backtestFuturesStrategy({
   raw4h: candles(4 * HOUR, 20),
   raw1d: candles(DAY, 20),
   tradeEvents: [],
+  tradeTapeSource: 'binance_futures_aggTrades',
   dataAsOfTime,
 });
 assert.equal(insufficient.status, 'insufficient_data');
