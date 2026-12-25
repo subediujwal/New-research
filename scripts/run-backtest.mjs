@@ -18,7 +18,7 @@ try {
 }
 
 if (input?.tradeTapeSource !== 'binance_futures_aggTrades' || input?.allowSyntheticTestFixture === true) {
-  process.stderr.write('A real Binance USD-M Futures aggTrades event tape is required; synthetic test fixtures cannot be used for a performance report.\\n');
+  process.stderr.write('A real Binance USD-M Futures aggTrades event tape is required; synthetic test fixtures cannot be used for a performance report.\n');
   process.exit(2);
 }
 
