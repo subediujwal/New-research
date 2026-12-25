@@ -119,3 +119,11 @@ PR #5: https://github.com/subediujwal/New-research/pull/5, branch `feat/market-m
 - API CORS PR #85 is merged to API main at `094985a14ff4256ab362757a46ea6ae0f69b70df`; CORS is present in API main source. However, Render API service `srv-dcme15bl550s738dak50` has auto-deploy disabled and still runs `b59541ace443f72e92504773c18f96427c7bc421`. Browser-origin search cannot be considered live until a separately authorized API deployment and browser test.
 - API PR #90 contains the backend Technical Analysis/Hourly Analysis work and a follow-up multi-timeframe timestamp provenance fix. Its latest Actions run `51714374721` failed before any steps executed; backend tests remain unverified.
 - CoinLore public display/redistribution permission remains unresolved. Keep PR #5 draft and do not merge/deploy until provider rights, API deployment authorization, API tests and live verification are cleared.
+
+
+## 2026-12-25 — Final Hourly Analysis UI verification checkpoint
+
+- Latest source/test head `839433ac84e9a875736c6bc87f0941a32eabad85`; Actions run `51714492678` passed npm install, npm test and npm run build.
+- Hourly Analysis view now clearly states the archive is manual-only and hourly schedule is paused until the API provides exchange-server-time-verified completed candles.
+- PR #6 archive publisher is merged to default branch main; the publisher itself rejects local-receipt-time or incomplete candle windows. It does not overwrite last-good data on failure.
+- No API production deployment, live browser/API request, iPhone smoke or website deployment was performed.
