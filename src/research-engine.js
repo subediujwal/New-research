@@ -2,27 +2,29 @@ export function isValidFuturesSymbol(symbol) {
   return typeof symbol === 'string' && /^[A-Z0-9]{1,20}USDT$/.test(symbol);
 }
 
-export function parseCompletedCandles(raw, serverTime) {
-  if (!Array.isArray(raw) || !Number.isFinite(serverTime)) return [];
-  return raw
-    .filter((row) => {
-      if (!Array.isArray(row) || row.length < 7) return false;
-      const values = row.slice(0, 7).map(Number);
-      if (!values.every(Number.isFinite)) return false;
-      const [openTime, open, high, low, close, volume, closeTime] = values;
-      return closeTime > openTime && closeTime < serverTime &&
-        high >= low && high >= open && high >= close &&
-        low <= open && low <= close && volume >= 0;
-    })
-    .map((row) => ({
-      time: Number(row[0]),
-      open: Number(row[1]),
-      high: Number(row[2]),
-      low: Number(row[3]),
-      close: Number(row[4]),
-      volume: Number(row[5]),
-      closeTime: Number(row[6]),
-    }));
+export function parseCompletedCandles(raw, serverTime, intervalMs) {
+  if (!Array.isArray(raw) || !Number.isFinite(serverTime) ||
+      !Number.isSafeInteger(intervalMs) || intervalMs <= 0) return [];
+  const completed = [];
+  let previousOpenTime = null;
+  for (const row of raw) {
+    if (!Array.isArray(row) || row.length < 7) return [];
+    const values = row.slice(0, 7).map(Number);
+    if (!values.every(Number.isFinite)) return [];
+    const [openTime, open, high, low, close, volume, closeTime] = values;
+    if (openTime < 0 || closeTime !== openTime + intervalMs - 1 ||
+        openTime % intervalMs !== 0 ||
+        high < low || high < open || high < close ||
+        low > open || low > close || volume < 0 ||
+        (previousOpenTime !== null && openTime - previousOpenTime !== intervalMs)) return [];
+    previousOpenTime = openTime;
+    if (closeTime < serverTime) {
+      completed.push({
+        time: openTime, open, high, low, close, volume, closeTime,
+      });
+    }
+  }
+  return completed;
 }
 
 function ema(values, period) {
@@ -91,9 +93,9 @@ export function buildFuturesResearch({
   maxTradeAgeMs = 30_000,
 }) {
   if (!ticker || !isValidFuturesSymbol(ticker.symbol)) return null;
-  const bars = parseCompletedCandles(raw1h, candleServerTime);
-  const bars4h = parseCompletedCandles(raw4h, candleServerTime);
-  const bars1d = parseCompletedCandles(raw1d, candleServerTime);
+  const bars = parseCompletedCandles(raw1h, candleServerTime, 3_600_000);
+  const bars4h = parseCompletedCandles(raw4h, candleServerTime, 14_400_000);
+  const bars1d = parseCompletedCandles(raw1d, candleServerTime, 86_400_000);
   if (bars.length < 50 || bars4h.length < 50) return null;
 
   const closes = bars.map(bar => bar.close);
