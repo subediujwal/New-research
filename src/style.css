@@ -144,3 +144,6 @@
 .signal-feed-meta span{padding:5px 7px;border:1px solid #26334a;border-radius:6px;color:#9eabc0;font-size:9px}
 .signal-feed-reason{margin:10px 0 0;color:#b8a58a;font-size:9px;line-height:1.5}
 @media(max-width:700px){.signal-feed-grid{grid-template-columns:1fr}}
+
+.signal-feed-card[role="link"]{cursor:pointer;transition:border-color .15s ease,transform .15s ease}
+.signal-feed-card[role="link"]:hover,.signal-feed-card[role="link"]:focus-visible{border-color:#8587ff;transform:translateY(-1px)}
