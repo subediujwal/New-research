@@ -56,3 +56,14 @@ Reports are authored/reviewed in GitHub and exposed through the read-only static
 - The deployed UI identifies Binance as its data source but did not yet include a clear CC BY-NC-SA and non-commercial-use notice. A follow-up PR #3 adds a visible notice in Data sources and the footer, official terms/license links, a README update, and docs/DATA_LICENSE_AND_ATTRIBUTION.md.
 - PR #3: https://github.com/subediujwal/New-research/pull/3 — open and unmerged. Do not merge: Render static site auto-deploys from website. Wait for owner confirmation that the site is strictly non-commercial/non-monetized, or written commercial licensing permission, and explicit production-deployment approval.
 - Current website deployment remains unchanged until approval. Binance API access from the user's Nepal network is still unverified; GitHub Actions runner previously received HTTP 451. Never bypass geographic restrictions.
+
+
+## 2026-12-25 — Independent crypto market visibility panel
+
+- A minimal release branch `feat/tradingview-crypto-market-panel` was created from the exact live `website` branch commit `ad61d5c32e1d5dba3dc638b07d58bad14673088f`; it deliberately avoids the larger draft PR #5 and the separate API service.
+- Added a provider-hosted TradingView Market Overview Web Component to the Home/Overview workspace, configured in market-movers mode for crypto markets. The embed keeps TradingView branding and attribution, includes a direct link to the full crypto market list, and has a fallback message if its external script cannot load.
+- This widget is informational only: the site does not read/extract its values, mirror its feed, or use it in New Research BUY/SELL/HOLD calculations. It is not a Binance USDⓈ-M Futures market list. Quote timing and venue coverage depend on TradingView's underlying exchange data rights and may be delayed.
+- New source-level regression assertions require the widget to be visible on Home, set to crypto market-movers mode, attributed, and explicitly excluded from Futures signals.
+- Source change is a feature branch only until PR exact-head Actions and production deployment are verified. No backend deployment, paid resource, API key, provider proxy, or trading feature is included.
+- TradingView sources: https://www.tradingview.com/widget-docs/widgets/watchlists/market-overview/ ; https://www.tradingview.com/widget-docs/whats-new/ ; https://www.tradingview.com/widget/
+- Remaining proof points: CI, merge/deploy result, live homepage HTTP and widget bootstrap/element upgrade check, and finally user-side visibility from the target device/network.
