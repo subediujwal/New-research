@@ -94,8 +94,9 @@ A BUY/SELL label is a conditional research scenario, not a guaranteed prediction
 - [ ] Add provider adapters with bounded concurrency, cache, Retry-After and explicit partial/unavailable states.
 
 ### Step 7 — Reliability, mobile and accessibility (P1)
-- [ ] Test desktop and iPhone/Safari at real device sizes, including keyboard/touch interactions.
-- [ ] Ensure mobile navigation, search results, tables, profile cards and charts fit without horizontal page overflow.
+- [x] Implement an accessible mobile navigation drawer with labelled open/close controls, aria-expanded/aria-controls, backdrop dismissal, Escape handling and focus return to the menu trigger.
+- [x] Add responsive Global Coin Search controls, horizontally scrollable coin tables contained within the panel, and single-column market movers on narrow screens.
+- [ ] Test desktop and actual iPhone/Safari at real device sizes, including keyboard/touch interactions and page-level overflow.
 - [ ] Test offline, 429, 451, 5xx, timeouts, stale data, partial profile sections and API cold starts.
 - [ ] Keep source and last-updated labels visible; do not label cached or aggregated values as live-verified.
 - [ ] Ensure accessible labels, focus states, contrast, semantic headings and keyboard-operable chart controls.
@@ -325,3 +326,11 @@ A BUY/SELL label is a conditional research scenario, not a guaranteed prediction
 - Current API provider rights remain unresolved: CoinLore API documentation claims attributed website use but its separate ToS §6 prohibits copying/redistribution without express written consent; CoinPaprika Free is personal-use only and Enterprise is required for redistribution; CoinGecko Demo has 10k monthly calls but no commercial rights, custom rights are required for redistribution and AI integrations do not change licensing; Binance API Market Data Terms §4.3 prohibit hosting datasets or derivative live/historical feeds while §4.1 permits personal non-production historical backtesting. DefiLlama terms also restrict copying/republishing without permission. See docs/GLOBAL_MARKET_DATA_ARCHITECTURE.md.
 - Step 5 is only partially complete: the evaluator is implemented and tested with synthetic mechanics fixtures, but no licensed real historical trade tape/candle dataset has been supplied. No empirical performance report or profitability claim exists. Walk-forward/regime tests, survivorship coverage, funding, actual fee tiers, spread/depth impact and liquidation/margin remain open.
 - Production release remains blocked by provider rights, API CORS deployment, backend PR #90 exact-head verification, live browser/iPhone smoke tests and explicit release approval. PR #5 remains draft. No merge, deployment, paid resource or provider-data collection occurred.
+
+
+## 2026-12-25 — Mobile navigation accessibility fix
+
+- Source review found the mobile stylesheet hid the fixed sidebar at <=700px but the React app did not render the menu/close controls; navigation was therefore unreachable on narrow screens.
+- Added a stateful mobile drawer, labelled menu and close controls, aria-expanded/aria-controls, backdrop dismissal, Escape-to-close, focus return to the menu trigger and CSS visibility handling while closed.
+- Added source-contract assertions for the mobile controls, Escape handling and hidden/visible CSS states. The Global Coin Search table remains horizontally scrollable within its own panel and market movers stack on narrow screens.
+- Physical iPhone/Safari testing is still outstanding; do not claim mobile verification until performed.
