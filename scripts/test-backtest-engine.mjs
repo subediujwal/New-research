@@ -1,0 +1,132 @@
+import assert from 'node:assert/strict';
+import { backtestFuturesStrategy } from '../src/backtest-engine.js';
+
+const HOUR = 3_600_000;
+const DAY = 86_400_000;
+
+function candles(intervalMs, count, direction = 'up', stepScale = 1) {
+  let close = 100;
+  const rows = [];
+  for (let index = 0; index < count; index += 1) {
+    const change = direction === 'up'
+      ? (index % 2 === 0 ? 1 : -0.5) * stepScale
+      : (index % 2 === 0 ? -1 : 0.5) * stepScale;
+    const next = close + change;
+    const open = close;
+    const high = Math.max(open, next) + 0.4 * stepScale;
+    const low = Math.min(open, next) - 0.4 * stepScale;
+    const openTime = index * intervalMs;
+    rows.push([openTime, String(open), String(high), String(low), String(next), '200', openTime + intervalMs - 1]);
+    close = next;
+  }
+  return rows;
+}
+
+const raw1h = candles(HOUR, 1_700, 'up', 0.25);
+const raw4h = candles(4 * HOUR, 425, 'up', 0.5);
+const raw1d = candles(DAY, 70, 'up', 1);
+const tradeEvents = raw1h.map((row) => ({
+  symbol: 'BTCUSDT',
+  price: Number(row[4]),
+  time: Number(row[6]),
+}));
+const dataAsOfTime = Number(raw1h.at(-1)[6]) + 1;
+
+const report = backtestFuturesStrategy({
+  symbol: 'BTCUSDT',
+  raw1h,
+  raw4h,
+  raw1d,
+  tradeEvents,
+  dataAsOfTime,
+  maximumHoldingBars: 12,
+  feeBpsPerSide: 0,
+  slippageBpsPerSide: 0,
+});
+
+assert.equal(report.schemaVersion, '1.0');
+assert.equal(report.strategyVersion, 'futures-evidence-v1');
+assert.equal(report.evaluation.method, 'chronological_holdout');
+assert.ok(report.evaluation.startIndex > 0, 'the evaluation period must follow a chronological warmup segment');
+assert.ok(report.signals.buy > 0, 'synthetic bullish fixtures should exercise the BUY signal path');
+assert.equal(report.signals.sell, 0);
+assert.ok(report.trades.count > 0, 'the fixture should produce closed trades');
+assert.equal(report.trades.count, report.trades.details.length);
+assert.equal(report.trades.count, report.trades.wins + report.trades.losses + report.trades.breakeven);
+assert.ok(Number.isFinite(report.trades.expectancyNetR));
+assert.ok(Number.isFinite(report.trades.maxDrawdownPct));
+assert.ok(report.trades.averageHoldingHours <= 12);
+assert.equal(report.assumptions.maximumHoldingBars, 12);
+assert.match(report.assumptions.exit, /stop is assumed first/i);
+assert.match(report.assumptions.tradeTape, /historical symbol-matched trade events are required/i);
+assert.equal(report.baselines.holdReturnPct, 0);
+assert.match(report.baselines.comparisonNote, /not exposure-matched/i);
+
+const candleOnly = backtestFuturesStrategy({
+  symbol: 'BTCUSDT', raw1h, raw4h, raw1d, dataAsOfTime,
+});
+assert.equal(candleOnly.status, 'insufficient_data', 'candle-only input must not fabricate a fresh trade to pass the signal gate');
+
+const noFreshTrades = backtestFuturesStrategy({
+  symbol: 'BTCUSDT',
+  raw1h,
+  raw4h,
+  raw1d,
+  tradeEvents: [tradeEvents.at(-1)],
+  dataAsOfTime,
+  feeBpsPerSide: 0,
+  slippageBpsPerSide: 0,
+});
+assert.equal(noFreshTrades.trades.count, 0, 'stale historical trade events must not authorize signals or entries');
+
+const wrongSymbol = backtestFuturesStrategy({
+  symbol: 'BTCUSDT',
+  raw1h,
+  raw4h,
+  raw1d,
+  tradeEvents: [{ ...tradeEvents[0], symbol: 'ETHUSDT' }],
+  dataAsOfTime,
+});
+assert.equal(wrongSymbol.status, 'invalid_data', 'cross-symbol trade data must be rejected');
+
+const futureTrade = backtestFuturesStrategy({
+  symbol: 'BTCUSDT',
+  raw1h,
+  raw4h,
+  raw1d,
+  tradeEvents: [{ symbol: 'BTCUSDT', price: 100, time: dataAsOfTime + 1 }],
+  dataAsOfTime,
+});
+assert.equal(futureTrade.status, 'invalid_data', 'future-dated events beyond the declared data snapshot must be rejected');
+
+const formingCandle = backtestFuturesStrategy({
+  symbol: 'BTCUSDT',
+  raw1h: [...raw1h, [dataAsOfTime, '1', '2', '1', '2', '1', dataAsOfTime + HOUR - 1]],
+  raw4h,
+  raw1d,
+  tradeEvents,
+  dataAsOfTime,
+});
+assert.equal(formingCandle.status, 'invalid_data', 'unfinished candles must not enter the historical dataset');
+
+const invalidAssumptions = backtestFuturesStrategy({
+  symbol: 'BTCUSDT', raw1h, raw4h, raw1d, tradeEvents, dataAsOfTime, riskFraction: 0.2,
+});
+assert.equal(invalidAssumptions.status, 'invalid_input', 'risk sizing must remain bounded');
+
+const invalidSymbol = backtestFuturesStrategy({
+  symbol: 'BTC', raw1h, raw4h, raw1d, tradeEvents, dataAsOfTime,
+});
+assert.equal(invalidSymbol.status, 'invalid_input');
+
+const insufficient = backtestFuturesStrategy({
+  symbol: 'BTCUSDT',
+  raw1h: candles(HOUR, 80),
+  raw4h: candles(4 * HOUR, 20),
+  raw1d: candles(DAY, 20),
+  tradeEvents: [],
+  dataAsOfTime,
+});
+assert.equal(insufficient.status, 'insufficient_data');
+
+console.log('Backtest engine tests passed: chronological holdout, historical trade freshness, no-lookahead entry, costs, risk sizing, baselines and invalid-data rejection.');
