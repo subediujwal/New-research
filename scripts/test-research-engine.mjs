@@ -20,13 +20,13 @@ const rows = [
   candle(3_000, 3_999, 11),
 ];
 
-const completed = parseCompletedCandles(rows, 3_000);
+const completed = parseCompletedCandles(rows, 3_000, 1_000);
 assert.equal(completed.length, 2, 'forming candle must be excluded');
 assert.equal(completed[0].time, 1_000);
 assert.equal(completed[1].closeTime, 2_999);
-assert.equal(parseCompletedCandles(rows, Number.NaN).length, 0);
-assert.equal(parseCompletedCandles([['bad']], 10_000).length, 0);
-assert.equal(parseCompletedCandles([candle(1_000, 2_000, 12)], 3_000).length, 0,
+assert.equal(parseCompletedCandles(rows, Number.NaN, 1_000).length, 0);
+assert.equal(parseCompletedCandles([['bad']], 10_000, 1_000).length, 0);
+assert.equal(parseCompletedCandles([candle(1_000, 2_000, 12)], 3_000, 1_000).length, 0,
   'invalid OHLC ranges must be excluded');
 
 const clock = 70 * 86_400_000;
@@ -160,3 +160,16 @@ assert.equal(rankMarketMovers([
   })),
 ], new Set(Array.from({ length: 15 }, (_, i) => 'C' + i + 'USDT'))).gainers.length, 10,
   'market mover lists are capped at ten');
+
+assert.equal(parseCompletedCandles([
+  candle(1_000, 1_999), candle(3_000, 3_999),
+], 5_000, 1_000).length, 0, 'a missing interval must invalidate the complete candle window');
+assert.equal(parseCompletedCandles([
+  candle(1_000, 1_999), candle(2_000, 3_000),
+], 5_000, 1_000).length, 0, 'incorrect provider close boundaries must invalidate the window');
+assert.equal(parseCompletedCandles([
+  candle(1_000, 1_999), candle(2_001, 3_000),
+], 5_000, 1_000).length, 0, 'misaligned open times must invalidate the window');
+assert.equal(parseCompletedCandles([
+  candle(2_000, 2_999), candle(1_000, 1_999),
+], 5_000, 1_000).length, 0, 'out-of-order windows must be rejected');
