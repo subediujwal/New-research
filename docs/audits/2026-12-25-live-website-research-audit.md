@@ -203,11 +203,11 @@ PR #5 extends the existing research engine's completed-candle parser to require 
 The feature branch also contains the Top 10 Gainers/Losers implementation and Global Coin Search embedded in Market. No live provider/browser verification or production deployment has occurred. API PR #90 handles server-time/continuity validation for public backend Technical Analysis and corrects the Hourly Analysis cadence disclosure.
 
 
-## 2026-12-25 — Hourly Analysis archive UI and scheduled publisher integration
+## 2026-12-25 — Hourly Analysis archive UI and publisher integration (schedule paused)
 
 - Hourly Analysis view added to the React website navigation. It reads the public GitHub archive files (`latest.json`, `history.json`, `status.json`) from the default branch; it does not depend on browser CORS to the API.
 - UI shows snapshot status, generation time, archive publication time, Binance Spot venue/source, per-symbol trend/RSI/EMA/ATR, last candle boundary, live-trade verification status, last 8 history entries, and the latest failed-attempt warning while preserving last-good data.
 - Freshness is calculated from `generated_at`, not the API cache age recorded at publication time. Reload is user-controlled; no browser polling was added.
-- Hourly archive publisher PR #6 merged into New-research main at `691c2b7928a5e281e632045827a1f52626377dc0`. Its unit suite passed in run `51713652329`. The schedule is configured for once per hour and will start on the next scheduled interval; first live API retrieval is still pending.
+- Hourly archive publisher PR #6 merged into New-research main at `691c2b7928a5e281e632045827a1f52626377dc0`. Its unit suite passed in run `51713652329`. A follow-up main-branch commit f6346c2a38aa9b7961b088c3597ec7f65549f819 explicitly paused the schedule (workflow_dispatch only) until the API deployment provides exchange-server-time verified completed candles. The archive workflow has not yet performed a live retrieval.
 - PR #5 exact-head CI run `51713851754` passed npm install, npm test and npm run build, including the Hourly Analysis view and archive UI audit checks. Production smoke was skipped.
 - PR #5 remains draft because Global Coin Search still needs API CORS deployment/browser verification, API PR #90 has no executed backend test suite, and no live website/iPhone smoke or production deployment has occurred.
