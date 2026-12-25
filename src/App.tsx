@@ -42,7 +42,7 @@ const refresh=useCallback(async()=>{
   const candleServerTime=Number(clock.serverTime);
   if(!Number.isFinite(candleServerTime))throw Error('Binance server time unavailable; completed candles cannot be verified.');
   const eligible=ex.symbols.filter((s:any)=>s.status==='TRADING'&&s.contractType==='PERPETUAL'&&s.quoteAsset==='USDT'&&!stable.has(s.baseAsset));
-  const allowed=new Set(eligible.map((s:any)=>s.symbol));
+  const allowed=new Set<string>(eligible.map((s:any)=>String(s.symbol)));
   const baseMap:Record<string,string>={};
   eligible.forEach((s:any)=>{baseMap[String(s.baseAsset).toUpperCase()]=s.symbol;});
   setFuturesSymbolByBase(baseMap);
