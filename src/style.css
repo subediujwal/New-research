@@ -64,3 +64,14 @@
 .audit-report-card p{font-size:10px;line-height:1.7;color:#8793ab;margin:0 0 10px}
 .audit-report-card a{display:inline-flex;align-items:center;gap:6px;font-size:10px;font-weight:700;color:#b9c3ff;text-decoration:none}
 .audit-report-card a:hover{text-decoration:underline}
+
+
+/* Provider-hosted, independent crypto market view */
+.tv-market-widget-panel{margin-bottom:16px}
+.tv-market-widget-host{width:100%;min-height:470px;overflow:hidden;border:1px solid #25314a;border-radius:8px;background:#0d1628}
+.tv-market-widget-host tv-market-overview{display:block;width:100%;min-height:470px}
+.tv-market-widget-fallback{min-height:470px;display:grid;place-items:center;padding:24px;text-align:center;color:#9ba8c0;font-size:11px;line-height:1.7}
+.tv-market-widget-credit{display:flex;flex-wrap:wrap;gap:5px;align-items:center}
+.tv-market-widget-credit a{color:#b9c5ff;text-decoration:none}
+.tv-market-widget-credit a:hover{text-decoration:underline}
+@media(max-width:700px){.tv-market-widget-host,.tv-market-widget-host tv-market-overview,.tv-market-widget-fallback{min-height:410px}}
