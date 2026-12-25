@@ -188,8 +188,8 @@ function HourlyAnalysis(){
   setLiveLoading(true);setLiveError('');
   try{
    const result=await fetchJsonResult(researchApiBase+'/api/v1/research/hourly/latest',90_000);
-   if(!result.response)setLiveError(responseMessage('Live hourly research',result));
-   else if(!result.response.ok)setLiveError(responseMessage('Live hourly research',result));
+   if(!result.response)setLiveError(responseMessage('On-demand hourly research',result));
+   else if(!result.response.ok)setLiveError(responseMessage('On-demand hourly research',result));
    else if(!result.data||result.data.report_type!=='hourly_market_research')setLiveError('Live hourly research returned an unsupported report.');
    else{setReport(result.data);setReportSource('on-demand');setLiveError('');}
   }finally{setLiveLoading(false);}
@@ -212,10 +212,10 @@ function HourlyAnalysis(){
   {report&&<><div className="stat-grid hourly-archive-stats">
    <Stat label="Snapshot status" value={String(report.status||'unknown').toUpperCase()} detail={stale?'Snapshot is older than its cache lifetime':'Within configured cache lifetime'}/>
    <Stat label="Generated at" value={archiveTime(report.generated_at)} detail="Source report timestamp"/>
-   <Stat label="Archive published" value={archiveTime(report.archive?.published_at)} detail="GitHub archive commit time"/>
+   <Stat label={reportSource==='archive'?'Archive published':'Source mode'} value={reportSource==='archive'?archiveTime(report.archive?.published_at):'On-demand API'} detail={reportSource==='archive'?'GitHub archive commit time':'Cached API snapshot'}/>
    <Stat label="Market coverage" value={rows.length+'/'+(Array.isArray(report.coverage)?report.coverage.length:rows.length)} detail={reportSource==='archive'?'Binance Spot rows only':'On-demand · actual venue per market'}/>
   </div>
-  <section className="panel"><div className="panel-head"><div><h3>Latest completed 1h research</h3><p>{report.source||'Binance Spot public market data'}</p></div><span className="tag">{stale?'STALE SNAPSHOT':'LATEST ARCHIVE'}</span></div>
+  <section className="panel"><div className="panel-head"><div><h3>Latest completed 1h research</h3><p>{report.source||'Binance Spot public market data'}</p></div><span className="tag">{stale?'STALE SNAPSHOT':reportSource==='archive'?'LATEST ARCHIVE':'ON-DEMAND API'}</span></div>
    {rows.length?<div className="hourly-market-grid">{rows.map((item:any)=>{
     const symbol=item?.request?.symbol||item?.candle_window?.symbol||'Unknown';
     const tech=item?.technical_analysis||{};
@@ -228,7 +228,7 @@ function HourlyAnalysis(){
      <p className="fine-print">Last completed candle close: {archiveTime(candle.last_completed_candle_close_time)} · {candle.completed_candle_count??'—'} candles</p>
      <p className="fine-print">Latest trade check: {quality.recent_trade_live_verified===true?'verified':'not verified'} · Historical OHLCV is not live-trade verification.</p>
     </article>;
-   })}</div>:<p className="market-mover-empty">No eligible Binance Spot markets are included in this archived snapshot.</p>}
+   })}</div>:<p className="market-mover-empty">No eligible markets are included in this {reportSource==='archive'?'Binance Spot archive':'on-demand snapshot'}.</p>}
    <p className="fine-print">Attribution: {reportSource==='archive'?(report.archive?.attribution||'Binance Spot public market data'):'The actual provider is shown separately for each market above'}. {reportSource==='archive'?'Non-Binance fallback rows are excluded from this public archive.':'The on-demand response preserves the actual candle venue per market; venues are not blended.'} Report generated {ageMs===null?'at an unknown time':Math.floor(ageMs/60000)+' minutes ago'}.</p>
   </section></>}
   {!report&&!loading&&<section className="panel"><h3>No hourly archive yet</h3><p className="fine-print">The archive schedule is paused until the API supplies exchange-server-time-verified completed candles. The archive is currently manual-only until that verification gate passes. A failed API request does not replace the last-good report.</p></section>}
