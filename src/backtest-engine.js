@@ -27,7 +27,7 @@ function sampleStdDev(values) {
   return Math.sqrt(values.reduce((sum, value) => sum + ((value - average) ** 2), 0) / (values.length - 1));
 }
 
-function summarizeTrades(trades, evaluationBars, buySignals, sellSignals, suppressedSignals, gapSkipped, options, bars1h, symbol, candleCounts, tradeEventCount, tradeTapeSource) {
+function summarizeTrades(trades, evaluationBars, buySignals, sellSignals, barsSkippedWhilePositionOpen, gapSkipped, options, bars1h, symbol, candleCounts, tradeEventCount, tradeTapeSource) {
   const wins = trades.filter((trade) => trade.netR > 1e-12);
   const losses = trades.filter((trade) => trade.netR < -1e-12);
   const breakeven = trades.length - wins.length - losses.length;
@@ -77,7 +77,7 @@ function summarizeTrades(trades, evaluationBars, buySignals, sellSignals, suppre
       buy: buySignals,
       sell: sellSignals,
       directional: buySignals + sellSignals,
-      suppressedWhilePositionOpen: suppressedSignals,
+      barsSkippedWhilePositionOpen,
       skippedAfterGap: gapSkipped,
       perEvaluationBar: evaluationBars ? (buySignals + sellSignals) / evaluationBars : 0,
     },
@@ -209,7 +209,7 @@ export function backtestFuturesStrategy({
   let position = null;
   let buySignals = 0;
   let sellSignals = 0;
-  let suppressedSignals = 0;
+  let barsSkippedWhilePositionOpen = 0;
   let gapSkipped = 0;
 
   const closePosition = (bar, rawExitPrice, reason, index) => {
@@ -289,7 +289,7 @@ export function backtestFuturesStrategy({
 
     if (i < options.evaluationStartIndex || i >= bars1h.length - 1) continue;
     if (position || pendingEntry) {
-      suppressedSignals += 1;
+      barsSkippedWhilePositionOpen += 1;
       continue;
     }
 
@@ -322,5 +322,5 @@ export function backtestFuturesStrategy({
 
   if (position) closePosition(bars1h.at(-1), bars1h.at(-1).close, 'end_of_data', bars1h.length - 1);
 
-  return summarizeTrades(trades, evaluationBars, buySignals, sellSignals, suppressedSignals, gapSkipped, options, bars1h, symbol, { '1h': bars1h.length, '4h': bars4h.length, '1d': bars1d.length }, events.length, tradeTapeSource);
+  return summarizeTrades(trades, evaluationBars, buySignals, sellSignals, barsSkippedWhilePositionOpen, gapSkipped, options, bars1h, symbol, { '1h': bars1h.length, '4h': bars4h.length, '1d': bars1d.length }, events.length, tradeTapeSource);
 }
