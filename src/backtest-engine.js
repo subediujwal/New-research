@@ -100,7 +100,7 @@ function summarizeTrades(trades, evaluationBars, buySignals, sellSignals, suppre
     baselines: {
       holdReturnPct: 0,
       buyAndHoldReturnPct: buyHoldReturnPct,
-      strategyMinusBuyAndHoldPct: buyHoldReturnPct === null ? null : ((balance - 1) * 100) - buyHoldReturnPct,
+      comparisonNote: 'Buy-and-hold is an unlevered price-only reference; it is not exposure-matched to the risk-sized strategy.'
     },
     assumptions: {
       entry: 'Next 1h candle open after a completed-bar signal; no same-close fills.',
@@ -140,7 +140,7 @@ export function backtestFuturesStrategy({
 } = {}) {
   const empty = (status, reason) => ({ schemaVersion: '1.0', strategyVersion: STRATEGY_VERSION, status, reason, trades: { count: 0, details: [] } });
   if (!isValidFuturesSymbol(symbol)) return empty('invalid_input', 'A valid USDT perpetual contract symbol is required.');
-  if (!Array.isArray(tradeEvents)) return empty('insufficient_data', 'A historical symbol-matched trade-event tape is required; candle-only data cannot reproduce the latest-trade freshness gate.');
+  if (!Array.isArray(tradeEvents)) return empty('insufficient_data', 'A historical symbol-matched trade-event tape is required; candle-only data cannot reproduce the latest-trade freshness gate.');\n  if (!Number.isSafeInteger(dataAsOfTime) || dataAsOfTime <= 0) return empty('invalid_input', 'A source as-of timestamp in integer milliseconds is required to exclude unfinished or future candles and trades.');
   if (!Number.isFinite(evaluationStartFraction) || evaluationStartFraction < 0.5 || evaluationStartFraction >= 0.95 ||
       !Number.isSafeInteger(maximumHoldingBars) || maximumHoldingBars < 1 || maximumHoldingBars > 168 ||
       !Number.isFinite(feeBpsPerSide) || feeBpsPerSide < 0 || feeBpsPerSide > 100 ||
@@ -166,7 +166,7 @@ export function backtestFuturesStrategy({
     price: Number(event?.price),
     time: Number(event?.time),
   })).sort((a, b) => a.time - b.time);
-  if (events.some((event) => event.symbol !== symbol || !Number.isFinite(event.price) || event.price <= 0 || !Number.isSafeInteger(event.time))) {
+  if (events.some((event) => event.symbol !== symbol || !Number.isFinite(event.price) || event.price <= 0 || !Number.isSafeInteger(event.time) || event.time > dataAsOfTime)) {
     return empty('invalid_data', 'Trade events must contain positive prices, integer millisecond timestamps and the exact requested symbol only.');
   }
 
@@ -211,7 +211,7 @@ export function backtestFuturesStrategy({
       exitReason: reason,
       holdingHours: index - position.entryIndex + 1,
       plannedRewardRisk: Math.abs(position.target - position.entryPrice) / riskPerUnit,
-      grossReturnPct: direction * (rawExitPrice - position.entryPrice) / position.entryPrice * 100,
+      grossReturnPct: direction * (rawExitPrice - position.rawEntryPrice) / position.rawEntryPrice * 100,
       netReturnPct: netPnlPerUnit / position.entryPrice * 100,
       netR,
     });
@@ -237,7 +237,7 @@ export function backtestFuturesStrategy({
         const direction = pendingEntry.side === 'BUY' ? 1 : -1;
         position = {
           ...pendingEntry,
-          entryPrice: open * (1 + direction * slippageRate),
+          rawEntryPrice: open,\n          entryPrice: open * (1 + direction * slippageRate),
           entryTime: bar.time,
           entryIndex: i,
         };
