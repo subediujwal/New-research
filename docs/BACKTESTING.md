@@ -8,18 +8,19 @@ Create a local JSON file (do not commit private or provider-restricted datasets)
 
 ```json
 {
+  "exchange": "binance_futures",
   "symbol": "BTCUSDT",
   "dataAsOfTime": 1790000000000,
   "raw1h": [],
   "raw4h": [],
   "raw1d": [],
   "tradeEvents": [
-    {"symbol": "BTCUSDT", "price": 90000.0, "time": 1789999999000}
+    {"exchange": "binance_futures", "symbol": "BTCUSDT", "price": 90000.0, "time": 1789999999000}
   ]
 }
 ```
 
-- `raw1h`, `raw4h`, and `raw1d` are Binance-format kline rows: `[openTime, open, high, low, close, volume, closeTime]`; times are integer Unix milliseconds.
+- `exchange` must be `binance_futures`; other venues are rejected to prevent cross-market mixing. Every trade event must carry the same exchange and exact symbol.\n- `raw1h`, `raw4h`, and `raw1d` are Binance USD-M Futures kline rows: `[openTime, open, high, low, close, volume, closeTime]`; times are integer Unix milliseconds.
 - Each timeframe must be contiguous, correctly aligned, have valid OHLC ranges, and contain only completed candles. The input must include at least 100 hourly, 50 four-hour and 50 daily bars.
 - `dataAsOfTime` is the integer-millisecond timestamp of the source snapshot. It must be later than every supplied candle close and trade event. Forming/future candles are rejected.
 - `tradeEvents` must contain historical, symbol-matched trades with positive prices and integer millisecond event times. The latest trade at each hourly signal close must be no more than 30 seconds old and its price must align with the completed hourly close. Candle-only data cannot reproduce this gate; the harness never invents a trade event.
