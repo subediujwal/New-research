@@ -65,7 +65,8 @@ A BUY/SELL label is a conditional research scenario, not a guaranteed prediction
 - [x] A stale, missing, malformed, future-dated or mismatched trade forces HOLD; material trade-to-last-1h-close displacement also forces HOLD.
 - [x] All 1h/4h/1d candle finality decisions use Binance server time; strict interval-width, close-boundary, ordering, gap and alignment checks reject invalid series. No local-clock fallback authorizes BUY/SELL.
 - [x] BUY stop is below verified trade price and SELL stop above it; target levels are positive and directionally valid. Current illustrative levels use 1.5x/3x 4h ATR.
-- [ ] Funding context is displayed; best-bid/ask spread, order-book depth and low-liquidity gating are not yet connected. Never mix Spot and Futures or quote currencies.
+- [x] Funding context and best-bid/ask spread/top-of-book notional are displayed from one all-symbol bookTicker request per refresh (documented IP weight 5); spread event freshness is checked against Binance server time. Full order-book depth is not connected, and spread remains context only.
+- [ ] Add validated low-liquidity/spread gating only after a documented threshold and out-of-sample evaluation; do not invent a threshold. Never mix Spot and Futures or quote currencies.
 - [ ] HOLD reasons cover insufficient candle history, conflicting trends, low relative volume, stale/missing/future trade, price gap, unavailable indicators and provider errors; add explicit spread/liquidity reasons once those inputs exist.
 - [x] Show source/venue, quote currency, last completed 1h/4h/1d candle times, latest trade event and browser receipt time, trade age, stop and target references. Live exchange reachability still needs browser verification.
 - [x] Evidence score is visibly disclosed as a heuristic, not probability or win rate. Directional signals fail closed when mandatory evidence is missing.
@@ -227,3 +228,12 @@ A BUY/SELL label is a conditional research scenario, not a guaranteed prediction
 - Added source-audit assertions to keep the README methodology synchronized with the signal engine.
 - Current unimplemented Step 4 inputs: best-bid/ask spread, order-book depth and explicit low-liquidity gating. Funding rate is context only and is not part of the signal.
 - Do not treat current BUY/SELL conditions as validated predictions or profitable signals; Step 5 backtesting remains a P0 blocker.
+
+
+## 2026-12-25 — Best-bid/ask spread context added
+
+- Added one all-symbol Binance USD-M Futures bookTicker request per 60-second refresh. Official Binance documentation specifies IP weight 5 when the symbol parameter is omitted; this is more efficient than ten separate per-symbol requests.
+- Added validation for exact symbol, positive bid, ask >= bid, non-negative bid/ask quantities, event timestamp and 60-second freshness against Binance server time.
+- Displayed spread in basis points, bid/ask, top-of-book bid/ask notional, exchange event time, browser receipt time and freshness status in the Market/detail views.
+- Added unit tests for fresh, stale, mismatched-symbol, crossed/invalid and unavailable book snapshots. Spread is contextual only and does not gate BUY/SELL until a threshold is validated by backtesting.
+- Full order-book depth, OI, basis and taker-flow remain unconnected.
