@@ -147,6 +147,11 @@ assert.match(backtestEngine, /stop_and_target_same_bar_stop_first/, 'Ambiguous s
 assert.match(backtestEngine, /feeBpsPerSide = 5/, 'Backtests must disclose and parameterize transaction fees');
 assert.match(backtestEngine, /slippageBpsPerSide = 2/, 'Backtests must disclose and parameterize slippage');
 assert.match(backtestEngine, /minimumTradesForInterpretation = 30/, 'Backtests must warn when the trade sample is small');
+assert.match(backtestEngine, /exchange !== 'binance_futures'/, 'Backtests must require the Binance USD-M Futures venue');
+assert.match(backtestEngine, /event.exchange !== 'binance_futures'/, 'Backtests must reject cross-venue trade events');
+assert.match(backtestEngine, /sourceAsOfTime: options.dataAsOfTime/, 'Backtest reports must record source snapshot provenance');
+assert.match(backtestEngine, /event.time >= dataAsOfTime/, 'Backtests must reject events at or after the declared source snapshot time');
+
 
 
 assert.match(app, /role="link" tabIndex={0}/, 'Market profile rows must be keyboard focusable links');
