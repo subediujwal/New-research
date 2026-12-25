@@ -59,6 +59,7 @@ function summarizeTrades(trades, evaluationBars, buySignals, sellSignals, suppre
   return {
     schemaVersion: '1.0',
     strategyVersion: STRATEGY_VERSION,
+    source: { exchange: 'binance_futures', tradeTape: 'binance_futures_aggTrades' },
     status: tradeCount === 0 ? 'no_trades' : tradeCount < options.minimumTradesForInterpretation ? 'insufficient_sample' : 'evaluated',
     evaluation: {
       method: 'chronological_holdout',
@@ -111,7 +112,7 @@ function summarizeTrades(trades, evaluationBars, buySignals, sellSignals, suppre
       slippageBpsPerSide: options.slippageBpsPerSide,
       riskFractionPerTrade: options.riskFraction,
       compounding: 'Equity compounds by net R multiplied by fixed risk fraction per trade.',
-      tradeTape: 'Historical symbol-matched trade events are required. The latest event must be no more than 30 seconds old at each signal close and its price must align with the completed 1h candle.',
+      tradeTape: 'A historical Binance USD-M Futures aggTrades event tape is required; candle-derived synthetic events are not valid evidence. The latest symbol-matched event must be no more than 30 seconds old at each signal close and its price must align with the completed 1h candle.',
       excludedCosts: ['funding payments', 'liquidation and margin effects', 'exchange-specific fee tiers', 'spread/depth impact beyond configured slippage', 'taxes'],
       limitations: ['No parameter optimization is performed; the final chronological segment is a holdout, not proof of future performance.', 'OHLC data cannot reveal intrabar event ordering; stop-first is the conservative tie-break.', 'Survivorship bias remains unless the input includes delisted and historical contract-eligibility data.'],
     },
@@ -133,6 +134,7 @@ export function backtestFuturesStrategy({
   raw4h,
   raw1d,
   tradeEvents,
+  tradeTapeSource,
   evaluationStartFraction = 0.7,
   maximumHoldingBars = 24,
   feeBpsPerSide = 5,
@@ -145,6 +147,7 @@ export function backtestFuturesStrategy({
   if (exchange !== 'binance_futures') return empty('invalid_input', 'Only Binance USD-M Futures candle and trade data are supported.');
   if (!isValidFuturesSymbol(symbol)) return empty('invalid_input', 'A valid USDT perpetual contract symbol is required.');
   if (!Array.isArray(tradeEvents)) return empty('insufficient_data', 'A historical symbol-matched trade-event tape is required; candle-only data cannot reproduce the latest-trade freshness gate.');
+  if (tradeTapeSource !== 'binance_futures_aggTrades') return empty('invalid_input', 'A Binance USD-M Futures historical aggTrades tape source is required; candle-derived synthetic events are not valid evidence.');
   if (!Number.isSafeInteger(dataAsOfTime) || dataAsOfTime <= 0) return empty('invalid_input', 'A source as-of timestamp in integer milliseconds is required to exclude unfinished or future candles and trades.');
   if (!Number.isFinite(evaluationStartFraction) || evaluationStartFraction < 0.5 || evaluationStartFraction >= 0.95 ||
       !Number.isSafeInteger(maximumHoldingBars) || maximumHoldingBars < 1 || maximumHoldingBars > 168 ||
