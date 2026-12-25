@@ -225,3 +225,13 @@ PR #5: https://github.com/subediujwal/New-research/pull/5, branch `feat/market-m
 - The engine uses chronological holdout, next-hour-open entry, stop-first same-bar handling, fees/slippage, bounded risk, confidence intervals and buy-and-hold reference. It is not yet wired into the website UI and requires a real licensed historical aggTrades/candle dataset before empirical output can be generated.
 - Backtesting remains partial: no walk-forward/regime evaluation, survivorship-complete universe, funding, liquidation/margin, exact fee tiers or spread/depth impact. Synthetic test results are not strategy performance. No profitability claim is supported.
 - Current PR branch has documentation-only commits after the tested code head. Keep draft; no production smoke, live browser/iPhone verification or deployment has occurred.
+
+
+## 2026-12-25 — Global Market Coin / Top 10,000 backend decision
+
+- Reviewed the API main branch and deployed Render service metadata. Existing routes include paginated GET /api/v1/coins, on-demand GET /api/v1/coin-research/{coin_id}, cached GET /api/v1/coins/top-market-cap-10000, read-only status, and explicit POST refresh.
+- The CoinLore Top 10,000 collector already exists: 100 sequential pages of 100, roughly one request/second (~100 seconds), background daemon thread, process-local cache with five-minute TTL, partial progress snapshots. It is not a durable worker/database and no automatic refresh schedule is present.
+- The API service is Free, one instance, auto-deploy disabled; latest observed live deployment commit is b59541ace443f72e92504773c18f96427c7bc421. The API repository's latest main source/docs are ahead of the live deployment.
+- Decided not to start the 10,000 collector: broad discovery is already served by paginated catalogue/search and selected-asset profiles; the 10k cache is transient; CoinLore/CoinPaprika/Binance redistribution rights remain unresolved. No data was fetched and no refresh was triggered.
+- Added docs/GLOBAL_MARKET_DATA_ARCHITECTURE.md and linked it from README and Step 6. A dedicated ChatGPT/MCP connector is still absent; do not claim the API is an always-connected live ChatGPT source.
+- Next: continue provider-license inventory and decide whether a legally permitted, durable, read-only AI data endpoint can be built. No paid worker/database, manual deploy, merge, or schedule activation without approval.
