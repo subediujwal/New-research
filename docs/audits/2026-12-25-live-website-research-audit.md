@@ -220,3 +220,12 @@ The feature branch also contains the Top 10 Gainers/Losers implementation and Gl
 - The archive publisher now rejects local-receipt-time candles, incomplete windows, insufficient candle history and missing last-completed-close metadata. It preserves the last-good report and records an unavailable attempt instead.
 - Main-branch archive unit run `51714271858` passed after adding these gates.
 - React Hourly Analysis UI now explicitly says the archive is manual-only and the hourly schedule is paused pending the API verification release gate.
+
+
+## 2026-12-25 — Latest Market/Analysis frontend verification and API CORS status
+
+- Latest PR #5 head `839433ac84e9a875736c6bc87f0941a32eabad85` passed GitHub Actions run `51714492678`: npm install, npm test and npm run build all succeeded. Earlier run `51714346752` failed npm test after a UI wording change; the regression was corrected before the latest passing run.
+- PR #5 contains the Market Top 10 Gainers/Losers, embedded Global Coin Search, Technical Analysis frontend validation, and Hourly Analysis archive view. The source/test workflow passed; production smoke, live browser and iPhone verification were skipped/not performed.
+- API CORS PR #85 is merged to API main at `094985a14ff4256ab362757a46ea6ae0f69b70df`; CORS is present in API main source. However, Render API service `srv-dcme15bl550s738dak50` has auto-deploy disabled and still runs `b59541ace443f72e92504773c18f96427c7bc421`. Browser-origin search cannot be considered live until a separately authorized API deployment and browser test.
+- API PR #90 contains the backend Technical Analysis/Hourly Analysis work and a follow-up multi-timeframe timestamp provenance fix. Its latest Actions run `51714374721` failed before any steps executed; backend tests remain unverified.
+- CoinLore public display/redistribution permission remains unresolved. Keep PR #5 draft and do not merge/deploy until provider rights, API deployment authorization, API tests and live verification are cleared.
