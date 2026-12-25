@@ -70,9 +70,10 @@ assert.match(app, /setDetailCoin/, 'Direct profile responses must have independe
 assert.match(app, /detailReload/, 'Profile refresh must reload the selected symbol');
 assert.match(app, /function HourlyAnalysis\(/, 'Hourly Analysis view must exist');
 assert.match(app, /\/api\/v1\/research\/hourly\/latest/, 'Hourly Analysis must expose the existing on-demand API report');
-assert.match(app, /Generate live snapshot/, 'Hourly Analysis must provide a user-triggered live snapshot action');
+assert.match(app, /Fetch on-demand report/, 'Hourly Analysis must provide a user-triggered on-demand API action');
 assert.match(app, /fetchJsonResult\(researchApiBase\+'\/api\/v1\/research\/hourly\/latest',90_000\)/, 'Live hourly report request must have a bounded wake-up/network timeout');
-assert.match(app, /reportSource==='live'/, 'Live on-demand reports must preserve their distinct provenance from the archive');
+assert.match(app, /reportSource==='on-demand'/, 'On-demand reports must preserve their distinct provenance from the archive');
+assert.match(app, /does not force an upstream refresh/, 'Hourly API cache semantics must be disclosed to users');
 assert.match(app, /function AuditReports\(/, 'Published audit reports view must exist');
 assert.match(app, /reports\/index\.json/, 'Audit report catalogue must load its versioned manifest');
 assert.match(app, /Read full audit on GitHub/, 'Published reports must link to the versioned source report');
