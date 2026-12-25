@@ -158,5 +158,5 @@ assert.equal(rankMarketMovers([
   ...Array.from({ length: 15 }, (_, i) => ({
     symbol: 'C' + i + 'USDT', lastPrice: '1', priceChangePercent: String(i + 1), quoteVolume: '1',
   })),
-], new Set(Array.from({ length: 15 }, (_, i) => 'C' + i + 'USDT')).gainers.length, 10,
+], new Set(Array.from({ length: 15 }, (_, i) => 'C' + i + 'USDT'))).gainers.length, 10,
   'market mover lists are capped at ten');
