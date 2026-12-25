@@ -142,7 +142,10 @@ assert.match(engine, /export function rankMarketMovers/, 'Market mover ranking m
 const backtestEngine = readFileSync(new URL('../src/backtest-engine.js', import.meta.url), 'utf8');
 assert.match(backtestEngine, /export function backtestFuturesStrategy/, 'A chronological Futures backtest engine must be available');
 assert.match(backtestEngine, /evaluationStartFraction = 0[.]7/, 'Backtests must use a chronological holdout by default');
-assert.match(backtestEngine, /Historical symbol-matched trade events are required/, 'Backtests must not fabricate historical trades to satisfy live freshness gates');
+assert.match(backtestEngine, /A historical symbol-matched trade-event tape is required/, 'Backtests must require an independent historical trade-event tape');
+assert.match(backtestEngine, /Binance USD-M Futures aggTrades event tape is required/, 'Backtests must require explicit historical aggTrades provenance');
+assert.match(backtestEngine, /parseCompletedCandles\(raw1h, dataAsOfTime/, 'Backtests must apply the source as-of cutoff to hourly candles');
+assert.doesNotMatch(backtestEngine, /Number\.MAX_SAFE_INTEGER/, 'Backtests must reject future candles instead of using an unlimited timestamp');
 assert.match(backtestEngine, /stop_and_target_same_bar_stop_first/, 'Ambiguous same-candle stop/target hits must use the conservative stop-first rule');
 assert.match(backtestEngine, /feeBpsPerSide = 5/, 'Backtests must disclose and parameterize transaction fees');
 assert.match(backtestEngine, /slippageBpsPerSide = 2/, 'Backtests must disclose and parameterize slippage');
