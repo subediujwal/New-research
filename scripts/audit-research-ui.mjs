@@ -89,6 +89,9 @@ assert.match(app, /restrict hosting datasets or derivative real-time\/historical
 assert.match(app, /written clarification from Binance is required before public release/, 'Public deployment must remain blocked pending written provider clarification');
 assert.doesNotMatch(app, /Research notes module remains available for future persistent storage/, 'Research tab placeholder must be removed');
 assert.match(readme, /Research data and provenance/, 'Research data limitations must be documented');
+assert.match(readme, /separate Hourly Analysis archive for Binance Spot/, 'README must distinguish the Spot hourly archive from the Futures dashboard');
+assert.match(readme, /not the USDⓈ-M Futures signal engine/, 'README must not conflate Spot hourly research and Futures signals');
+
 assert.match(readme, /Data license and attribution/, 'Data license and attribution must be documented');
 assert.match(readme, /CC BY-NC-SA 4[.]0/, 'README must disclose the data license');
 assert.match(readme, /50 contiguous, aligned, completed candles on each of 1h, 4h and 1d/, 'README must document multi-timeframe candle requirements');
