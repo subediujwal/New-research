@@ -42,7 +42,6 @@ const report = backtestFuturesStrategy({
   raw4h,
   raw1d,
   tradeEvents,
-  tradeTapeSource: 'binance_futures_aggTrades',
   dataAsOfTime,
   maximumHoldingBars: 12,
   feeBpsPerSide: 0,
@@ -51,6 +50,8 @@ const report = backtestFuturesStrategy({
 
 assert.equal(report.schemaVersion, '1.0');
 assert.equal(report.strategyVersion, 'futures-evidence-v1');
+assert.equal(report.source.exchange, 'binance_futures');
+assert.equal(report.source.tradeTape, 'binance_futures_aggTrades');
 assert.equal(report.evaluation.method, 'chronological_holdout');
 assert.ok(report.evaluation.startIndex > 0, 'the evaluation period must follow a chronological warmup segment');
 assert.ok(report.signals.buy > 0, 'synthetic bullish fixtures should exercise the BUY signal path');
@@ -63,7 +64,7 @@ assert.ok(Number.isFinite(report.trades.maxDrawdownPct));
 assert.ok(report.trades.averageHoldingHours <= 12);
 assert.equal(report.assumptions.maximumHoldingBars, 12);
 assert.match(report.assumptions.exit, /stop is assumed first/i);
-assert.match(report.assumptions.tradeTape, /historical symbol-matched trade events are required/i);
+assert.match(report.assumptions.tradeTape, /Binance USD-M Futures aggTrades event tape is required/i);
 assert.equal(report.baselines.holdReturnPct, 0);
 assert.match(report.baselines.comparisonNote, /not exposure-matched/i);
 
@@ -117,6 +118,7 @@ const wrongExchange = backtestFuturesStrategy({
   raw4h,
   raw1d,
   tradeEvents,
+  tradeTapeSource: 'binance_futures_aggTrades',
   dataAsOfTime,
 });
 assert.equal(wrongExchange.status, 'invalid_input', 'other venues must not be mixed into a Binance Futures strategy backtest');
@@ -128,6 +130,7 @@ const wrongTradeVenue = backtestFuturesStrategy({
   raw4h,
   raw1d,
   tradeEvents: [{ ...tradeEvents[0], exchange: 'bybit' }],
+  tradeTapeSource: 'binance_futures_aggTrades',
   dataAsOfTime,
 });
 assert.equal(wrongTradeVenue.status, 'invalid_data', 'trade tape must be from Binance USD-M Futures');
@@ -170,7 +173,7 @@ assert.equal(futureHigherTimeframeCandle.status, 'invalid_data', 'future-dated 4
 
 const invalidAssumptions = backtestFuturesStrategy({
   exchange: 'binance_futures',
-  symbol: 'BTCUSDT', raw1h, raw4h, raw1d, tradeEvents, dataAsOfTime, riskFraction: 0.2,
+  symbol: 'BTCUSDT', raw1h, raw4h, raw1d, tradeEvents, tradeTapeSource: 'binance_futures_aggTrades', dataAsOfTime, riskFraction: 0.2,
 });
 assert.equal(invalidAssumptions.status, 'invalid_input', 'risk sizing must remain bounded');
 
