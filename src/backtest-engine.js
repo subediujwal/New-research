@@ -239,7 +239,8 @@ export function backtestFuturesStrategy({
         const direction = pendingEntry.side === 'BUY' ? 1 : -1;
         position = {
           ...pendingEntry,
-          rawEntryPrice: open,\n          entryPrice: open * (1 + direction * slippageRate),
+          rawEntryPrice: open,
+          entryPrice: open * (1 + direction * slippageRate),
           entryTime: bar.time,
           entryIndex: i,
         };
