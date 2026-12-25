@@ -303,3 +303,12 @@ A BUY/SELL label is a conditional research scenario, not a guaranteed prediction
 - CI run 51718045461 passed npm install, npm test and npm run build on commit 38bf766ff585e360ae7aa37c9814cc24e4581026. Runs 51718228886 and 51718327700 failed on a stale audit regex after the source contract was strengthened to require explicit aggTrades provenance; the audit was corrected. Exact code-head run 51718624807 passed npm install, all npm tests and the TypeScript/Vite build on commit 81141daacdbbb0a81b42eb66adfb4a74e5087e04. Production smoke and Binance provider probe were skipped for the PR event. Subsequent commits update only project documentation/PR metadata.
 - Step 5 remains partial: no licensed historical trade tape or representative candle dataset is bundled, so no empirical metrics, walk-forward regime comparison, survivorship audit or profitability conclusion has been produced. Funding, exchange fee tiers, spread/depth impact, liquidation and margin effects are not modeled.
 - No production deployment, API deployment, paid resource, data download or trading action occurred.
+
+
+## 2026-12-25 — Backtest engine exact-head verification and remaining scope
+
+- Frontend PR #5 source/test head `81141daacdbbb0a81b42eb66adfb4a74e5087e04` passed Actions run `51718624807`: npm install, npm test and npm run build succeeded. Production smoke and provider probes were skipped for the PR event.
+- The offline backtest evaluator now requires `exchange=binance_futures`, `tradeTapeSource=binance_futures_aggTrades`, same-symbol/same-venue event records, integer `dataAsOfTime`, and completed contiguous 1h/4h/1d candles. The cutoff is applied to every timeframe; unfinished/future candles, future trade events and cross-venue data are rejected. The local CLI refuses synthetic fixtures; synthetic data is test-only.
+- The engine uses chronological holdout, next-hour-open entry, stop-first same-bar handling, fees/slippage, bounded risk, confidence intervals and buy-and-hold reference. It is not yet wired into the website UI and requires a real licensed historical aggTrades/candle dataset before empirical output can be generated.
+- Backtesting remains partial: no walk-forward/regime evaluation, survivorship-complete universe, funding, liquidation/margin, exact fee tiers or spread/depth impact. Synthetic test results are not strategy performance. No profitability claim is supported.
+- Current PR branch has documentation-only commits after the tested code head. Keep draft; no production smoke, live browser/iPhone verification or deployment has occurred.
