@@ -96,6 +96,11 @@ The live dashboard uses public Binance USDⓈ-M Futures market data and displays
 CoinLore is a separate provider and is not covered by Binance's license. Its API documentation describes attribution-based access, but its separate Terms of Service restrict copying/redistribution without express written consent. The project has not established public-display permission; CoinLore-backed search/profile data must not be publicly released until written permission is obtained or the provider is replaced. Non-commercial intent and visible attribution alone do not clear this restriction.
 
 
+## Global Market Coin data architecture
+
+- [Global market data, existing Top 10,000 collector and licensing decision](docs/GLOBAL_MARKET_DATA_ARCHITECTURE.md)
+- The existing API already supports paginated global asset discovery and an optional manual Top 10,000 snapshot refresh. The 10,000 snapshot is process-local, five-minute cached and not a durable background database. It is intentionally not started while provider redistribution rights remain unresolved.
+
 ## Historical strategy validation
 
 - [Offline Futures backtest data contract and assumptions](docs/BACKTESTING.md)
