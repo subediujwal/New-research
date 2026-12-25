@@ -81,6 +81,8 @@ assert.match(app, /tab==='Hourly Analysis'\?<HourlyAnalysis\/>/, 'Hourly Analysi
 assert.match(app, /function HourlyAnalysis\(/, 'Hourly Analysis must have an explicit loading and error-state component');
 assert.match(app, /raw\.githubusercontent\.com\/subediujwal\/New-research\/main\/docs\/research\/hourly\//, 'Hourly Analysis must read the durable public archive');
 assert.match(app, /lastAttemptFailed/, 'Hourly Analysis must expose failed archive attempts without hiding last-good data');
+assert.match(app, /archive schedule is paused until the API supplies exchange-server-time-verified completed candles/, 'Hourly Analysis must disclose the server-time verification release gate');
+assert.match(app, /archive is currently manual-only/, 'Hourly Analysis must not claim an active hourly schedule before the API gate passes');
 assert.match(app, /report\.generated_at/, 'Hourly Analysis freshness must be based on the report generation timestamp');
 assert.match(app, /rankMarketMovers\(tickers,allowed,10\)/, 'Market movers must rank the full eligible Futures ticker response');
 assert.match(app, /Binance USDⓈ-M Futures 24h ticker/, 'Market movers must disclose their venue and source');
