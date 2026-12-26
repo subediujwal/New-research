@@ -78,7 +78,7 @@ assert.match(app, /Market-data request timed out after/, 'Timeouts must produce 
 const tradingViewFallback = readFileSync(new URL('../src/TradingViewFallbackChart.tsx', import.meta.url), 'utf8');
 assert.match(app, /TradingViewFallbackChart symbol=\{symbol\}/, 'A display-only chart must remain visible when exchange-native profile data is unavailable');
 assert.match(tradingViewFallback, /tv-advanced-chart\.js/, 'The fallback must use TradingView official Advanced Chart web component');
-assert.match(tradingViewFallback, /BINANCE:\$\{symbol\}\.P/, 'The fallback must request the matching Binance perpetual chart symbol');
+assert.match(tradingViewFallback, /setAttribute\('symbol','BINANCE:'\+symbol\+'\.P'\)/, 'The fallback must request the matching Binance perpetual chart symbol');
 assert.match(tradingViewFallback, /not used for New Research signal calculations/, 'The TradingView chart must remain display-only and separate from signals');
 assert.match(tradingViewFallback, /TradingView/, 'The fallback must retain visible provider attribution');
 
