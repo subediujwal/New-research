@@ -81,3 +81,6 @@ assert.match(tradingViewFallback, /tv-advanced-chart\.js/, 'The fallback must us
 assert.match(tradingViewFallback, /BINANCE:\$\{symbol\}\.P/, 'The fallback must request the matching Binance perpetual chart symbol');
 assert.match(tradingViewFallback, /not used for New Research signal calculations/, 'The TradingView chart must remain display-only and separate from signals');
 assert.match(tradingViewFallback, /TradingView/, 'The fallback must retain visible provider attribution');
+
+assert.match(app, /chart-fallback-shortcuts/, 'The overview must offer a route to display-only charts when no exchange markets load');
+assert.match(app, /#\/coin\/BTCUSDT/, 'A BTC perpetual chart shortcut must remain available during Binance data outages');
