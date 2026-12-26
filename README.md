@@ -90,3 +90,8 @@ The live dashboard uses public Binance USDⓈ-M Futures market data and displays
 ## Production resilience
 
 The dashboard hardening candidate applies 15-second timeouts to public market-data requests, distinguishes region restrictions, rate limits and transient HTTP failures, and rejects incomplete quote/funding fields instead of substituting zero. It is under review in PR #8 and is not live until approved and deployed.
+
+
+## Chart availability fallback
+
+If direct Binance USDⓈ-M Futures API data is unavailable in a visitor's browser or region, the individual contract page still offers an official TradingView Advanced Chart widget for the corresponding Binance perpetual symbol. This widget is display-only: its values are not read by the application, do not enter technical indicators or BUY/SELL/HOLD rules, and do not replace missing exchange-native data. The page must continue to show that exchange-native research is unavailable until the app's own validated Binance data path succeeds. TradingView branding and attribution remain visible.
