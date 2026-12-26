@@ -121,3 +121,10 @@ td{border-color:#27334b}
 @media(prefers-color-scheme:light){
  html,body,#root,.shell,.main,.content{color-scheme:dark;background-color:var(--workspace-bg);color:var(--workspace-text)}
 }
+
+
+.tv-advanced-chart-host{height:440px;min-height:320px;width:100%;margin-top:16px;border-radius:8px;overflow:hidden;background:#0d1628}
+.tv-advanced-chart-host tv-advanced-chart{display:block;width:100%;height:100%}
+.tv-advanced-chart-fallback{height:100%;display:grid;place-items:center;padding:18px;text-align:center;color:#8793ab;font-size:11px}
+.tv-advanced-chart-panel{margin-top:16px}
+@media(max-width:700px){.tv-advanced-chart-host{height:360px;min-height:300px}}
