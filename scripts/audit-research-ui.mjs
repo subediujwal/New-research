@@ -74,3 +74,13 @@ assert.match(app, /status===451\|\|r.status===403/, 'Region/access restrictions 
 assert.match(app, /fundingRate=Number\(funding\?\.lastFundingRate\)/, 'Missing funding data must not silently become a fabricated zero');
 assert.match(app, /!Number\.isFinite\(change\)\|\|!Number\.isFinite\(volume\)\|\|volume<=0\|\|!Number\.isFinite\(fundingRate\)/, 'Invalid quote and funding fields must be rejected');
 assert.match(app, /Market-data request timed out after/, 'Timeouts must produce a recoverable user-facing error');
+
+const tradingViewFallback = readFileSync(new URL('../src/TradingViewFallbackChart.tsx', import.meta.url), 'utf8');
+assert.match(app, /TradingViewFallbackChart symbol=\{symbol\}/, 'A display-only chart must remain visible when exchange-native profile data is unavailable');
+assert.match(tradingViewFallback, /tv-advanced-chart\.js/, 'The fallback must use TradingView official Advanced Chart web component');
+assert.match(tradingViewFallback, /setAttribute\('symbol','BINANCE:'\+symbol\+'\.P'\)/, 'The fallback must request the matching Binance perpetual chart symbol');
+assert.match(tradingViewFallback, /not used for New Research signal calculations/, 'The TradingView chart must remain display-only and separate from signals');
+assert.match(tradingViewFallback, /TradingView/, 'The fallback must retain visible provider attribution');
+
+assert.match(app, /chart-fallback-shortcuts/, 'The overview must offer a route to display-only charts when no exchange markets load');
+assert.match(app, /#\/coin\/BTCUSDT/, 'A BTC perpetual chart shortcut must remain available during Binance data outages');
