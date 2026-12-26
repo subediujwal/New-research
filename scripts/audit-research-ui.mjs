@@ -75,7 +75,7 @@ assert.match(app, /fundingRate=Number\(funding\?\.lastFundingRate\)/, 'Missing f
 assert.match(app, /!Number\.isFinite\(change\)\|\|!Number\.isFinite\(volume\)\|\|volume<=0\|\|!Number\.isFinite\(fundingRate\)/, 'Invalid quote and funding fields must be rejected');
 assert.match(app, /Market-data request timed out after/, 'Timeouts must produce a recoverable user-facing error');
 
-assert.match(app, /refreshBybitSnapshot/, 'A separately attributed Bybit fallback must exist for Binance network/region failures');
+assert.match(app, /fetchBybitSnapshot/, 'A separately attributed Bybit fallback must exist for Binance network/region failures');
 assert.match(app, /Bybit USDT Linear Perpetual/, 'Fallback market profiles must retain Bybit venue identity');
 assert.match(app, /Bybit V5 fallback/, 'The data-source view must disclose the Bybit fallback endpoints');
 assert.match(app, /A snapshot never mixes venues/, 'The UI must disclose single-venue snapshot integrity');
