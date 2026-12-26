@@ -24,3 +24,32 @@ export function parseCompletedCandles(raw, serverTime) {
       closeTime: Number(row[6]),
     }));
 }
+
+
+/** Normalize Bybit V5 newest-first linear candles for the shared validator. */
+export function normalizeBybitCandles(raw, intervalMs) {
+  if (!Array.isArray(raw) || !Number.isFinite(intervalMs) || intervalMs <= 0) return [];
+  return raw.filter(row => Array.isArray(row) && row.length >= 6).map(row => {
+    const start = Number(row[0]);
+    const open = Number(row[1]), high = Number(row[2]), low = Number(row[3]);
+    const close = Number(row[4]), volume = Number(row[5]);
+    return [start, open, high, low, close, volume, start + intervalMs - 1];
+  }).filter(row => row.every(Number.isFinite)).sort((a, b) => a[0] - b[0]);
+}
+
+/** Normalize Bybit ticker fields without losing their venue-specific units. */
+export function normalizeBybitTicker(ticker) {
+  if (!ticker || typeof ticker !== 'object') return null;
+  const normalized = {
+    symbol: String(ticker.symbol || ''),
+    lastPrice: Number(ticker.lastPrice),
+    priceChangePercent: Number(ticker.price24hPcnt) * 100,
+    quoteVolume: Number(ticker.turnover24h),
+    fundingRate: Number(ticker.fundingRate),
+  };
+  if (!normalized.symbol || !Number.isFinite(normalized.lastPrice) ||
+      !Number.isFinite(normalized.priceChangePercent) ||
+      !Number.isFinite(normalized.quoteVolume) ||
+      !Number.isFinite(normalized.fundingRate)) return null;
+  return normalized;
+}
