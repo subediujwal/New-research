@@ -52,7 +52,7 @@ async function loadBybitCoin(symbol:string,ticker:any,serverTime:number):Promise
  if(!normalizedTicker)return null;
  return buildCoin(normalizedTicker,raw,{lastFundingRate:normalizedTicker.fundingRate},raw4,serverTime,'Bybit USDT Linear Perpetual');
 }
-async function refreshBybitSnapshot(){
+async function fetchBybitSnapshot():Promise<Coin[]>{
  const [instruments,tickerResponse]=await Promise.all([
   bybitGet('/instruments-info',{category:'linear',limit:'1000'}),
   bybitGet('/tickers',{category:'linear'}),
@@ -68,8 +68,7 @@ async function refreshBybitSnapshot(){
  const rows=await Promise.all(tickers.map((ticker:any)=>loadBybitCoin(ticker.symbol,ticker,serverTime).catch(()=>null)));
  const valid=rows.filter((item):item is Coin=>!!item);
  if(!valid.length)throw new Error('Bybit returned no eligible USDT linear perpetuals with valid completed 1h/4h candles.');
- setCoins(valid);setProvider('Bybit USDT Linear Perpetual');setLastSuccess(Date.now());
- if(valid.length<10)setErr('Bybit fallback is partial: only markets with valid completed 1h and 4h candles are shown.');
+ return valid;
 }
 
 function ema(a:number[],p:number){let v=a.slice(0,p).reduce((x,y)=>x+y,0)/Math.min(p,a.length),k=2/(p+1);for(let i=p;i<a.length;i++)v=a[i]*k+v*(1-k);return v}
@@ -100,7 +99,7 @@ export default function App(){const [coins,setCoins]=useState<Coin[]>([]),[err,s
 const detail=window.location.hash.startsWith('#/coin/'),symbol=(window.location.hash.split('/').pop()||'').toUpperCase();
 const [detailCoin,setDetailCoin]=useState<Coin|null>(null),[detailError,setDetailError]=useState(''),[detailBusy,setDetailBusy]=useState(false),[detailReload,setDetailReload]=useState(0);
 const refreshInFlight=useRef(false);
-const refresh=useCallback(async()=>{if(refreshInFlight.current)return;refreshInFlight.current=true;setBusy(true);setErr('');try{const [exr,tr,pr,trm]=await Promise.all([fetchJson(api+'/exchangeInfo'),fetchJson(api+'/ticker/24hr'),fetchJson(api+'/premiumIndex'),fetchJson(api+'/time')]);const initialResponses=[exr.response,tr.response,pr.response,trm.response];const failure=providerFailure(initialResponses);if(failure)throw Error(failure);const ex=exr.data,tickers=tr.data,premiums=pr.data,clock=trm.data,serverTime=Number(clock?.serverTime);if(!Number.isFinite(serverTime))throw Error('Binance server time unavailable; completed candles cannot be verified.');const allowed=new Set(ex.symbols.filter((s:any)=>s.status==='TRADING'&&s.contractType==='PERPETUAL'&&s.quoteAsset==='USDT'&&!stable.has(s.baseAsset)).map((s:any)=>s.symbol));const premiumMap=new Map(premiums.map((p:any)=>[p.symbol,p]));const ranked=tickers.filter((t:any)=>allowed.has(t.symbol)&&Number(t.quoteVolume)>0).sort((a:any,b:any)=>Number(b.quoteVolume)-Number(a.quoteVolume)).slice(0,10);const rows=await Promise.all(ranked.map(async(t:any)=>{const [k,k4]=await Promise.all([fetchJson(api+'/klines?symbol='+t.symbol+'&interval=1h&limit=100'),fetchJson(api+'/klines?symbol='+t.symbol+'&interval=4h&limit=100')]);if(!k.response.ok||!k4.response.ok)return null;return buildCoin(t,k.data,premiumMap.get(t.symbol),k4.data,serverTime)}));const valid=rows.filter((x):x is Coin=>!!x);if(!valid.length)throw Error('No eligible USDT perpetual Futures markets returned valid hourly candles.');setCoins(valid);setProvider('Binance USDⓈ-M Futures');setLastSuccess(Date.now());if(valid.length<10)setErr('Partial snapshot: some Futures candle requests failed; only markets with valid 1h and 4h candles are displayed.')}catch(e){const message=e instanceof Error?e.message:'Unable to load Futures data.';const restricted=/HTTP (403|451)/.test(message);const networkFailure=e instanceof TypeError;if((restricted||networkFailure)&&!/429/.test(message)){try{await refreshBybitSnapshot();setErr('Binance Futures is unavailable from this network. Displaying separately attributed Bybit linear-perpetual data instead.');}catch(fallbackError){setErr(message+' Bybit fallback also failed: '+(fallbackError instanceof Error?fallbackError.message:'unknown provider error'));}}else{setErr(message+' The last successful snapshot, if any, is retained.')}}finally{setUpdated(Date.now());setBusy(false);refreshInFlight.current=false}},[]);
+const refresh=useCallback(async()=>{if(refreshInFlight.current)return;refreshInFlight.current=true;setBusy(true);setErr('');try{const [exr,tr,pr,trm]=await Promise.all([fetchJson(api+'/exchangeInfo'),fetchJson(api+'/ticker/24hr'),fetchJson(api+'/premiumIndex'),fetchJson(api+'/time')]);const initialResponses=[exr.response,tr.response,pr.response,trm.response];const failure=providerFailure(initialResponses);if(failure)throw Error(failure);const ex=exr.data,tickers=tr.data,premiums=pr.data,clock=trm.data,serverTime=Number(clock?.serverTime);if(!Number.isFinite(serverTime))throw Error('Binance server time unavailable; completed candles cannot be verified.');const allowed=new Set(ex.symbols.filter((s:any)=>s.status==='TRADING'&&s.contractType==='PERPETUAL'&&s.quoteAsset==='USDT'&&!stable.has(s.baseAsset)).map((s:any)=>s.symbol));const premiumMap=new Map(premiums.map((p:any)=>[p.symbol,p]));const ranked=tickers.filter((t:any)=>allowed.has(t.symbol)&&Number(t.quoteVolume)>0).sort((a:any,b:any)=>Number(b.quoteVolume)-Number(a.quoteVolume)).slice(0,10);const rows=await Promise.all(ranked.map(async(t:any)=>{const [k,k4]=await Promise.all([fetchJson(api+'/klines?symbol='+t.symbol+'&interval=1h&limit=100'),fetchJson(api+'/klines?symbol='+t.symbol+'&interval=4h&limit=100')]);if(!k.response.ok||!k4.response.ok)return null;return buildCoin(t,k.data,premiumMap.get(t.symbol),k4.data,serverTime)}));const valid=rows.filter((x):x is Coin=>!!x);if(!valid.length)throw Error('No eligible USDT perpetual Futures markets returned valid hourly candles.');setCoins(valid);setProvider('Binance USDⓈ-M Futures');setLastSuccess(Date.now());if(valid.length<10)setErr('Partial snapshot: some Futures candle requests failed; only markets with valid 1h and 4h candles are displayed.')}catch(e){const message=e instanceof Error?e.message:'Unable to load Futures data.';const restricted=/HTTP (403|451)/.test(message);const networkFailure=e instanceof TypeError;if((restricted||networkFailure)&&!/429/.test(message)){try{const fallbackCoins=await fetchBybitSnapshot();setCoins(fallbackCoins);setProvider('Bybit USDT Linear Perpetual');setLastSuccess(Date.now());setErr('Binance Futures is unavailable from this network. Displaying separately attributed Bybit linear-perpetual data instead.'+(fallbackCoins.length<10?' Only '+fallbackCoins.length+' valid markets were returned.':''));}catch(fallbackError){setErr(message+' Bybit fallback also failed: '+(fallbackError instanceof Error?fallbackError.message:'unknown provider error'));}}else{setErr(message+' The last successful snapshot, if any, is retained.')}}finally{setUpdated(Date.now());setBusy(false);refreshInFlight.current=false}},[]);
 useEffect(()=>{if(detail)return;refresh();const id=window.setInterval(refresh,60000);return()=>window.clearInterval(id)},[refresh,detail]);
 useEffect(()=>{
  if(!detail){setDetailCoin(null);setDetailError('');setDetailBusy(false);return;}
@@ -120,7 +119,20 @@ useEffect(()=>{
    const result=buildCoin(ticker,raw,premium,raw4,serverTime);
    if(!result)throw new Error('Insufficient valid completed 1h/4h candle history for '+symbol+'.');
    if(active)setDetailCoin(result);
-  }catch(error){if(active)setDetailError(error instanceof Error?error.message:'Unable to load this Futures profile.');}
+  }catch(error){
+   const message=error instanceof Error?error.message:'Unable to load this Futures profile.';
+   if(/HTTP (403|451)/.test(message)||error instanceof TypeError){
+    try{
+     const tickerResponse=await bybitGet('/tickers',{category:'linear',symbol});
+     const ticker=tickerResponse.result.list?.find((item:any)=>item.symbol===symbol);
+     const serverTime=Number(tickerResponse.time);
+     if(!ticker||!Number.isFinite(serverTime))throw new Error('Bybit has no valid ticker for '+symbol+'.');
+     const fallbackCoin=await loadBybitCoin(symbol,ticker,serverTime);
+     if(!fallbackCoin)throw new Error('Bybit returned insufficient completed candle history for '+symbol+'.');
+     if(active){setDetailCoin(fallbackCoin);setProvider('Bybit USDT Linear Perpetual');setDetailError('Binance unavailable; this profile uses Bybit linear-perpetual data.');}
+    }catch(fallbackError){if(active)setDetailError(message+' Bybit fallback also failed: '+(fallbackError instanceof Error?fallbackError.message:'unknown provider error'));}
+   }else if(active)setDetailError(message);
+  }
   finally{if(active)setDetailBusy(false);}
  };
  load();
